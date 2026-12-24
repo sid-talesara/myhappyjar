@@ -163,7 +163,6 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         setCreases((count) => count + 1);
         break;
       case 'folded':
-        setTimeout(() => playSound('unfold'), 140);
         go('lid');
         break;
       case 'lid-moved':

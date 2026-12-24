@@ -1,7 +1,8 @@
 /**
- * The app's small sounds. Only things have one: paper, glass, wax, a lid. Buttons and tabs are silent. All of them were synthesised for this app, so there is nothing to
- * license. Sound is decoration: it is quiet, it can be turned off in Settings, and a failure
- * here never interrupts anything.
+ * The app's small sounds. Only things have one: paper, glass, wax, a lid. Buttons and tabs are silent.
+ * All of them were synthesised for this app, so there is nothing to license. Sound is decoration: it is
+ * barely there, vibration carries the moment, it can be turned off in Settings, and a failure here never
+ * interrupts anything.
  */
 import { createAudioPlayer, setAudioModeAsync, type AudioMode, type AudioPlayer } from 'expo-audio';
 
@@ -15,8 +16,6 @@ const SOURCES = {
   crease1: require('../../assets/sounds/crease-1.wav'),
   crease2: require('../../assets/sounds/crease-2.wav'),
   crease3: require('../../assets/sounds/crease-3.wav'),
-  /** The folded page springs open into its shape. */
-  unfold: require('../../assets/sounds/unfold.wav'),
   lidOff: require('../../assets/sounds/lid-off.wav'),
   lidOn: require('../../assets/sounds/lid-on.wav'),
   /** A note reaches the bottom of an empty jar. */
@@ -57,14 +56,33 @@ const PENCIL: SoundName[] = ['pencil1', 'pencil2', 'pencil3', 'pencil4', 'pencil
  * a hand moving over paper. One sound for every key sounds like scratching.
  */
 const PENCIL_EVERY_MS = 400;
-/** Words that write themselves are quieter than the user's own. */
-const ITS_OWN_HAND = 0.45;
 
 const players: Partial<Record<SoundName, AudioPlayer>> = {};
 let on = false;
 let use: AudioUse = 'sounds';
 let lastWriting = 0;
 let lastPencil = 0;
+
+/** The one sound that can be heard now, and when it will be over. */
+let heard: { player: AudioPlayer; began: number; ends: number } | null = null;
+/** Small sounds that wait for silence. The others take over from whatever is sounding. */
+const BACKGROUND: SoundName[] = ['slide', 'bend', 'tap', ...PENCIL];
+/** Two things that happen at the same moment make one sound. */
+const SAME_MOMENT_MS = 110;
+const FADE_STEPS = [0.5, 0.2, 0];
+
+/** Lets a sound go without the click of cutting it off. */
+function fadeOut(player: AudioPlayer): void {
+  const from = player.volume;
+  FADE_STEPS.forEach((share, i) =>
+    setTimeout(() => {
+      // It may have been started again in the meantime.
+      if (heard?.player === player) return;
+      player.volume = from * share;
+      if (share === 0) player.pause();
+    }, i * 16),
+  );
+}
 
 const playerFor = (name: SoundName) => (players[name] ??= createAudioPlayer(SOURCES[name]));
 
@@ -86,10 +104,21 @@ export function setSoundOn(next: boolean): void {
   }
 }
 
+/** Only one sound is ever heard at a time. */
 export function playSound(name: SoundName, volume = 1): void {
   if (!on || use !== 'sounds') return;
   try {
     const player = playerFor(name);
+    const now = Date.now();
+    if (heard && now < heard.ends) {
+      if (BACKGROUND.includes(name) || now - heard.began < SAME_MOMENT_MS) return;
+      if (heard.player !== player) {
+        const before = heard.player;
+        heard = null;
+        fadeOut(before);
+      }
+    }
+    heard = { player, began: now, ends: now + (player.duration || 0.4) * 1000 };
     player.volume = volume;
     player.seekTo(0).catch(() => {});
     player.play();
@@ -98,12 +127,12 @@ export function playSound(name: SoundName, volume = 1): void {
   }
 }
 
-/** The sound of writing, for typing and for words that write themselves. */
-export function playWriting(by: 'user' | 'jar' = 'user'): void {
+/** The sound of the user's own writing. Words that write themselves are silent. */
+export function playWriting(): void {
   const now = Date.now();
   if (now - lastWriting < PENCIL_EVERY_MS) return;
   lastWriting = now;
   // Never the same one twice in a row.
   lastPencil = (lastPencil + 1 + Math.floor(Math.random() * (PENCIL.length - 1))) % PENCIL.length;
-  playSound(PENCIL[lastPencil], by === 'user' ? 1 : ITS_OWN_HAND);
+  playSound(PENCIL[lastPencil]);
 }

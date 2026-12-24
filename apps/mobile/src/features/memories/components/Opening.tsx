@@ -120,10 +120,10 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
         feel(Soft);
         setPoured(true);
         // They land one after another.
-        table.forEach((_, i) => setTimeout(() => playSound('tap', 0.6), 340 + i * 190));
+        table.forEach((_, i) => setTimeout(() => feel(Light), 340 + i * 190));
         break;
       case 'settled':
-        playSound('glass', 0.5);
+        feel(Soft);
         setStep('choosing');
         break;
       case 'grabbed':

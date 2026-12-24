@@ -21,4 +21,16 @@ export async function hapticsNotification(type: ExpoHaptics.NotificationFeedback
   }
 }
 
+let on = false;
+
+/** Follows the switch in Settings. */
+export function setHapticsOn(next: boolean): void {
+  on = next;
+}
+
+/** A small touch for something the user is holding, such as a lid. */
+export function touch(style: ExpoHaptics.ImpactFeedbackStyle = ExpoHaptics.ImpactFeedbackStyle.Soft): void {
+  void hapticsImpact(style, on);
+}
+
 export { ExpoHaptics };

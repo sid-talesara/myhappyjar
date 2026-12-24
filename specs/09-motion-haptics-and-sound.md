@@ -43,6 +43,10 @@ These systems are not polish-only. They are part of the product identity and sho
   - subtle pencil or writing texture
   - restrained glass contact
 - Avoid cartoon sounds or loud reward cues
+- Very quiet: no sound peaks above about 6% of full volume, starts with a click, or keeps bright high tones. If someone notices the sounds as sounds, they are too loud
+- Vibration carries the moment. Sound only sits under it
+- Only one sound is heard at a time. A new one lets the last one fade, and small ones wait for quiet
+- Words that write themselves are silent. Only the user's own writing has the pencil
 - One small set for the whole app, listed in `apps/mobile/src/services/sound.ts`. Every sound was synthesised for this app, so none needs a license
 - Follow the phone's silent switch, and stay silent while a recording is made or played
 

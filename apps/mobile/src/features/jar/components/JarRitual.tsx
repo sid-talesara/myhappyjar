@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import type { KeepsakeKind } from '@myhappyjar/core';
 import { Text } from '@myhappyjar/ui';
+import { touch } from '../../../services/haptics';
 import { playSound } from '../../../services/sound';
 import { homeJarLayout } from '../layout';
 import { BEATS } from '../scene/ritual';
@@ -118,7 +119,6 @@ export function JarRitual(props: JarRitualProps) {
     const cues: { at: number; run: () => void }[] = [
       { at: FADE_MS / 1000, run: () => callbacks.current.onCovered() },
       { at: 0.4, run: () => setDimmed(true) },
-      { at: BEATS.creases[0] - 0.36, run: () => playSound('bend') },
       ...BEATS.creases.map((at, i) => ({
         at: at - 0.03,
         run: () => {
@@ -126,8 +126,7 @@ export function JarRitual(props: JarRitualProps) {
           callbacks.current.onCrease();
         },
       })),
-      { at: BEATS.lidOff, run: () => playSound('lidOff') },
-      { at: BEATS.creases[2] + 0.1, run: () => playSound('unfold') },
+      { at: BEATS.lidOff, run: () => touch() },
       { at: BEATS.lidClosed - 0.04, run: () => playSound('lidOn') },
       {
         at: BEATS.land,

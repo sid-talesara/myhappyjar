@@ -7,7 +7,6 @@ import { Button, SketchLine, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { playSound } from '../../services/sound';
 import { formatMonth } from '../../services/dates';
 import { CalendarView } from '../calendar';
 import { FoldedNote } from '../jar';
@@ -54,10 +53,7 @@ export function MemoriesScreen() {
             {mode === 'calendar' && <CalendarView />}
             {mode === 'today' && today && !today.opened && (
               <Pressable
-                onPress={() => {
-                  playSound('slide');
-                  router.push('/memory');
-                }}
+                onPress={() => router.push('/memory')}
                 style={styles.slipped}
                 accessibilityRole="button"
                 accessibilityHint="Opens it"
@@ -119,15 +115,7 @@ export function MemoriesScreen() {
 
 function ModeTab({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      onPress={() => {
-        playSound('slide');
-        onPress();
-      }}
-      style={styles.tab}
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
-    >
+    <Pressable onPress={onPress} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected }}>
       <Text
         style={{ fontSize: 15, fontFamily: selected ? fontFamilies.sansMedium : fontFamilies.sans }}
         color={selected ? colors.ink : colors.inkMuted}

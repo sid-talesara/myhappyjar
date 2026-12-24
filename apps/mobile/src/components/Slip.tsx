@@ -13,7 +13,6 @@ import Animated, {
 } from 'react-native-reanimated';
 import { FullWindowOverlay } from 'react-native-screens';
 import { Button, SketchBox, SketchSheet, Text, colors, seedFrom } from '@myhappyjar/ui';
-import { playSound } from '../services/sound';
 
 export interface SlipAction {
   label: string;
@@ -83,7 +82,6 @@ function Slip({ words, onGone }: { words: SlipWords; onGone: (action?: SlipActio
 
   useEffect(() => {
     Keyboard.dismiss();
-    playSound('slide', 0.7);
     drop.value = reducedMotion ? 1 : withSpring(1, { damping: 15, stiffness: 150 });
   }, [drop, reducedMotion]);
 

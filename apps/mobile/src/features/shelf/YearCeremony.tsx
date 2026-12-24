@@ -99,7 +99,6 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
     brokenAt.current = -1;
     onBroken();
     playSound('crease3');
-    playSound('seal', 0.5);
     feel(ExpoHaptics.ImpactFeedbackStyle.Heavy);
     if (still) {
       setSorted(true);
@@ -108,13 +107,13 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
     const at = (seconds: number, run: () => void) => timers.current.push(setTimeout(run, seconds * 1000));
     at(YEAR_BEATS.lid, () => playSound('lidOff'));
     for (let t = YEAR_BEATS.pour + 0.25; t < YEAR_BEATS.empty; t += 0.24) {
+      const heard = Math.round((t - YEAR_BEATS.pour) / 0.24) % 2 === 1;
       at(t, () => {
-        playSound('pile', 0.75);
+        if (heard) playSound('pile', 0.7);
         feel(ExpoHaptics.ImpactFeedbackStyle.Light);
       });
     }
     at(YEAR_BEATS.sort, () => playSound('slide'));
-    at(YEAR_BEATS.sort + 0.5, () => playSound('slide', 0.6));
     at(YEAR_BEATS.sorted, () => setSorted(true));
   };
 

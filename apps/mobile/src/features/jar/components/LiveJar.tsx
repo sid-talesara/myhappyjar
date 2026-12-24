@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { KeepsakeKind } from '@myhappyjar/core';
+import { touch } from '../../../services/haptics';
 import { playSound } from '../../../services/sound';
 import { fitJar } from '../layout';
 import type { SceneView } from '../scene/JarScene';
@@ -186,7 +187,10 @@ export function LiveJar(props: LiveJarProps) {
       const m = motion.current;
       setInView(true);
       m.facing = false;
-      if (m.lid > 0.4) playSound('lidOn');
+      if (m.lid > 0.4) {
+        playSound('lidOn');
+        touch();
+      }
       m.lidTo = 0;
       if (!reducedMotion) m.sweep = 0;
       run();
@@ -244,7 +248,10 @@ export function LiveJar(props: LiveJarProps) {
           const up = -event.translationY;
           if (Math.hypot(up, event.translationX) < 3) return;
           d.moves = d.beganOnLid && up > Math.abs(event.translationX) ? 'lid' : 'jar';
-          if (d.moves === 'lid') playSound('lidOff');
+          if (d.moves === 'lid') {
+            playSound('lidOff');
+            touch();
+          }
         }
         if (d.moves === 'lid') {
           m.lid = Math.min(0.6, clamp01(-event.translationY / LID_REACH));
@@ -261,7 +268,10 @@ export function LiveJar(props: LiveJarProps) {
         stop();
         if (d.moves === 'lid') {
           m.lidTo = d.pulled ? 1 : 0;
-          if (!d.pulled) playSound('lidOn');
+          if (!d.pulled) {
+            playSound('lidOn');
+            touch();
+          }
         } else m.velocity = reducedMotion ? 0 : event.velocityX * RADIANS_PER_POINT;
         run();
       });
@@ -272,6 +282,7 @@ export function LiveJar(props: LiveJarProps) {
         if (!success) return;
         if (canOpen && event.y < lidEnds) {
           playSound('lidOff');
+          touch();
           m.lidTo = 1;
           run();
           return;
@@ -283,7 +294,6 @@ export function LiveJar(props: LiveJarProps) {
           return;
         }
         if (now && onTag && painter?.scene.tagAt(now, event.x, event.y + overhead)) {
-          playSound('slide');
           onTag();
           return;
         }
