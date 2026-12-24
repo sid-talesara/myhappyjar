@@ -12,6 +12,9 @@ import { useDb } from '../../providers/DbProvider';
 import { eraseEverything } from '../../services/erase';
 import { useBackup } from '../backup/useBackup';
 import { clearPin } from '../lock/pin';
+import { HandwritingPicker } from './components/HandwritingPicker';
+import { JarName } from './components/JarName';
+import { PrivacyPromise } from './components/PrivacyPromise';
 
 export function SettingsScreen() {
   const db = useDb();
@@ -54,19 +57,27 @@ export function SettingsScreen() {
           text: 'Delete everything',
           style: 'destructive',
           onPress: () =>
-            eraseEverything(db).catch(() =>
-              Alert.alert('Something was left behind', 'Please try deleting once more.'),
-            ),
+            eraseEverything(db).catch(() => Alert.alert('Something was left behind', 'Please try deleting once more.')),
         },
       ],
     );
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="Settings" subtitle="Everything you write stays on this phone." />
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        <ScreenHeader title="Settings" />
+
+        <Section title="Your handwriting">
+          <HandwritingPicker value={preferences?.handwriting} onChange={(handwriting) => update({ handwriting })} />
+          <JarName value={preferences?.owner_name ?? null} onChange={(owner_name) => update({ owner_name })} />
+        </Section>
 
         <Section title="Privacy">
+          <PrivacyPromise />
           <Toggle label="App lock" detail="Ask for a PIN when the app opens" value={locked} onChange={toggleLock} />
           {locked && (
             <Toggle
