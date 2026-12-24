@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ArrowLeft, X } from 'phosphor-react-native';
 import { IconButton, Text, colors } from '@myhappyjar/ui';
 
 interface ScreenHeaderProps {
@@ -17,7 +16,7 @@ export function ScreenHeader({ title, subtitle, dismiss }: ScreenHeaderProps) {
     <View style={styles.header}>
       {dismiss && (
         <IconButton
-          icon={dismiss === 'back' ? ArrowLeft : X}
+          icon={dismiss === 'back' ? 'back' : 'close'}
           onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel={dismiss === 'back' ? 'Back' : 'Close'}

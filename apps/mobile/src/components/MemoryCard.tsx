@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
-import { Text, colors, fontFamilies } from '@myhappyjar/ui';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { SketchBox, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { promptById, type Note } from '@myhappyjar/core';
-import { mediaUri } from '../services/media';
 import { formatDate } from '../services/dates';
+import { PhotoPrint } from './PhotoPrint';
 import { VoicePlayer } from './VoicePlayer';
 
 /** An unfolded note: the user's words on paper in the color they chose. */
@@ -13,7 +13,14 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
   const date = formatDate(note.date_key);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.noteColors[note.color] }]}>
+    <SketchBox
+      fill={colors.noteColors[note.color]}
+      line="rgba(44,35,26,0.22)"
+      lineWidth={1.2}
+      radius={5}
+      seed={note.id}
+      style={styles.card}
+    >
       <View style={styles.top}>
         <View style={styles.dates}>
           <Text variant="caption" style={styles.heading}>
@@ -35,47 +42,21 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
       )}
       <Text style={styles.words}>{note.text}</Text>
 
-      {note.image_uri && <Photo source={note.image_uri} />}
+      {note.image_uri && <PhotoPrint source={note.image_uri} accessibilityLabel="Photo from this day" />}
       {note.audio_uri && <VoicePlayer source={note.audio_uri} />}
       {tags.length > 0 && (
         <Text variant="caption" style={styles.faded}>
           {tags.map((tag) => `#${tag}`).join('  ')}
         </Text>
       )}
-    </View>
+    </SketchBox>
   );
-}
-
-function Photo({ source }: { source: string }) {
-  const uri = mediaUri(source);
-  const [ratio, setRatio] = useState(4 / 3);
-  const [missing, setMissing] = useState(false);
-
-  useEffect(() => {
-    Image.getSize(
-      uri,
-      (width, height) => setRatio(Math.min(1.8, Math.max(0.8, width / height))),
-      () => setMissing(true),
-    );
-  }, [uri]);
-
-  if (missing) {
-    return (
-      <Text variant="caption" style={styles.faded}>
-        This note’s photo is no longer on this phone.
-      </Text>
-    );
-  }
-  return <Image source={{ uri }} style={[styles.photo, { aspectRatio: ratio }]} accessibilityLabel="Photo from this day" />;
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 4,
     padding: 18,
     gap: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(44,35,26,0.08)',
   },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   dates: { flex: 1 },
@@ -85,5 +66,4 @@ const styles = StyleSheet.create({
   prompt: { fontFamily: fontFamilies.serifItalic, fontSize: 14, lineHeight: 20 },
   words: { fontFamily: fontFamilies.serif, fontSize: 19, lineHeight: 29 },
   emoji: { fontSize: 24, lineHeight: 30 },
-  photo: { width: '100%', borderRadius: 2 },
 });

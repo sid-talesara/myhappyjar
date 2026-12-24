@@ -1,6 +1,6 @@
 // Tokens
 export { tokens } from './tokens';
-export { colors, noteColorNames } from './tokens/colors';
+export { colors } from './tokens/colors';
 export { fontFamilies, typeScale } from './tokens/typography';
 export { spacing } from './tokens/spacing';
 export { radii } from './tokens/radii';
@@ -37,5 +37,5 @@ export type {
   DividerProps,
 } from './primitives';
 
-// Curated icons
-export * from './icons';
+// Pen drawings
+export * from './sketch';

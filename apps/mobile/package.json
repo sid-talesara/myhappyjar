@@ -36,7 +36,6 @@
     "expo-sqlite": "~16.0.10",
     "expo-status-bar": "~3.0.9",
     "expo-system-ui": "~6.0.9",
-    "phosphor-react-native": "^2.1.2",
     "react": "19.1.0",
     "react-hook-form": "^7.53.0",
     "react-native": "0.81.5",

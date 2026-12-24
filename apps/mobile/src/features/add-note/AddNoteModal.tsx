@@ -9,8 +9,7 @@ import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller } from 'react-hook-form';
 import * as ExpoHaptics from 'expo-haptics';
-import { Trash, X } from 'phosphor-react-native';
-import { Button, Text, colors } from '@myhappyjar/ui';
+import { Button, Sketch, Text, colors } from '@myhappyjar/ui';
 import {
   canEditNote,
   JarRepository,
@@ -27,6 +26,7 @@ import { notifyDataChanged } from '../../db/changes';
 import { deleteMedia, deleteTemporary, persistMedia } from '../../services/media';
 import { removeNote } from '../../services/notes';
 import { noteLanded } from '../../services/feedback';
+import { PhotoPrint } from '../../components/PhotoPrint';
 import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
@@ -34,7 +34,8 @@ import { playPaperFoldSound } from './services/sound';
 import { photographPage } from './services/writing';
 import { hapticsImpact, hapticsNotification } from './services/haptics';
 import { NoteComposer } from './components/NoteComposer';
-import { ColorPicker } from './components/ColorPicker';
+import { MoodPicker } from './components/MoodPicker';
+import { PrivacySheet } from './components/PrivacySheet';
 import { EmojiPicker } from './components/EmojiPicker';
 import { TagChipInput } from './components/TagChipInput';
 import { PromptChip } from './components/PromptChip';
@@ -76,6 +77,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   });
   const color = (watch('color') ?? 'cream') as NoteColorEnum;
   const text = watch('text') ?? '';
+  const image = watch('image_uri');
   const promptId = watch('prompt_id') ?? null;
 
   const [promptDismissed, setPromptDismissed] = useState(false);
@@ -89,6 +91,9 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   const saveNote = useSaveNote({ repository: noteRepo, jarId: jar.id, existingNoteId: existing?.id });
   const [saving, setSaving] = useState(false);
   const [covered, setCovered] = useState(false);
+  const [isFirstNote] = useState(() => noteRepo.listAll().length === 0);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const finish = () => (isFirstNote ? setShowPrivacy(true) : onDismiss());
   const [ritual, setRitual] = useState<{ note: RitualNote | null; notes: JarNote[] }>({ note: null, notes: [] });
 
   // Preparing the 3D scene takes a moment, so begin once the sheet has finished opening.
@@ -131,10 +136,10 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
       return;
     }
 
-    let image: string | null;
+    let photo: string | null;
     let audio: string | null;
     try {
-      image = persistMedia(values.image_uri);
+      photo = persistMedia(values.image_uri);
       audio = persistMedia(values.audio_uri);
     } catch {
       Alert.alert('Your photo or recording could not be saved', 'Your phone may be low on space.');
@@ -142,9 +147,9 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     }
 
     setSaving(true);
-    const result = saveNote({ ...values, image_uri: image, audio_uri: audio });
+    const result = saveNote({ ...values, image_uri: photo, audio_uri: audio });
     if (result.status !== 'saved') {
-      [image, audio]
+      [photo, audio]
         .filter((name) => name !== existing?.image_uri && name !== existing?.audio_uri)
         .forEach(deleteMedia);
       setSaving(false);
@@ -155,14 +160,15 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     deleteTemporary(values.image_uri);
     deleteTemporary(values.audio_uri);
     // The database no longer refers to any file this edit replaced.
-    if (existing && existing.image_uri !== image) deleteMedia(existing.image_uri);
+    if (existing && existing.image_uri !== photo) deleteMedia(existing.image_uri);
     if (existing && existing.audio_uri !== audio) deleteMedia(existing.audio_uri);
     new JarRepository(db).syncNoteCount(jar.id);
 
     if (reducedMotion) {
       noteLanded(db);
       notifyDataChanged();
-      onDismiss();
+      setCovered(true);
+      finish();
       return;
     }
 
@@ -216,7 +222,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </Text>
           <Pressable onPress={requestClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
-            <X size={24} weight="light" color={colors.ink} />
+            <Sketch name="close" />
           </Pressable>
         </View>
 
@@ -247,12 +253,22 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             counterColor={counterColor}
             color={color}
           />
+          {image && (
+            <PhotoPrint
+              key={image}
+              source={image}
+              accessibilityLabel="Attached photo"
+              landing={image !== existing?.image_uri}
+              onRemove={() => setValue('image_uri', null, { shouldDirty: true })}
+              style={styles.photo}
+            />
+          )}
 
           <Controller
             control={control}
             name="color"
             render={({ field: { value, onChange } }) => (
-              <ColorPicker value={value as NoteColorEnum} onChange={onChange} />
+              <MoodPicker value={value as NoteColorEnum} onChange={onChange} />
             )}
           />
           <Controller
@@ -261,7 +277,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             render={({ field: { value, onChange } }) => <EmojiPicker value={value} onChange={onChange} />}
           />
           <Attachments
-            image={watch('image_uri')}
+            image={image}
             audio={watch('audio_uri')}
             onImageChange={(uri) => setValue('image_uri', uri, { shouldDirty: true })}
             onAudioChange={(uri) => setValue('audio_uri', uri, { shouldDirty: true })}
@@ -275,7 +291,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
 
           {existing && (
             <Pressable onPress={confirmDelete} style={styles.delete} accessibilityRole="button">
-              <Trash size={20} weight="light" color={colors.inkMuted} />
+              <Sketch name="trash" size={22} color={colors.inkMuted} />
               <Text variant="caption" color={colors.inkMuted}>
                 Delete note
               </Text>
@@ -309,10 +325,11 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           }}
           onDone={() => {
             deleteTemporary(writingFile.current);
-            onDismiss();
+            finish();
           }}
         />
       )}
+      {showPrivacy && <PrivacySheet onDone={onDismiss} />}
     </View>
   );
 }
@@ -332,6 +349,8 @@ const styles = StyleSheet.create({
   },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: 20, paddingBottom: 16, gap: 14 },
+  // Overlaps the page, as if laid on its lower edge.
+  photo: { width: '46%', marginTop: -26, marginBottom: 6 },
   delete: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
   footer: { paddingHorizontal: 20, paddingTop: 10 },
 });

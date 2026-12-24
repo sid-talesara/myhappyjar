@@ -2,8 +2,7 @@ import React from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Flame } from 'phosphor-react-native';
-import { Button, Text, useTheme } from '@myhappyjar/ui';
+import { Button, Sketch, SketchBox, Text, useTheme } from '@myhappyjar/ui';
 import { PreferencesRepository } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
 import { notifyDataChanged } from '../../../db/changes';
@@ -19,7 +18,7 @@ function dayOfYear(date: Date): number {
 export function JarScreen() {
   const db = useDb();
   const router = useRouter();
-  const { colors, spacing, radii } = useTheme();
+  const { colors, spacing } = useTheme();
   const { jar, notes, todayNote, streak, newlyOpenedJar } = useJarScreen();
 
   const explainJar = () =>
@@ -51,7 +50,7 @@ export function JarScreen() {
           </Text>
           {streak > 1 && (
             <View style={styles.streak} accessible accessibilityLabel={`${streak} days in a row`}>
-              <Flame size={18} color={colors.accentWarm} weight="light" />
+              <Sketch name="flame" size={20} wash={colors.accentSoft} />
               <Text variant="caption">{streak} days</Text>
             </View>
           )}
@@ -82,12 +81,13 @@ export function JarScreen() {
           <Pressable
             onPress={openLastYear}
             accessibilityRole="button"
-            style={[styles.opened, { backgroundColor: colors.paper, borderRadius: radii.lg }]}
           >
-            <Text variant="body">Your {newlyOpenedJar.year} jar is open.</Text>
-            <Text variant="caption" color={colors.accentWarm}>
-              Read all {newlyOpenedJar.note_count} moments
-            </Text>
+            <SketchBox fill={colors.paper} line={colors.ink} seed={5} style={styles.opened}>
+              <Text variant="body">Your {newlyOpenedJar.year} jar is open.</Text>
+              <Text variant="caption" color={colors.accentWarm}>
+                Read all {newlyOpenedJar.note_count} moments
+              </Text>
+            </SketchBox>
           </Pressable>
         )}
         <Button

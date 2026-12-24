@@ -1,4 +1,4 @@
-export { colors, noteColorNames } from './colors';
+export { colors } from './colors';
 export type { Colors } from './colors';
 export { fontFamilies, typeScale } from './typography';
 export type { FontFamilies, TypeScale } from './typography';

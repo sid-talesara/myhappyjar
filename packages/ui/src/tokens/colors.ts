@@ -20,8 +20,8 @@ export const colors = {
   accentCool: '#5A7A8C', // Dusk Blue — muted contrast accent, accessibility pairing
 
   // Paper colors, from the May 2026 designs. The keys are what the database stores and
-  // predate this palette, so some no longer describe the color. Use noteColorNames for
-  // anything a person sees or hears. Ink is above 9:1 on all six.
+  // predate this palette, so some no longer describe the color. People see them as
+  // moods, named in the app's add-note/moods.ts. Ink is above 9:1 on all six.
   noteColors: {
     cream: '#F5E6A3',
     ecru: '#F2D8C4',
@@ -33,12 +33,3 @@ export const colors = {
 } as const;
 
 export type Colors = typeof colors;
-
-export const noteColorNames: Record<keyof Colors['noteColors'], string> = {
-  cream: 'Butter',
-  ecru: 'Peach',
-  terracotta: 'Pink',
-  honey: 'Mint',
-  dusk: 'Sky',
-  rose: 'Lavender',
-};

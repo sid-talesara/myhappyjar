@@ -54,7 +54,9 @@ vec3 lightPaper(vec3 color, vec3 n, vec4 occlusion, float y, vec3 toEye) {
   vec3 sky = mix(vec3(0.68, 0.62, 0.58), vec3(0.77, 0.76, 0.75), n.y * 0.5 + 0.5);
   vec3 sun = vec3(0.36, 0.34, 0.30) * direct * (1.0 - shadowed);
   vec3 day = color * (sky * open + sun);
-  vec3 lamp = color * (vec3(0.50, 0.46, 0.43) * open + vec3(0.52, 0.485, 0.43) * direct * (1.0 - shadowed));
+  /* Under the lamp the eye still reads pale blue paper as blue, so deepen the tint to match. */
+  vec3 tinted = max(mix(vec3(dot(color, vec3(0.30, 0.59, 0.11))), color, 1.4), 0.0);
+  vec3 lamp = tinted * (vec3(0.49, 0.46, 0.44) * open + vec3(0.51, 0.485, 0.45) * direct * (1.0 - shadowed));
   /* Paper lets a little light through, so shaded paper stays warm and saturated. */
   vec3 glow = color * color * vec3(0.05, 0.03, 0.02) * (1.0 - covered * 0.5);
   float rim = pow(1.0 - abs(dot(n, toEye)), 4.0) * 0.06;

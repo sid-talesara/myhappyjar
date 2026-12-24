@@ -1,12 +1,11 @@
 import React from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { CaretRight } from 'phosphor-react-native';
 import { PreferencesRepository, type UpdatePreferencesInput } from '@myhappyjar/core';
-import { Text, colors } from '@myhappyjar/ui';
+import { Sketch, SketchLine, SketchSwitch, Text, colors, seedFrom } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
@@ -163,15 +162,8 @@ function Toggle({ label, detail, value, onChange }: ToggleProps) {
   return (
     <View style={styles.row}>
       <RowText label={label} detail={detail} />
-      <Switch
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ true: colors.accentWarm, false: colors.paperAlt }}
-        thumbColor={colors.bg}
-        ios_backgroundColor={colors.paperAlt}
-        accessibilityLabel={label}
-        accessibilityHint={detail}
-      />
+      <SketchSwitch value={value} onValueChange={onChange} accessibilityLabel={label} accessibilityHint={detail} />
+      <SketchLine color={colors.paperAlt} seed={seedFrom(label)} style={styles.rule} />
     </View>
   );
 }
@@ -185,7 +177,8 @@ function Action({ label, detail, onPress }: { label: string; detail: string; onP
       accessibilityHint={detail}
     >
       <RowText label={label} detail={detail} />
-      <CaretRight size={20} weight="light" color={colors.inkMuted} />
+      <Sketch name="next" size={20} color={colors.inkMuted} />
+      <SketchLine color={colors.paperAlt} seed={seedFrom(label)} style={styles.rule} />
     </Pressable>
   );
 }
@@ -200,9 +193,8 @@ const styles = StyleSheet.create({
     gap: 16,
     minHeight: 68,
     paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.paperAlt,
   },
+  rule: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   rowText: { flex: 1 },
   pressed: { opacity: 0.6 },
 });

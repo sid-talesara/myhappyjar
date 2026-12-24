@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { Pause, Play } from 'phosphor-react-native';
-import { Text, colors } from '@myhappyjar/ui';
+import { Sketch, Text, colors } from '@myhappyjar/ui';
 import { mediaUri } from '../services/media';
 
 export function formatSeconds(seconds: number): string {
@@ -33,7 +32,6 @@ export function VoicePlayer({ source }: { source: string }) {
   };
 
   const progress = status.duration > 0 ? Math.min(1, status.currentTime / status.duration) : 0;
-  const Icon = status.playing ? Pause : Play;
 
   return (
     <Pressable
@@ -42,7 +40,7 @@ export function VoicePlayer({ source }: { source: string }) {
       accessibilityRole="button"
       accessibilityLabel={status.playing ? 'Pause recording' : 'Play recording'}
     >
-      <Icon size={22} weight="light" color={colors.ink} />
+      <Sketch name={status.playing ? 'pause' : 'play'} size={24} />
       <View style={styles.track}>
         <View style={[styles.played, { width: `${progress * 100}%` }]} />
       </View>

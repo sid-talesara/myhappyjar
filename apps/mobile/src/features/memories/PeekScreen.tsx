@@ -10,7 +10,8 @@ import {
   type Note,
   type RevealReasonKey,
 } from '@myhappyjar/core';
-import { Button, Input, Text, colors } from '@myhappyjar/ui';
+import { Button, Input, SketchBox, Text, colors, type DrawingName } from '@myhappyjar/ui';
+import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { notifyDataChanged } from '../../db/changes';
@@ -78,6 +79,7 @@ export function PeekScreen() {
       <SafeAreaView style={styles.root}>
         <View style={styles.content}>
           <ScreenHeader title={waiting.title} subtitle={waiting.body} dismiss="close" />
+          <EmptyDrawing name={waiting.drawing} />
           <Button label="Back to my jar" variant="secondary" onPress={() => router.back()} />
         </View>
       </SafeAreaView>
@@ -98,17 +100,23 @@ export function PeekScreen() {
             dismiss="close"
           />
           <View accessibilityRole="radiogroup" style={styles.reasons}>
-            {REASONS.map(({ key, label }) => {
+            {REASONS.map(({ key, label }, index) => {
               const selected = key === reason;
               return (
                 <Pressable
                   key={key}
                   onPress={() => setReason(key)}
-                  style={[styles.reason, selected && styles.reasonSelected]}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected }}
                 >
-                  <Text variant="body">{label}</Text>
+                  <SketchBox
+                    fill={colors.paper}
+                    line={selected ? colors.ink : undefined}
+                    seed={index + 2}
+                    style={styles.reason}
+                  >
+                    <Text variant="body">{label}</Text>
+                  </SketchBox>
                 </Pressable>
               );
             })}
@@ -135,23 +143,26 @@ function waitingMessage(
   { used, cap }: { used: number; cap: number },
   hasEligible: boolean,
   year: number,
-): { title: string; body: string } | null {
+): { title: string; body: string; drawing: DrawingName } | null {
   if (cap === 0) {
     return {
       title: 'Your jar is still young.',
       body: 'Once it holds five notes, you can open a little of it.',
+      drawing: 'sproutJar',
     };
   }
   if (used >= cap) {
     return {
       title: 'That’s all for now.',
       body: `You’ve opened everything your jar can share so far. A little more becomes available as it fills, and all of it on January 1, ${year + 1}.`,
+      drawing: 'restingJar',
     };
   }
   if (!hasEligible) {
     return {
       title: 'Give it a few days.',
       body: 'Notes rest in the jar for a week before they can resurface.',
+      drawing: 'restingJar',
     };
   }
   return null;
@@ -167,11 +178,6 @@ const styles = StyleSheet.create({
     minHeight: 52,
     justifyContent: 'center',
     paddingHorizontal: 16,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    backgroundColor: colors.paper,
   },
-  reasonSelected: { borderColor: colors.ink },
   footnote: { marginTop: 18, marginBottom: 14 },
 });

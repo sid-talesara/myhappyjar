@@ -2,7 +2,7 @@
  * MonthCalendar — structural and logic tests.
  *
  * Full render tests are skipped: the jest-expo environment cannot initialize
- * react-native-svg native bridge (used transitively via phosphor-react-native).
+ * react-native-svg native bridge (used by the pen drawings).
  * Grid logic and date mapping are tested in monthGrid.test.ts and useStreaks.test.ts.
  *
  * These tests verify the data layer feeding the component is correct.

@@ -5,7 +5,7 @@
  */
 import React, { useState } from 'react';
 import { View, TextInput, Text, Pressable, StyleSheet } from 'react-native';
-import { X } from 'phosphor-react-native';
+import { Sketch, SketchBox, seedFrom } from '@myhappyjar/ui';
 
 const MAX_TAGS = 5;
 const MAX_TAG_LENGTH = 16;
@@ -56,7 +56,7 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
     <View style={styles.container}>
       <View style={styles.chipsRow}>
         {value.map((tag) => (
-          <View key={tag} style={styles.chip}>
+          <SketchBox key={tag} fill="#E2D5BF" radius={5} seed={seedFrom(tag)} style={styles.chip}>
             <Text style={styles.chipText}>#{tag}</Text>
             {editable && (
               <Pressable
@@ -65,10 +65,10 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
                 accessibilityLabel={`Remove tag ${tag}`}
                 style={styles.chipRemoveButton}
               >
-                <X size={14} weight="light" color="#7A6E64" />
+                <Sketch name="close" size={14} color="#7A6E64" />
               </Pressable>
             )}
-          </View>
+          </SketchBox>
         ))}
         {editable && canAddMore && (
           <TextInput
@@ -106,8 +106,6 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E2D5BF', // paperAlt
-    borderRadius: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 4,

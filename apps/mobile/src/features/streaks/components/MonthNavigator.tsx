@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { CaretLeft, CaretRight } from 'phosphor-react-native';
-import { Text } from '@myhappyjar/ui';
+import { Sketch, Text } from '@myhappyjar/ui';
 import { useTheme } from '@myhappyjar/ui';
 import * as ExpoHaptics from 'expo-haptics';
 
@@ -26,7 +25,7 @@ interface MonthNavigatorProps {
 
 /**
  * MonthNavigator
- * Centered "April 2026" in Lora 18pt with Phosphor Light carets.
+ * Centered "April 2026" in Lora 18pt with drawn arrows.
  * 44×44 tap targets. Optional haptic feedback on month change.
  */
 export function MonthNavigator({
@@ -74,7 +73,7 @@ export function MonthNavigator({
         accessibilityRole="button"
         accessibilityState={{ disabled: disablePrev }}
       >
-        <CaretLeft size={20} color={prevColor} weight="light" />
+        <Sketch name="previous" size={22} color={prevColor} />
       </TouchableOpacity>
 
       <Text
@@ -94,7 +93,7 @@ export function MonthNavigator({
         accessibilityRole="button"
         accessibilityState={{ disabled: disableNext }}
       >
-        <CaretRight size={20} color={nextColor} weight="light" />
+        <Sketch name="next" size={22} color={nextColor} />
       </TouchableOpacity>
     </View>
   );

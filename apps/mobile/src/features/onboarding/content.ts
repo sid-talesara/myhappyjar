@@ -1,6 +1,7 @@
 /**
  * Onboarding step content.
- * 6 steps per spec: welcome → jar metaphor → one note per day → privacy → restricted reveal → first note CTA
+ * 5 steps: welcome → jar metaphor → one note per day → restricted reveal → first note CTA.
+ * Privacy is explained when the first note is saved (add-note/components/PrivacySheet)
  * Copy tone: warm, personal, inquisitive. Under ~12 words per body.
  */
 
@@ -8,7 +9,6 @@ export type StepVisual =
   | 'jar-empty'
   | 'jar-one-note'
   | 'jar-filling'
-  | 'jar-private'
   | 'jar-veiled'
   | 'jar-hero';
 
@@ -52,15 +52,6 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   },
   {
     id: 3,
-    name: 'privacy',
-    title: 'Kept quiet, kept close.',
-    body: 'Your moments stay on this phone.',
-    cta: 'Good to know',
-    visual: 'jar-private',
-    accessibilityHint: 'Your data is offline-first. Private by design.',
-  },
-  {
-    id: 4,
     name: 'restricted-reveal',
     title: 'The jar stays sealed.',
     body: 'A peek here and there, but the full year waits for you.',
@@ -69,7 +60,7 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     accessibilityHint: 'The jar is sealed until year end, with limited early access.',
   },
   {
-    id: 5,
+    id: 4,
     name: 'first-note-cta',
     title: 'Ready?',
     body: 'Drop the first one in.',

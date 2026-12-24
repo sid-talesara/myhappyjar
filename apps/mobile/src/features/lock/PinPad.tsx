@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Backspace } from 'phosphor-react-native';
-import { Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Sketch, SketchBox, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { PIN_LENGTH } from './pin';
 
 const ROWS = [
@@ -40,14 +39,16 @@ export function PinPad({ value, onChange, disabled }: PinPadProps) {
                 key={key}
                 onPress={() => press(key)}
                 disabled={disabled}
-                style={({ pressed }) => [styles.key, key !== 'back' && styles.digit, (pressed || disabled) && styles.dim]}
+                style={({ pressed }) => [styles.key, (pressed || disabled) && styles.dim]}
                 accessibilityRole="button"
                 accessibilityLabel={key === 'back' ? 'Delete digit' : key}
               >
                 {key === 'back' ? (
-                  <Backspace size={26} weight="light" color={colors.ink} />
+                  <Sketch name="backspace" size={30} />
                 ) : (
-                  <Text style={styles.number}>{key}</Text>
+                  <SketchBox fill={colors.paper} line={colors.ink} radius={36} seed={Number(key) + 1} style={styles.key}>
+                    <Text style={styles.number}>{key}</Text>
+                  </SketchBox>
                 )}
               </Pressable>
             ),
@@ -64,8 +65,7 @@ const styles = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: colors.ink },
   dotFilled: { backgroundColor: colors.ink },
   row: { flexDirection: 'row', gap: 22 },
-  key: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
-  digit: { backgroundColor: colors.paper },
+  key: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center' },
   dim: { opacity: 0.5 },
   number: { fontFamily: fontFamilies.serif, fontSize: 28, lineHeight: 36 },
 });

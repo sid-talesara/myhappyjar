@@ -6,7 +6,7 @@
  * Spec (DESIGN_PRINCIPLES.md §4):
  *   Lora       — Regular (400), Medium (500) only
  *   DM Sans    — Regular (400), Medium (500) only
- *   Caveat     — Regular (400) only, sparingly
+ *   Caveat     — Regular (400) for hints, Bold (700) for buttons
  */
 
 import {
@@ -22,6 +22,7 @@ import {
 
 import {
   Caveat_400Regular,
+  Caveat_700Bold,
 } from '@expo-google-fonts/caveat';
 
 export const fontMap = {
@@ -31,6 +32,7 @@ export const fontMap = {
   DMSans_400Regular,
   DMSans_500Medium,
   Caveat_400Regular,
+  Caveat_700Bold,
 } as const;
 
 export type FontMap = typeof fontMap;

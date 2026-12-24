@@ -1,7 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { X } from 'phosphor-react-native';
-import { Text, colors } from '@myhappyjar/ui';
+import { Pressable, StyleSheet } from 'react-native';
+import { Sketch, SketchBox, Text, colors } from '@myhappyjar/ui';
 
 interface PromptChipProps {
   prompt: string;
@@ -14,7 +13,7 @@ interface PromptChipProps {
 /** The prompt of the day. Answering it pins the question above the user's words. */
 export function PromptChip({ prompt, active, onUse, onDismiss }: PromptChipProps) {
   return (
-    <View style={styles.container}>
+    <SketchBox fill={colors.bg} radius={8} seed={4} style={styles.container}>
       <Pressable
         style={styles.body}
         onPress={onUse}
@@ -36,18 +35,14 @@ export function PromptChip({ prompt, active, onUse, onDismiss }: PromptChipProps
         accessibilityRole="button"
         accessibilityLabel={active ? 'Stop answering the prompt' : 'Dismiss prompt'}
       >
-        <X size={18} weight="light" color={colors.inkMuted} />
+        <Sketch name="close" size={18} color={colors.inkMuted} />
       </Pressable>
-    </View>
+    </SketchBox>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    backgroundColor: colors.bg,
-    borderRadius: 8,
-  },
+  container: { flexDirection: 'row' },
   body: { flex: 1, paddingVertical: 10, paddingLeft: 14 },
   prompt: { fontSize: 15, lineHeight: 21 },
   dismiss: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

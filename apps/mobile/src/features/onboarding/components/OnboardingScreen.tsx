@@ -29,7 +29,6 @@ const NOTES_IN_SCENE: Record<StepVisual, number> = {
   'jar-empty': 0,
   'jar-one-note': 1,
   'jar-filling': 40,
-  'jar-private': 110,
   'jar-veiled': 240,
   'jar-hero': 0,
 };
@@ -170,7 +169,6 @@ export function OnboardingScreen({
             variant="primary"
             size="lg"
             onPress={handleCTA}
-            style={styles.ctaButton}
             accessibilityLabel={step.cta}
             accessibilityRole="button"
           />
@@ -228,8 +226,5 @@ const styles = StyleSheet.create({
   },
   paginationRow: {
     marginBottom: 2,
-  },
-  ctaButton: {
-    borderRadius: 8,
   },
 });

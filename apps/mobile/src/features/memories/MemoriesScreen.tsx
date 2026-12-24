@@ -3,7 +3,8 @@ import { Pressable, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { describeAge, type Note } from '@myhappyjar/core';
-import { Button, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Button, SketchLine, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { formatMonth } from '../../services/dates';
@@ -55,19 +56,26 @@ export function MemoriesScreen() {
         )}
         renderItem={({ item }) => (
           <View style={styles.item}>
-            <MemoryCard note={item} heading={mode === 'resurfaced' ? describeAge(item.date_key, todayKey) : undefined} />
+            <MemoryCard
+              note={item}
+              heading={mode === 'resurfaced' ? describeAge(item.date_key, todayKey) : undefined}
+            />
           </View>
         )}
         ListEmptyComponent={
-          <Text variant="body" color={colors.inkMuted} style={styles.empty}>
-            {mode === 'archive'
-              ? 'Notes you open, and every jar you finish, will be kept here by date.'
-              : 'Nothing has resurfaced yet. Moments you open from your jar will gather here.'}
-          </Text>
+          <>
+            <EmptyDrawing name="openNote" />
+            <Text variant="body" color={colors.inkMuted} style={styles.empty}>
+              {mode === 'archive'
+                ? 'Notes you open, and every jar you finish, will be kept here by date.'
+                : 'Nothing has resurfaced yet. Moments you open from your jar will gather here.'}
+            </Text>
+          </>
         }
         ListFooterComponent={
           mode === 'resurfaced' ? (
             <View style={styles.peek}>
+              <SketchLine color={colors.paperAlt} seed={2} style={styles.peekLine} />
               <Text variant="title">Need something to hold onto?</Text>
               <Text variant="body" color={colors.inkMuted}>
                 Your jar can share a few moments before the year is done.
@@ -83,18 +91,14 @@ export function MemoriesScreen() {
 
 function ModeTab({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.tab, selected && styles.tabSelected]}
-      accessibilityRole="tab"
-      accessibilityState={{ selected }}
-    >
+    <Pressable onPress={onPress} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected }}>
       <Text
         style={{ fontSize: 15, fontFamily: selected ? fontFamilies.sansMedium : fontFamilies.sans }}
         color={selected ? colors.ink : colors.inkMuted}
       >
         {label}
       </Text>
+      {selected && <SketchLine color={colors.ink} lineWidth={2.4} seed={label.length} style={styles.underline} />}
     </Pressable>
   );
 }
@@ -102,12 +106,13 @@ function ModeTab({ label, selected, onPress }: { label: string; selected: boolea
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 24, paddingBottom: 32 },
-  tabs: { flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: colors.paperAlt },
-  tab: { minHeight: 44, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
-  tabSelected: { borderBottomColor: colors.ink },
+  tabs: { flexDirection: 'row', gap: 20 },
+  tab: { minHeight: 44, justifyContent: 'center' },
+  underline: { position: 'absolute', left: -2, right: -2, bottom: 2 },
   sectionTitle: { marginTop: 22, marginBottom: 10 },
   item: { marginBottom: 12 },
-  empty: { marginTop: 24 },
-  peek: { marginTop: 24, paddingTop: 22, borderTopWidth: 1, borderTopColor: colors.paperAlt, gap: 4 },
+  empty: { textAlign: 'center' },
+  peek: { marginTop: 24, gap: 4 },
+  peekLine: { marginBottom: 18 },
   peekButton: { marginTop: 12 },
 });

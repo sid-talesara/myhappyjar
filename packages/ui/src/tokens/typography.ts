@@ -7,8 +7,8 @@
  * its own family, so never set fontWeight or fontStyle alongside them: iOS and
  * Android fall back to the system font when they cannot match the combination.
  *
- * Two typefaces max in product. Handwritten (Caveat) is sparingly permitted —
- * max one usage per screen, never in interactive elements.
+ * Two typefaces for reading. Handwritten (Caveat) is for button labels and prompt hints,
+ * never for the user's own words or anything longer than a line.
  */
 
 export const fontFamilies = {
@@ -18,6 +18,7 @@ export const fontFamilies = {
   sans: 'DMSans_400Regular',
   sansMedium: 'DMSans_500Medium',
   handwritten: 'Caveat_400Regular',
+  handwrittenBold: 'Caveat_700Bold',
 } as const;
 
 /**

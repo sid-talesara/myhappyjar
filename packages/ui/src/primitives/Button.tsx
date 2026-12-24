@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   TouchableOpacity,
-  View,
   ViewStyle,
   TextStyle,
   TouchableOpacityProps,
 } from 'react-native';
 import { useTheme } from '../theme';
+import { SketchBox, seedFrom } from '../sketch';
 import { Text } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
@@ -33,21 +33,21 @@ const paddingHorizontalBySize: Record<ButtonSize, number> = {
 };
 
 const fontSizeBySize: Record<ButtonSize, number> = {
-  sm: 13,
-  md: 15,
-  lg: 16,
+  sm: 18,
+  md: 21,
+  lg: 24,
 };
 
+const fill = { primary: 'accentWarm', secondary: 'paper', ghost: undefined } as const;
+
 /**
- * Button primitive.
+ * A button drawn with a pen: a filled shape, and an outline that does not quite match it.
  *
- * Variants:
- * - primary    Terracotta fill (#C4673A), cream text. Solid, no gradient.
- * - secondary  Cream surface with thin ink border, ink text.
- * - ghost      Text only, no fill or border.
+ * - primary    Terracotta, cream label
+ * - secondary  Cream, ink label
+ * - ghost      Label only
  *
- * Sizes: sm / md / lg. All min tap target >= 44pt (md/lg guaranteed, sm uses hitSlop).
- * No gradients. No emoji in labels. No radius > 10px (per principles — buttons max 10px).
+ * At least 44pt tall at every size.
  */
 export function Button({
   variant = 'primary',
@@ -58,21 +58,20 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const { colors, radii, fontFamilies } = useTheme();
+  const { colors, fontFamilies } = useTheme();
 
   const containerStyle: ViewStyle = {
-    height: Math.max(heightBySize[size], 44),
+    minHeight: Math.max(heightBySize[size], 44),
     paddingHorizontal: paddingHorizontalBySize[size],
-    borderRadius: radii.md, // 8px — within button max of 10px
     alignItems: 'center',
     justifyContent: 'center',
     opacity: disabled ? 0.5 : 1,
-    ...getVariantContainerStyle(variant, colors),
   };
 
   const resolvedTextStyle: TextStyle = {
     fontSize: fontSizeBySize[size],
-    fontFamily: fontFamilies.sansMedium,
+    lineHeight: fontSizeBySize[size] * 1.25,
+    fontFamily: fontFamilies.handwrittenBold,
     ...getVariantTextStyle(variant, colors),
   };
 
@@ -84,35 +83,19 @@ export function Button({
       accessibilityRole="button"
       {...props}
     >
-      <View style={[containerStyle, style]}>
+      <SketchBox
+        fill={fill[variant] && colors[fill[variant]]}
+        line={variant === 'ghost' ? undefined : colors.ink}
+        radius={12}
+        seed={seedFrom(label)}
+        style={[containerStyle, style]}
+      >
         <Text variant="body" style={textStyle ? [resolvedTextStyle, textStyle] : resolvedTextStyle}>
           {label}
         </Text>
-      </View>
+      </SketchBox>
     </TouchableOpacity>
   );
-}
-
-function getVariantContainerStyle(
-  variant: ButtonVariant,
-  colors: ReturnType<typeof useTheme>['colors'],
-): ViewStyle {
-  switch (variant) {
-    case 'primary':
-      return {
-        backgroundColor: colors.accentWarm,
-      };
-    case 'secondary':
-      return {
-        backgroundColor: colors.paper,
-        borderWidth: 1,
-        borderColor: `${colors.ink}33`,
-      };
-    case 'ghost':
-      return {
-        backgroundColor: 'transparent',
-      };
-  }
 }
 
 function getVariantTextStyle(

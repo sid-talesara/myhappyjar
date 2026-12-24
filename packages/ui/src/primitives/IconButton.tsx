@@ -1,28 +1,20 @@
 import React from 'react';
 import { TouchableOpacity, ViewStyle, TouchableOpacityProps } from 'react-native';
-import { Icon } from 'phosphor-react-native';
 import { useTheme } from '../theme';
+import { Sketch, type DrawingName } from '../sketch';
 
 export interface IconButtonProps extends Omit<TouchableOpacityProps, 'style'> {
-  /** Phosphor icon component (Light weight) */
-  icon: Icon;
-  /** Icon size — default 24 per principles */
+  icon: DrawingName;
+  /** Icon size — default 24 */
   size?: number;
   /** Icon color — defaults to ink */
   color?: string;
   style?: ViewStyle;
 }
 
-/**
- * IconButton primitive — Phosphor Light icon wrapped in a tap target.
- *
- * Minimum tap target: 44x44pt (per principles).
- * Default icon size: 24px (Phosphor Light weight per principles).
- * Default color: ink.
- * No emoji. Phosphor Light weight only (Regular on active/pressed states handled by parent).
- */
+/** One of the pen drawings in a 44pt tap target. */
 export function IconButton({
-  icon: IconComponent,
+  icon,
   size = 24,
   color,
   style,
@@ -49,11 +41,7 @@ export function IconButton({
       style={containerStyle}
       {...props}
     >
-      <IconComponent
-        size={size}
-        color={iconColor}
-        weight="light"
-      />
+      <Sketch name={icon} size={size} color={iconColor} />
     </TouchableOpacity>
   );
 }
