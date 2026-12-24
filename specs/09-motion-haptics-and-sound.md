@@ -61,3 +61,9 @@ These systems are not polish-only. They are part of the product identity and sho
 - Test with haptics off
 - Test with reduced motion on
 - Test interrupted animation flows such as app backgrounding during save
+
+## Pop-ups
+- The app never uses the phone's own alerts. Questions appear on a taped slip of paper.
+- When something would be lost for good, the safe choice is the one that stands out.
+- The phone's own permission prompts stay as they are.
+- Buttons, tabs and switches make no sound. Only things do: paper, glass, wax, a lid.

@@ -1,7 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { playSound } from '../../src/services/sound';
 import { Sketch, SketchLine, useTheme, type DrawingName } from '@myhappyjar/ui';
 
 const TABS: { name: string; title: string; drawing: DrawingName }[] = [
@@ -19,7 +18,6 @@ export default function TabsLayout() {
 
   return (
     <Tabs
-      screenListeners={{ tabPress: () => playSound('press') }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.colors.accentWarm,

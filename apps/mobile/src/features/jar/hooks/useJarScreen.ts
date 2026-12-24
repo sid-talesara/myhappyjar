@@ -1,12 +1,5 @@
 import { useMemo } from 'react';
-import {
-  calcStreak,
-  JarRepository,
-  KeepsakeRepository,
-  NoteRepository,
-  PreferencesRepository,
-  toDateKey,
-} from '@myhappyjar/core';
+import { JarRepository, KeepsakeRepository, NoteRepository, PreferencesRepository, toDateKey } from '@myhappyjar/core';
 import type { Jar, KeepsakeKind, Note } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
 import { useDataVersion } from '../../../db/changes';
@@ -15,7 +8,6 @@ export interface JarScreenState {
   jar: Jar;
   notes: Note[];
   todayNote: Note | null;
-  streak: number;
   /** The name on the tag. */
   owner: string | null;
   /** What hangs on this jar's string. */
@@ -48,7 +40,6 @@ export function useJarScreen(): JarScreenState {
       jar,
       notes: noteRepo.listByJar(jar.id),
       todayNote: noteRepo.getByDateKey(todayKey),
-      streak: calcStreak(noteRepo.listAll().map((note) => note.date_key)).currentStreak,
       owner: preferences?.owner_name ?? null,
       keepsakes: earned.filter((keepsake) => keepsake.is_hung).map((keepsake) => keepsake.kind),
       newKeepsake: earned.filter((keepsake) => !keepsake.is_hung).pop()?.kind ?? null,

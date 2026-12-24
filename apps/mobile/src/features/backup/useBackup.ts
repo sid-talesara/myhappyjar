@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import { BackupError } from '@myhappyjar/core';
 import { notifyDataChanged } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
+import { showSlip } from '../../components/Slip';
 import { restoreFromFile, saveBackup } from '../../services/backup';
 
 const count = (n: number) => `${n} ${n === 1 ? 'note' : 'notes'}`;
@@ -19,11 +19,11 @@ export function useBackup() {
     setBusy('saving');
     try {
       if (await saveBackup(db)) {
-        Alert.alert('Your backup is saved', 'Keep it somewhere other than this phone, in case the phone is lost.');
+        showSlip('Your backup is saved', 'Keep it somewhere other than this phone, in case the phone is lost.');
       }
     } catch (error) {
       console.warn('Saving a backup failed', error);
-      Alert.alert('The backup was not saved', 'Your phone may be low on space. Your notes are unchanged.');
+      showSlip('The backup was not saved', 'Your phone may be low on space. Your notes are unchanged.');
     } finally {
       running.current = false;
       setBusy(null);
@@ -40,21 +40,23 @@ export function useBackup() {
       if (!result) return false;
       notifyDataChanged();
       const { added, alreadyHere } = result;
-      Alert.alert(
+      showSlip(
         added > 0 ? `${count(added)} back in the jar` : 'Nothing new to add',
-        alreadyHere > 0 ? `${count(alreadyHere)} skipped, because this phone already has one for those days.` : undefined,
+        alreadyHere > 0
+          ? `${count(alreadyHere)} skipped, because this phone already has one for those days.`
+          : undefined,
       );
       return true;
     } catch (error) {
       if (error instanceof BackupError) {
         const newer = error.reason === 'newer-version';
-        Alert.alert(
+        showSlip(
           newer ? 'This backup needs a newer app' : 'That isn’t a My Happy Jar backup',
           newer ? 'Update My Happy Jar, then try again.' : 'Look for a file named my-happy-jar, ending in .zip.',
         );
       } else {
         console.warn('Restoring a backup failed', error);
-        Alert.alert(
+        showSlip(
           'The backup was not restored',
           'The file may be damaged, or your phone may be low on space. Nothing here was changed.',
         );

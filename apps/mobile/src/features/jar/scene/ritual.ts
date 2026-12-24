@@ -97,12 +97,17 @@ function bezier(a: Vec3, b: Vec3, c: Vec3, t: number): Vec3 {
   return lerp3(lerp3(a, b, t), lerp3(b, c, t), t);
 }
 
+/** `off` goes from 0, closed, to 1, held aside. From 1 to 2 it is carried out of the picture. */
 export function lidPose(off: number): Pose {
   // Two easy turns, up, then aside. On is the same path backwards.
   const unscrew = easeInOut(span(off, 0, 0.5));
   const away = easeInOut(span(off, 0.36, 1));
   return {
-    position: [away * 1.08, unscrew * 0.16 + Math.sin(away * Math.PI * 0.5) * 0.7, away * -0.7],
+    position: [
+      away * 1.08 + Math.max(0, off - 1) * 4,
+      unscrew * 0.16 + Math.sin(away * Math.PI * 0.5) * 0.7,
+      away * -0.7,
+    ],
     turn: multiply(axisAngle([0, 0, 1], away * -0.42), axisAngle([0, 1, 0], unscrew * Math.PI * 1.6)),
   };
 }

@@ -7,6 +7,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
+import { SlipTable } from '../src/components/Slip';
 import { DbProvider } from '../src/providers/DbProvider';
 import { HandwritingProvider } from '../src/providers/HandwritingProvider';
 import { SoundSwitch } from '../src/providers/SoundSwitch';
@@ -56,7 +57,8 @@ export default function RootLayout() {
                     animation: 'fade',
                   }}
                 />
-                <Stack.Screen name="peek" options={{ presentation: 'modal' }} />
+                {/* Begins and ends with the jar exactly where Home shows it. */}
+                <Stack.Screen name="peek" options={{ animation: 'fade', gestureEnabled: false }} />
                 <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="year/[id]" />
                 <Stack.Screen name="keepsake" options={{ animation: 'fade' }} />
@@ -65,6 +67,7 @@ export default function RootLayout() {
                 <Stack.Screen name="share/note/[id]" options={{ presentation: 'modal' }} />
               </Stack>
             </LockGate>
+            <SlipTable />
           </HandwritingProvider>
         </DbProvider>
       </SafeAreaProvider>

@@ -1,5 +1,5 @@
 /**
- * The app's small sounds. All of them were synthesised for this app, so there is nothing to
+ * The app's small sounds. Only things have one: paper, glass, wax, a lid. Buttons and tabs are silent. All of them were synthesised for this app, so there is nothing to
  * license. Sound is decoration: it is quiet, it can be turned off in Settings, and a failure
  * here never interrupts anything.
  */
@@ -29,8 +29,6 @@ const SOURCES = {
   seal: require('../../assets/sounds/seal.wav'),
   /** The room brightens. */
   home: require('../../assets/sounds/home.wav'),
-  /** Buttons and switches. */
-  press: require('../../assets/sounds/press.wav'),
   /** A few words written with a soft pencil. */
   pencil1: require('../../assets/sounds/pencil-1.wav'),
   pencil2: require('../../assets/sounds/pencil-2.wav'),

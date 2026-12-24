@@ -2,14 +2,13 @@
  * The composer: a partial sheet over the jar. Creates today's note, or edits it until
  * local midnight. The note is written to SQLite before any animation starts.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Controller } from 'react-hook-form';
 import * as ExpoHaptics from 'expo-haptics';
-import { Button, Sketch, Text, colors } from '@myhappyjar/ui';
+import { Button, IconButton, Sketch, Text, colors } from '@myhappyjar/ui';
 import {
   canEditNote,
   JarRepository,
@@ -20,26 +19,28 @@ import {
   promptForDay,
   toDateKey,
   type NoteColorEnum,
+  type PromptChoice,
 } from '@myhappyjar/core';
 
 import { useDb } from '../../providers/DbProvider';
 import { notifyDataChanged } from '../../db/changes';
 import { deleteMedia, deleteTemporary, persistMedia } from '../../services/media';
-import { removeNote } from '../../services/notes';
 import { noteLanded } from '../../services/feedback';
+import { showSlip } from '../../components/Slip';
+import { stickerFor } from '../../components/stickers';
+import { takeNoteOut } from '../../components/takeNoteOut';
 import { PhotoPrint } from '../../components/PhotoPrint';
 import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
 import { photographPage } from '../../services/photograph';
-import { hapticsImpact, hapticsNotification } from './services/haptics';
+import { hapticsImpact, hapticsNotification } from '../../services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { MoodPicker } from './components/MoodPicker';
 import { PrivacySheet } from './components/PrivacySheet';
-import { StickerPicker } from './components/StickerPicker';
-import { TagChipInput } from './components/TagChipInput';
-import { PromptChip } from './components/PromptChip';
-import { Attachments } from './components/Attachments';
+import { TodaysQuestion } from './components/TodaysQuestion';
+import { ClippedVoice, PaperclipTray, RecordingStrip, TagRow } from './components/Paperclip';
+import { useAttaching } from './hooks/useAttaching';
 
 const SNAP_POINTS = ['80%'];
 
@@ -84,12 +85,22 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   const color = (watch('color') ?? 'cream') as NoteColorEnum;
   const text = watch('text') ?? '';
   const image = watch('image_uri');
-  const promptId = watch('prompt_id') ?? null;
+  const audio = watch('audio_uri') ?? null;
+  const emoji = watch('emoji') ?? null;
+  const tags = watch('tags') ?? [];
 
-  const [promptDismissed, setPromptDismissed] = useState(false);
-  const [recording, setRecording] = useState(false);
-  const todaysPrompt = promptForDay(todayKey);
-  const showPrompt = promptId !== null || (Boolean(preferences?.prompt_enabled) && !promptDismissed && !existing);
+  const attaching = useAttaching({
+    onImage: (uri) => setValue('image_uri', uri, { shouldDirty: true }),
+    onAudio: (uri) => setValue('audio_uri', uri, { shouldDirty: true }),
+  });
+  const { recording } = attaching;
+  const [clipOpen, setClipOpen] = useState(false);
+
+  // A new note answers the question above it, unless the user would rather write about something else.
+  const [promptChoice, setPromptChoice] = useState<Required<PromptChoice>>({ swaps: 0, gentle: false });
+  const [ownWords, setOwnWords] = useState(existing ? existing.prompt_id === null : !preferences?.prompt_enabled);
+  const offered = useMemo(() => promptForDay(todayKey, promptChoice), [todayKey, promptChoice]);
+  const promptId = ownWords ? null : (existing?.prompt_id ?? offered.id);
 
   const paperRef = useRef<View>(null);
   const writingFile = useRef<string | null>(null);
@@ -110,17 +121,18 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     return () => clearTimeout(timer);
   }, [reducedMotion]);
 
+  const dirty = formState.isDirty;
   const requestClose = useCallback(() => {
     if (saving) return;
-    if (!formState.isDirty && !recording) {
+    if (!dirty && !recording) {
       onDismiss();
       return;
     }
-    Alert.alert('Leave without saving?', 'What you wrote here will be lost.', [
-      { text: 'Keep writing', style: 'cancel' },
-      { text: 'Leave', style: 'destructive', onPress: onDismiss },
+    showSlip('Leave without saving?', 'What you wrote here will be lost.', [
+      { label: 'Keep writing', quiet: true },
+      { label: 'Leave', harm: true, onPress: onDismiss },
     ]);
-  }, [saving, formState.isDirty, recording, onDismiss]);
+  }, [saving, dirty, recording, onDismiss]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -133,7 +145,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   const save = handleSubmit(async (values) => {
     if (saving || recording) return;
     if (toDateKey(new Date()) !== todayKey) {
-      Alert.alert(
+      showSlip(
         'It’s past midnight',
         existing && !canEditNote(existing.date_key)
           ? 'Yesterday’s note is sealed now. Close this and start today’s.'
@@ -148,19 +160,19 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
       photo = persistMedia(values.image_uri);
       audio = persistMedia(values.audio_uri);
     } catch {
-      Alert.alert('Your photo or recording could not be saved', 'Your phone may be low on space.');
+      showSlip('Your photo or recording could not be saved', 'Your phone may be low on space.');
       return;
     }
 
     setSaving(true);
-    const result = saveNote({ ...values, image_uri: photo, audio_uri: audio });
+    const result = saveNote({ ...values, prompt_id: promptId, image_uri: photo, audio_uri: audio });
     if (result.status !== 'saved') {
       [photo, audio]
         .filter((name) => name !== existing?.image_uri && name !== existing?.audio_uri)
         .forEach(deleteMedia);
       setSaving(false);
-      if (result.status === 'invalid') Alert.alert('Not quite ready', result.message);
-      else Alert.alert('Your note was not saved', 'Your words are still here. Please try again.');
+      if (result.status === 'invalid') showSlip('Not quite ready', result.message);
+      else showSlip('Your note was not saved', 'Your words are still here. Please try again.');
       return;
     }
     deleteTemporary(values.image_uri);
@@ -195,21 +207,6 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     });
   });
 
-  const confirmDelete = () => {
-    if (!existing) return;
-    Alert.alert('Take this note out of the jar?', 'It will be gone for good.', [
-      { text: 'Keep it', style: 'cancel' },
-      {
-        text: 'Delete note',
-        style: 'destructive',
-        onPress: () => {
-          removeNote(db, existing);
-          onDismiss();
-        },
-      },
-    ]);
-  };
-
   return (
     <View style={styles.root} pointerEvents="box-none">
       {!covered && <View style={styles.scrim} />}
@@ -220,7 +217,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           snapPoints={SNAP_POINTS}
           enableDynamicSizing={false}
           onClose={requestClose}
-          enablePanDownToClose={!saving && !formState.isDirty && !recording}
+          enablePanDownToClose={!saving && !dirty && !recording}
           enableOverDrag={false}
           backgroundStyle={styles.sheet}
           handleIndicatorStyle={styles.handle}
@@ -228,17 +225,10 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           keyboardBlurBehavior="restore"
         >
           <View style={styles.header}>
-            <Text variant="title">
+            <Text variant="caption" color={colors.inkMuted}>
               {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
             </Text>
-            <Pressable
-              onPress={requestClose}
-              style={styles.close}
-              accessibilityRole="button"
-              accessibilityLabel="Close"
-            >
-              <Sketch name="close" />
-            </Pressable>
+            <IconButton icon="close" onPress={requestClose} accessibilityRole="button" accessibilityLabel="Close" />
           </View>
 
           <BottomSheetScrollView
@@ -246,28 +236,40 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            {showPrompt && (
-              <PromptChip
-                prompt={promptById(promptId) ?? todaysPrompt.text}
-                active={promptId !== null}
-                onUse={() => {
-                  setValue('prompt_id', todaysPrompt.id, { shouldDirty: true });
-                  void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled);
-                }}
-                onDismiss={() => {
-                  if (promptId !== null) setValue('prompt_id', null, { shouldDirty: true });
-                  setPromptDismissed(true);
-                }}
-              />
-            )}
-
-            <NoteComposer
-              ref={paperRef}
-              control={control}
-              charCount={charCount}
-              counterColor={counterColor}
-              color={color}
+            <TodaysQuestion
+              prompt={ownWords ? null : (promptById(promptId) ?? offered.text)}
+              canSwap={!existing}
+              gentle={promptChoice.gentle}
+              onSwap={() => setPromptChoice(({ swaps, gentle }) => ({ swaps: swaps + 1, gentle }))}
+              onRoughDay={() => setPromptChoice({ swaps: 0, gentle: true })}
+              onOwn={() => setOwnWords(true)}
             />
+
+            <View>
+              <NoteComposer
+                ref={paperRef}
+                control={control}
+                charCount={charCount}
+                counterColor={counterColor}
+                color={color}
+              />
+              {emoji && (
+                <Pressable
+                  onPress={() => setValue('emoji', null, { shouldDirty: true })}
+                  style={styles.sticker}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${stickerFor(emoji)?.name ?? 'sticker'}`}
+                >
+                  <Animated.View key={emoji} entering={FadeIn.duration(160)}>
+                    {stickerFor(emoji) ? (
+                      <Sketch name={stickerFor(emoji)!.drawing} size={40} wash={stickerFor(emoji)!.tint} />
+                    ) : (
+                      <Text style={styles.emoji}>{emoji}</Text>
+                    )}
+                  </Animated.View>
+                </Pressable>
+              )}
+            </View>
             {image && (
               <PhotoPrint
                 key={image}
@@ -278,49 +280,66 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
                 style={styles.photo}
               />
             )}
+            {audio && (
+              <ClippedVoice audio={audio} onRemove={() => setValue('audio_uri', null, { shouldDirty: true })} />
+            )}
+            {tags.length > 0 && !clipOpen && (
+              <TagRow tags={tags} onChange={(next) => setValue('tags', next, { shouldDirty: true })} />
+            )}
 
-            <Controller
-              control={control}
-              name="color"
-              render={({ field: { value, onChange } }) => (
-                <MoodPicker value={value as NoteColorEnum} onChange={onChange} />
-              )}
-            />
-            <Controller
-              control={control}
-              name="emoji"
-              render={({ field: { value, onChange } }) => <StickerPicker value={value} onChange={onChange} />}
-            />
-            <Attachments
-              image={image}
-              audio={watch('audio_uri')}
-              onImageChange={(uri) => setValue('image_uri', uri, { shouldDirty: true })}
-              onAudioChange={(uri) => setValue('audio_uri', uri, { shouldDirty: true })}
-              onRecordingChange={setRecording}
-            />
-            <Controller
-              control={control}
-              name="tags"
-              render={({ field: { value, onChange } }) => <TagChipInput value={value ?? []} onChange={onChange} />}
-            />
+            <MoodPicker value={color} onChange={(mood) => setValue('color', mood, { shouldDirty: true })} />
 
             {existing && (
-              <Pressable onPress={confirmDelete} style={styles.delete} accessibilityRole="button">
+              <Pressable
+                onPress={() => takeNoteOut(db, existing, onDismiss)}
+                style={styles.delete}
+                accessibilityRole="button"
+              >
                 <Sketch name="trash" size={22} color={colors.inkMuted} />
                 <Text variant="caption" color={colors.inkMuted}>
-                  Delete note
+                  Take it out of the jar
                 </Text>
               </Pressable>
             )}
           </BottomSheetScrollView>
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-            <Button
-              size="lg"
-              label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
-              onPress={save}
-              disabled={saving || recording || text.trim().length === 0}
-            />
+            {recording ? (
+              <RecordingStrip attaching={attaching} />
+            ) : (
+              clipOpen && (
+                <PaperclipTray
+                  attaching={attaching}
+                  hasPhoto={Boolean(image)}
+                  hasVoice={Boolean(audio)}
+                  emoji={emoji}
+                  onEmoji={(next) => setValue('emoji', next, { shouldDirty: true })}
+                  tags={tags}
+                  onTags={(next) => setValue('tags', next, { shouldDirty: true })}
+                  onDone={() => setClipOpen(false)}
+                />
+              )
+            )}
+            <View style={styles.bottomRow}>
+              <IconButton
+                icon="paperclip"
+                size={30}
+                onPress={() => setClipOpen(!clipOpen)}
+                disabled={recording}
+                accessibilityRole="button"
+                accessibilityLabel="Add something to this note"
+                accessibilityState={{ expanded: clipOpen }}
+                style={styles.clip}
+              />
+              <View style={styles.fold}>
+                <Button
+                  size="lg"
+                  label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
+                  onPress={save}
+                  disabled={saving || recording || text.trim().length === 0}
+                />
+              </View>
+            </View>
           </View>
         </BottomSheet>
       )}
@@ -364,10 +383,15 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     paddingBottom: 6,
   },
-  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   content: { paddingHorizontal: 20, paddingBottom: 16, gap: 14 },
   // Overlaps the page, as if laid on its lower edge.
   photo: { width: '46%', marginTop: -26, marginBottom: 6 },
   delete: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
-  footer: { paddingHorizontal: 20, paddingTop: 10 },
+  // Where it also sits once the note is opened again.
+  sticker: { position: 'absolute', right: 10, bottom: 34 },
+  emoji: { fontSize: 28, lineHeight: 36 },
+  footer: { paddingHorizontal: 20, paddingTop: 8, gap: 8 },
+  bottomRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  clip: { width: 52, height: 52, marginLeft: -8 },
+  fold: { flex: 1 },
 });

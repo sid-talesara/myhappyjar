@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, SketchSwitch, Text, colors } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { showSlip } from '../../components/Slip';
 import { shareCard } from '../../services/sharing';
 
 export interface ShareChoice {
@@ -38,7 +39,7 @@ export function ShareScreen({ title, fileName, ready = true, choices, children }
       await shareCard(card, size, fileName);
     } catch (error) {
       console.warn('Sharing a picture failed', error);
-      Alert.alert('The picture could not be shared', 'Your phone may be low on space. Please try again.');
+      showSlip('That didn’t get shared', 'Your phone may be low on space. Please try again.');
     } finally {
       setBusy(false);
     }

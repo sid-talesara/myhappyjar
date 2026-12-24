@@ -40,4 +40,3 @@ export type {
 
 // Pen drawings
 export * from './sketch';
-export { onControlPressed } from './pressed';

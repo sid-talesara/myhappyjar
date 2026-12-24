@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { NOTE_COLORS, type NoteColorEnum } from '@myhappyjar/core';
 import { Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { FoldedNote } from '../../jar/components/FoldedNote';
-import { playSound } from '../../../services/sound';
 import { MOODS } from '../moods';
 
 interface MoodPickerProps {
@@ -29,7 +28,6 @@ export function MoodPicker({ value, onChange, onDark }: MoodPickerProps) {
             <Pressable
               key={color}
               onPress={() => {
-                playSound('press');
                 onChange(color);
               }}
               style={styles.mood}

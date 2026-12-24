@@ -7,7 +7,7 @@ import { NoteRepository } from '../repositories/NoteRepository';
 import { PreferencesRepository } from '../repositories/PreferencesRepository';
 import { RevealRepository } from '../repositories/RevealRepository';
 import { NOTE_COLORS } from '../validators';
-import { promptById } from '../prompts/defaultPrompts';
+import { promptById } from '../prompts/dailyPrompts';
 
 export const BACKUP_FORMAT_VERSION = 1;
 
@@ -55,7 +55,7 @@ const backupSchema = z.object({
         z.object({
           date: dateKey,
           revealed_at: z.string(),
-          reason_key: z.enum(['need_comfort', 'life_feels_heavy', 'celebrate_progress', 'want_perspective']),
+          reason_key: z.enum(['unasked', 'need_comfort', 'life_feels_heavy', 'celebrate_progress', 'want_perspective']),
           reason_note: z.string().nullable(),
         }),
       ),

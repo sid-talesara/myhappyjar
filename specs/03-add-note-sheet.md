@@ -37,11 +37,11 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 - Save action
 
 ### Composer Body
-- Prompt of the day card, optional and collapsible
+- The question of the day, in the jar's handwriting above the page. It is kept with the note unless the user chooses `My own`
 - Text input area
 - Color picker
 - Emoji picker
-- Tags entry
+- One paperclip beside the button, holding photo, camera, voice, sticker and tags until they are wanted
 - Image attachment entry point
 - Audio record entry point
 
@@ -53,7 +53,7 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 - The sheet should open with smooth layered motion.
 - The note should feel like a piece of paper, not a plain card.
 - The user should not need to fill every field to save.
-- Prompt can be ignored without friction.
+- Prompt can be ignored without friction, swapped for another, or made gentler on a rough day.
 - Text should remain the main input; attachments are secondary enrichments.
 
 ## Save Ritual Sequence

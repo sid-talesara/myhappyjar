@@ -1,14 +1,13 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Controller, type Control } from 'react-hook-form';
-import { SketchLine, SketchSheet, colors, fontFamilies, useTheme } from '@myhappyjar/ui';
+import { SketchSheet, colors, fontFamilies, useTheme } from '@myhappyjar/ui';
 import type { NoteColorEnum } from '@myhappyjar/core';
+import { LINES, LINE_HEIGHT, RuledPaper, pageStyle } from '../../../components/NotePage';
 import { playWriting } from '../../../services/sound';
 import type { AddNoteFormValues } from '../hooks/useAddNoteForm';
 
 const CHAR_LIMIT = 150;
-const LINE_HEIGHT = 30;
-const LINES = 5;
 
 interface NoteComposerProps {
   control: Control<AddNoteFormValues>;
@@ -26,19 +25,8 @@ export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteCom
   return (
     <View>
       <View>
-        <View ref={ref} collapsable={false} style={[styles.paper, { backgroundColor: colors.noteColors[color] }]}>
-          <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <SketchSheet pencil={colors.notePencils[color]} line={null} seed={3} style={StyleSheet.absoluteFill} />
-            {Array.from({ length: LINES }, (_, i) => (
-              <SketchLine
-                key={i}
-                color="rgba(44,35,26,0.2)"
-                lineWidth={1.1}
-                seed={i + 1}
-                style={[styles.rule, { top: 12 + LINE_HEIGHT * (i + 1) }]}
-              />
-            ))}
-          </View>
+        <View ref={ref} collapsable={false} style={[pageStyle, { backgroundColor: colors.noteColors[color] }]}>
+          <RuledPaper color={color} />
           <Controller
             control={control}
             name="text"
@@ -76,17 +64,7 @@ export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteCom
 });
 
 const styles = StyleSheet.create({
-  paper: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 12,
-  },
   outline: { position: 'absolute', top: -5, bottom: -5, left: -5, right: -5 },
-  rule: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-  },
   input: {
     lineHeight: LINE_HEIGHT,
     color: colors.ink,
