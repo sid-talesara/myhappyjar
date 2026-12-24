@@ -225,6 +225,13 @@ export class JarScene {
     this.sealed = kinds.includes('year');
   }
 
+  /** Whether a touch is on the hanging tag, while its front can be seen. */
+  tagAt(view: SceneView, x: number, y: number): boolean {
+    const { x: tagX, y: tagY, unit, facing } = this.tagPlace(view);
+    const near = (gap: number, size: number) => Math.abs(gap) < Math.max(24, (size * unit) / 2 + 6);
+    return this.showTag && facing > 0.2 && near(x - tagX, TAG.width) && near(y - tagY, TAG.height);
+  }
+
   /** The keepsake under a point on screen, if there is one. */
   keepsakeAt(view: SceneView, x: number, y: number): KeepsakeKind | null {
     const drawing = this.drawingFor(view, this.camera(view, view.layout), view.spin, 0);

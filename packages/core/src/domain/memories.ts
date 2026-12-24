@@ -27,7 +27,7 @@ export function describeAge(dateKey: string, todayKey: string): string {
   return years === 1 ? 'Over a year ago' : `Over ${years} years ago`;
 }
 
-/** Small stable hash, so the day's selection does not reshuffle on every visit. */
+/** Small stable hash, so the day's choice does not change on every visit. */
 function dailyRank(noteId: number, todayKey: string): number {
   let hash = 2166136261;
   for (const char of `${todayKey}:${noteId}`) {
@@ -36,21 +36,13 @@ function dailyRank(noteId: number, todayKey: string): number {
   return hash;
 }
 
-/**
- * The day's resurfaced notes from completed jars. Anniversaries come first,
- * then a selection that changes daily.
- */
-export function pickDailyMemories(notes: Note[], todayKey: string, limit = 4): Note[] {
-  const monthDay = todayKey.slice(5);
-  const isAnniversary = (note: Note) =>
-    note.date_key < todayKey && note.date_key.slice(5) === monthDay;
-
-  return [...notes]
-    .sort((a, b) => {
-      const byAnniversary = Number(isAnniversary(b)) - Number(isAnniversary(a));
-      return byAnniversary || dailyRank(a.id, todayKey) - dailyRank(b.id, todayKey);
-    })
-    .slice(0, limit);
+/** The one note for today: from this very day in an earlier year if there is one, or else any of them. */
+export function pickForDay(notes: Note[], todayKey: string): Note | null {
+  const rank = (note: Note) => dailyRank(note.id, todayKey);
+  const isAnniversary = (note: Note) => note.date_key < todayKey && note.date_key.slice(5) === todayKey.slice(5);
+  const anniversaries = notes.filter(isAnniversary);
+  const from = anniversaries.length > 0 ? anniversaries : notes;
+  return from.reduce<Note | null>((best, note) => (best && rank(best) <= rank(note) ? best : note), null);
 }
 
 export interface MonthGroup {

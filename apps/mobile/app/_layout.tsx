@@ -59,6 +59,8 @@ export default function RootLayout() {
                 />
                 {/* Begins and ends with the jar exactly where Home shows it. */}
                 <Stack.Screen name="peek" options={{ animation: 'fade', gestureEnabled: false }} />
+                <Stack.Screen name="memory" options={{ animation: 'fade', gestureEnabled: false }} />
+                <Stack.Screen name="settings" />
                 <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="year/[id]" />
                 <Stack.Screen name="keepsake" options={{ animation: 'fade' }} />

@@ -76,3 +76,9 @@ This feature provides controlled reconnection with past memories before year end
 - `memories_card_viewed`
 - `memories_archive_opened`
 - `restricted_limit_reached`
+
+## The Memory Of The Day
+- One old note a day slips out and lies beside the jar on Home. It is unfolded by hand like any other.
+- It comes from an opened jar of an earlier year, and from this same day if there is a note for it.
+- In a first year a new one slips out on Sundays, within the 20% limit.
+- There is no feed. Everything opened can still be found by date.

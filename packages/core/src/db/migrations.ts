@@ -66,6 +66,15 @@ export const migrations: Migration[] = [
       db.run(CREATE_KEEPSAKES_TABLE);
     },
   },
+  {
+    version: 5,
+    description: 'When a finished jar’s seal was broken, and the old note that surfaced last',
+    up(db) {
+      db.run('ALTER TABLE jars ADD COLUMN opened_at TEXT');
+      db.run('ALTER TABLE preferences ADD COLUMN last_memory_key TEXT');
+      db.run('ALTER TABLE preferences ADD COLUMN last_memory_note_id INTEGER');
+    },
+  },
 ];
 
 /**

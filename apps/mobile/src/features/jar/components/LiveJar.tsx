@@ -37,6 +37,7 @@ interface LiveJarProps {
   /** What hangs on the string. */
   keepsakes?: KeepsakeKind[];
   onKeepsake?: () => void;
+  onTag?: () => void;
   onPress?: () => void;
   /** The lid was pulled off. It goes back on when the screen is shown again. */
   onOpen?: () => void;
@@ -53,7 +54,7 @@ interface LiveJarProps {
  * on a still phone costs no battery.
  */
 export function LiveJar(props: LiveJarProps) {
-  const { keepsakes = NONE, onKeepsake } = props;
+  const { keepsakes = NONE, onKeepsake, onTag } = props;
   const { notes, year, owner = null, onPress, onOpen, accessibilityHint, onPlaced, overhead = 0 } = props;
   const reducedMotion = useReducedMotion();
   const root = useRef<View>(null);
@@ -281,11 +282,16 @@ export function LiveJar(props: LiveJarProps) {
           onKeepsake();
           return;
         }
+        if (now && onTag && painter?.scene.tagAt(now, event.x, event.y + overhead)) {
+          playSound('slide');
+          onTag();
+          return;
+        }
         playSound('tap');
         onPress?.();
       });
     return Gesture.Exclusive(pan, tap);
-  }, [jar, view, painter, overhead, paint, run, stop, onPress, onKeepsake, canOpen, reducedMotion]);
+  }, [jar, view, painter, overhead, paint, run, stop, onPress, onKeepsake, onTag, canOpen, reducedMotion]);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;

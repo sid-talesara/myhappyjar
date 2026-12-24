@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, useRouter } from 'expo-router';
@@ -6,14 +6,37 @@ import { calcStreak, groupByMonth, JarRepository, KeepsakeRepository, NoteReposi
 import { Button, Text, colors } from '@myhappyjar/ui';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
-import { useDataVersion } from '../../db/changes';
+import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { formatMonth } from '../../services/dates';
 import { JarStill } from '../jar';
 import { useKeepsakeArrival } from '../keepsakes';
+import { YearCeremony } from './YearCeremony';
 
-/** A finished year, open to read from January to December. */
+/** A finished year. The first time, its seal is broken by hand. After that it opens to be read. */
 export function YearScreen({ jarId }: { jarId: number }) {
+  const db = useDb();
+  const [{ jar, notes }] = useState(() => ({
+    jar: new JarRepository(db).getById(jarId),
+    notes: new NoteRepository(db).listByJar(jarId),
+  }));
+  const [reading, setReading] = useState(!jar?.is_completed || Boolean(jar.opened_at) || notes.length === 0);
+  if (reading || !jar) return <Year jarId={jarId} />;
+  return (
+    <YearCeremony
+      jar={jar}
+      notes={notes}
+      onBroken={() => {
+        new JarRepository(db).markOpened(jar.id);
+        notifyDataChanged();
+      }}
+      onRead={() => setReading(true)}
+    />
+  );
+}
+
+/** A year's notes from January to December. */
+function Year({ jarId }: { jarId: number }) {
   const db = useDb();
   const version = useDataVersion();
   const router = useRouter();

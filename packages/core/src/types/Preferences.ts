@@ -13,6 +13,9 @@ export interface Preferences {
   owner_name: string | null;
   /** Which handwriting the user's words appear in. Null is the usual one. */
   handwriting: string | null;
+  /** The day an old note was last unfolded for the day, and which one. */
+  last_memory_key: string | null;
+  last_memory_note_id: number | null;
 }
 
 export interface UpdatePreferencesInput {
@@ -26,4 +29,6 @@ export interface UpdatePreferencesInput {
   last_opened_jar_year?: number | null;
   owner_name?: string | null;
   handwriting?: string | null;
+  last_memory_key?: string | null;
+  last_memory_note_id?: number | null;
 }

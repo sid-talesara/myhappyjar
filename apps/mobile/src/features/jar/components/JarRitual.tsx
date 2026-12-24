@@ -12,6 +12,9 @@ import { NamePicture } from './NamePicture';
 import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
 
 const FADE_MS = 240;
+/** Once the user has seen it this many times, it gets out of their way sooner. */
+const KNOWS_IT = 7;
+const BRISK = 1.5;
 const CREASES = ['crease1', 'crease2', 'crease3'] as const;
 
 export interface RitualNote {
@@ -136,6 +139,7 @@ export function JarRitual(props: JarRitualProps) {
       { at: BEATS.lidClosed - 0.45, run: () => (captionOpacity.value = withTiming(0, { duration: 300 })) },
     ].sort((a, b) => a.at - b.at);
 
+    const pace = notes.length > KNOWS_IT ? BRISK : 1;
     let time = 0;
     let last = performance.now();
     let frame = 0;
@@ -153,7 +157,7 @@ export function JarRitual(props: JarRitualProps) {
     };
     const tick = (now: number) => {
       // A slow frame stretches the moment a little rather than skipping part of it.
-      time += Math.min(1 / 20, Math.max(0, now - last) / 1000);
+      time += Math.min(1 / 20, Math.max(0, now - last) / 1000) * pace;
       last = now;
       while (cues.length > 0 && cues[0].at <= time) cues.shift()!.run();
       paint();

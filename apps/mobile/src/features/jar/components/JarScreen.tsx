@@ -3,14 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { IconButton, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
-import { PreferencesRepository } from '@myhappyjar/core';
 import { Written } from '../../../components/Written';
-import { useDb } from '../../../providers/DbProvider';
-import { notifyDataChanged } from '../../../db/changes';
 import { useJarScreen } from '../hooks/useJarScreen';
 import { HEADER_HEIGHT, reportHomeJar } from '../layout';
 import { useKeepsakeArrival } from '../../keepsakes';
 import { LiveJar } from './LiveJar';
+import { SlippedNote } from './SlippedNote';
 import { TodaysPaper } from './TodaysPaper';
 
 function dayOfYear(date: Date): number {
@@ -22,16 +20,17 @@ function dayOfYear(date: Date): number {
 const EARLY_OPENING_FROM = 5;
 
 export function JarScreen() {
-  const db = useDb();
   const router = useRouter();
   const { colors, spacing } = useTheme();
-  const { jar, notes, todayNote, owner, keepsakes, newKeepsake, newlyOpenedJar } = useJarScreen();
+  const { jar, notes, todayNote, owner, keepsakes, newKeepsake, fullJar, slipped } = useJarScreen();
   useKeepsakeArrival(jar.year, newKeepsake);
 
   const canOpen = notes.length >= EARLY_OPENING_FROM;
   const openEarly = useCallback(() => router.push('/peek'), [router]);
   const write = useCallback(() => router.push('/add-note'), [router]);
 
+  const openMemory = useCallback(() => router.push('/memory'), [router]);
+  const openSettings = useCallback(() => router.push('/settings'), [router]);
   const openKeepsakes = useCallback(() => router.push('/keepsakes'), [router]);
   const shareJar = () => router.push({ pathname: '/share/jar/[id]', params: { id: String(jar.id) } });
 
@@ -43,11 +42,8 @@ export function JarScreen() {
     return () => clearTimeout(timer);
   }, [asked]);
 
-  const openLastYear = () => {
-    if (!newlyOpenedJar) return;
-    new PreferencesRepository(db).update({ last_opened_jar_year: newlyOpenedJar.year });
-    router.push({ pathname: '/year/[id]', params: { id: String(newlyOpenedJar.id) } });
-    notifyDataChanged();
+  const openFullJar = () => {
+    if (fullJar) router.push({ pathname: '/year/[id]', params: { id: String(fullJar.id) } });
   };
 
   const now = new Date();
@@ -82,20 +78,22 @@ export function JarScreen() {
           owner={owner}
           keepsakes={keepsakes}
           onKeepsake={openKeepsakes}
+          onTag={openSettings}
           onPress={() => setAsked((times) => times + 1)}
           onOpen={canOpen ? openEarly : undefined}
           overhead={HEADER_HEIGHT}
           accessibilityHint="Says when the jar opens"
           onPlaced={reportHomeJar}
         />
+        {slipped && <SlippedNote key={slipped.id} note={slipped} onPress={openMemory} />}
       </View>
 
       <Pressable
-        onPress={openEarly}
-        disabled={!canOpen}
+        onPress={slipped ? openMemory : openEarly}
+        disabled={!slipped && !canOpen}
         style={styles.progress}
-        accessibilityRole={canOpen ? 'button' : 'text'}
-        accessibilityHint={canOpen ? 'Opens a little of your jar' : undefined}
+        accessibilityRole={slipped || canOpen ? 'button' : 'text'}
+        accessibilityHint={slipped ? 'Opens an old note' : canOpen ? 'Opens a little of your jar' : undefined}
       >
         {asked > 0 ? (
           <Written variant="handwritten">{`All of it opens on January 1, ${jar.year + 1}.`}</Written>
@@ -106,20 +104,20 @@ export function JarScreen() {
               : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
           </Text>
         )}
-        {canOpen && (
+        {(slipped || canOpen) && (
           <Text variant="caption" style={styles.center}>
-            Pull the lid to open a little
+            {slipped ? 'An old one slipped out' : 'Pull the lid to open a little'}
           </Text>
         )}
       </Pressable>
 
       <View style={[styles.actions, { paddingHorizontal: spacing.xl }]}>
-        {newlyOpenedJar && (
-          <Pressable onPress={openLastYear} accessibilityRole="button">
+        {fullJar && (
+          <Pressable onPress={openFullJar} accessibilityRole="button">
             <SketchSheet fill={colors.paper} pencil={colors.paperAlt} seed={5} style={styles.opened}>
-              <Text variant="body">Your {newlyOpenedJar.year} jar is open.</Text>
+              <Text variant="body">Your {fullJar.year} jar is full.</Text>
               <Text variant="caption" color={colors.accentWarm}>
-                Read all {newlyOpenedJar.note_count} moments
+                Break the seal
               </Text>
             </SketchSheet>
           </Pressable>

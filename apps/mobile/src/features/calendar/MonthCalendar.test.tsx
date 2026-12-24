@@ -8,7 +8,7 @@
  * These tests verify the data layer feeding the component is correct.
  */
 
-import { generateMonthGrid, dateToKey } from '../lib/monthGrid';
+import { generateMonthGrid, dateToKey } from './monthGrid';
 import type { NoteColor } from '@myhappyjar/core';
 import { colors as palette } from '@myhappyjar/ui';
 
@@ -26,7 +26,7 @@ describe('MonthCalendar — grid data layer', () => {
   it('April 2026: grid has 6 rows × 7 cols, starts Sun Mar 29', () => {
     const grid = generateMonthGrid(2026, 4);
     expect(grid).toHaveLength(6);
-    grid.forEach(row => expect(row).toHaveLength(7));
+    grid.forEach((row) => expect(row).toHaveLength(7));
     expect(dateToKey(grid[0][0])).toBe('2026-03-29');
     // April 1 is a Wednesday (col 3)
     expect(dateToKey(grid[0][3])).toBe('2026-04-01');
@@ -40,20 +40,20 @@ describe('MonthCalendar — grid data layer', () => {
 
   it('Feb 2024 (leap): contains Feb 29', () => {
     const grid = generateMonthGrid(2024, 2);
-    const allKeys = grid.flat().map(d => dateToKey(d));
+    const allKeys = grid.flat().map((d) => dateToKey(d));
     expect(allKeys).toContain('2024-02-29');
   });
 
   it('Dec 2025: last row contains Jan 2026 dates', () => {
     const grid = generateMonthGrid(2025, 12);
-    const allKeys = grid.flat().map(d => dateToKey(d));
+    const allKeys = grid.flat().map((d) => dateToKey(d));
     expect(allKeys).toContain('2025-12-31');
     expect(allKeys).toContain('2026-01-01');
   });
 
   it('NOTE_COLOR_HEX maps all NoteColor values to design token hex strings', () => {
     const noteColors: NoteColor[] = ['cream', 'ecru', 'terracotta', 'honey', 'dusk', 'rose'];
-    noteColors.forEach(color => {
+    noteColors.forEach((color) => {
       const hex = NOTE_COLOR_HEX[color];
       expect(hex).toMatch(/^#[0-9A-Fa-f]{6}$/);
     });
@@ -72,7 +72,7 @@ describe('MonthCalendar — grid data layer', () => {
     const today = new Date();
     const todayKey = dateToKey(today);
     const grid = generateMonthGrid(today.getFullYear(), today.getMonth() + 1);
-    const allKeys = grid.flat().map(d => dateToKey(d));
+    const allKeys = grid.flat().map((d) => dateToKey(d));
     expect(allKeys).toContain(todayKey);
   });
 });

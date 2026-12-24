@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet, Text as RNText } from 'react-native';
 import { SketchBox, fontFamilies, useTheme, colors as palette } from '@myhappyjar/ui';
+import { generateMonthGrid, dateToKey } from './monthGrid';
 import type { NoteColor } from '@myhappyjar/core';
-import { generateMonthGrid, dateToKey } from '../lib/monthGrid';
-import type { DateKeyColorMap } from '../hooks/useStreaks';
+
+/** The color of the note on each day that has one. */
+type DateKeyColorMap = Record<string, NoteColor>;
 
 const DAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 

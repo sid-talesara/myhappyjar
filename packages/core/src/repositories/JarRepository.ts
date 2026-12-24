@@ -49,6 +49,11 @@ export class JarRepository {
     return this.getById(id)!;
   }
 
+  /** The seal of a finished jar is broken, once. */
+  markOpened(id: number): void {
+    this.db.run('UPDATE jars SET opened_at = COALESCE(opened_at, ?) WHERE id = ?', [new Date().toISOString(), id]);
+  }
+
   incrementNoteCount(id: number): Jar {
     this.db.run('UPDATE jars SET note_count = note_count + 1 WHERE id = ?', [id]);
     return this.getById(id)!;

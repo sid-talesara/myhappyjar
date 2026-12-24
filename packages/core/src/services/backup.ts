@@ -49,6 +49,7 @@ const backupSchema = z.object({
       name: z.string().nullable(),
       created_at: z.string(),
       completed_at: z.string().nullable(),
+      opened_at: z.string().nullable().default(null),
       /** Days whose notes were opened before the year ended. */
       opened_early: z.array(dateKey),
       reveals: z.array(
@@ -115,6 +116,7 @@ export function buildBackup(db: DatabaseClient, now: Date = new Date()): Backup 
         name: jar.name,
         created_at: jar.created_at,
         completed_at: jar.completed_at,
+        opened_at: jar.opened_at,
         opened_early: datesOf(reveals.revealedIds(jar.id)),
         // Oldest first, so restoring them in order keeps the newest on top.
         reveals: reveals
@@ -202,11 +204,12 @@ export function restoreBackup(db: DatabaseClient, backup: Backup, now: Date = ne
       const jar = jars.getCurrentYear(source.year);
       if (!jar) continue;
       if (isFresh) {
-        db.run('UPDATE jars SET name = ?, created_at = ?, completed_at = ?, is_completed = ? WHERE id = ?', [
+        db.run('UPDATE jars SET name = ?, created_at = ?, completed_at = ?, is_completed = ?, opened_at = ? WHERE id = ?', [
           source.name,
           source.created_at,
           source.completed_at,
           source.completed_at ? 1 : 0,
+          source.opened_at,
           jar.id,
         ]);
       }

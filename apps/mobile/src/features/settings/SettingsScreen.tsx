@@ -73,7 +73,7 @@ export function SettingsScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        <ScreenHeader title="Settings" />
+        <ScreenHeader title="Settings" dismiss="back" />
 
         <Section title="Your handwriting">
           <HandwritingPicker value={preferences?.handwriting} onChange={(handwriting) => update({ handwriting })} />

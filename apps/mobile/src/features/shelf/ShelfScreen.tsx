@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -10,15 +10,17 @@ import {
   type KeepsakeKind,
   type Note,
 } from '@myhappyjar/core';
-import { Sketch, SketchBox, SketchSheet, Text, colors } from '@myhappyjar/ui';
+import { IconButton, Sketch, SketchBox, SketchSheet, Text, colors } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { KEEPSAKES } from '../keepsakes';
+import { JarStill } from '../jar';
 import { ShelvedJar } from './ShelvedJar';
 
 interface JarWithNotes {
-  jar: Jar;
+  /** Null for the empty jar that is next in line. */
+  jar: Jar | null;
   notes: Note[];
   keepsakes: KeepsakeKind[];
 }
@@ -36,7 +38,6 @@ export function ShelfScreen() {
   const version = useDataVersion();
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const [hint, setHint] = useState(false);
 
   const jars = useMemo(() => {
     const repo = new JarRepository(db);
@@ -44,49 +45,77 @@ export function ShelfScreen() {
     const notes = new NoteRepository(db);
     const keepsakes = new KeepsakeRepository(db);
     keepsakes.sync();
-    return repo.list().map((jar) => ({
+    const next: JarWithNotes = { jar: null, notes: [], keepsakes: [] };
+    const filled = repo.list().map((jar) => ({
       jar,
       notes: notes.listByJar(jar.id),
       keepsakes: keepsakes.listByYear(jar.year).map(({ kind }) => kind),
     }));
+    return [next, ...filled];
   }, [db, version]);
 
+  const thisYear = new Date().getFullYear();
   const jarWidth = Math.min(150, (width - 48 - 24) / JARS_PER_ROW - 16);
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader title="The shelf" subtitle="One jar for every year." />
+        <ScreenHeader
+          title="The shelf"
+          subtitle="One jar for every year."
+          action={
+            <IconButton
+              icon="gear"
+              onPress={() => router.push('/settings')}
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+            />
+          }
+        />
         {rowsOf(jars).map((row, index) => (
           <View key={index} style={styles.row}>
             <View style={styles.jars}>
-              {row.map(({ jar, notes, keepsakes }) => (
-                <ShelvedJar
-                  key={jar.id}
-                  style={styles.slot}
-                  year={jar.year}
-                  count={notes.length}
-                  height={jarWidth * 1.16}
-                  keepsakes={keepsakes}
-                  open={Boolean(jar.is_completed)}
-                  onPress={() =>
-                    jar.is_completed
-                      ? router.push({ pathname: '/year/[id]', params: { id: String(jar.id) } })
-                      : setHint(true)
-                  }
-                />
-              ))}
+              {row.map(({ jar, notes, keepsakes }) =>
+                jar === null ? (
+                  <View key="next" style={[styles.slot, styles.next]}>
+                    <JarStill count={0} height={jarWidth * 1.16} />
+                  </View>
+                ) : (
+                  <ShelvedJar
+                    key={jar.id}
+                    style={styles.slot}
+                    year={jar.year}
+                    count={notes.length}
+                    height={jarWidth * 1.16}
+                    keepsakes={keepsakes}
+                    open={Boolean(jar.is_completed)}
+                    onPress={() =>
+                      jar.is_completed
+                        ? router.push({ pathname: '/year/[id]', params: { id: String(jar.id) } })
+                        : undefined
+                    }
+                  />
+                ),
+              )}
             </View>
             <SketchBox fill="#D9BE98" line="#8A6A47" lineWidth={1.4} radius={3} seed={index + 3} style={styles.plank} />
             <View style={styles.labels}>
               {row.map(({ jar, notes }) => (
-                <View key={jar.id} style={styles.slot}>
-                  <Text variant="title">{jar.year}</Text>
-                  <Text variant="caption">
-                    {notes.length} {notes.length === 1 ? 'moment' : 'moments'}
+                <View key={jar?.id ?? 'next'} style={styles.slot}>
+                  <Text variant="title" color={jar ? colors.ink : colors.inkMuted}>
+                    {jar?.year ?? thisYear + 1}
                   </Text>
-                  <Text variant="caption" color={jar.is_completed ? colors.accentWarm : colors.inkMuted}>
-                    {jar.is_completed ? 'Open to read' : 'Still filling'}
+                  <Text variant="caption" color={jar ? colors.ink : colors.inkMuted}>
+                    {jar ? `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'}` : 'Waiting its turn'}
+                  </Text>
+                  <Text variant="caption" color={jar?.is_completed ? colors.accentWarm : colors.inkMuted}>
+                    {!jar
+                      ? 'Starts January 1'
+                      : !jar.is_completed
+                        ? 'Filling until December 31'
+                        : jar.opened_at || notes.length === 0
+                          ? 'Open to read'
+                          : 'Break the seal'}
                   </Text>
                 </View>
               ))}
@@ -94,12 +123,6 @@ export function ShelfScreen() {
           </View>
         ))}
         <KeepsakesLink onPress={() => router.push('/keepsakes')} />
-        {(hint || jars.length === 1) && (
-          <Text variant="body" color={colors.inkMuted}>
-            This year’s jar opens on January 1, {new Date().getFullYear() + 1}. It will stay here, and you can read
-            every note in it.
-          </Text>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -143,5 +166,6 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   keepsakeWords: { flex: 1 },
+  next: { opacity: 0.38 },
   labels: { flexDirection: 'row', marginTop: 10 },
 });

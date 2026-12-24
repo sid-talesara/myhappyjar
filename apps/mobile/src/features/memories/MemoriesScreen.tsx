@@ -9,9 +9,11 @@ import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { playSound } from '../../services/sound';
 import { formatMonth } from '../../services/dates';
+import { CalendarView } from '../calendar';
+import { FoldedNote } from '../jar';
 import { useMemories } from './useMemories';
 
-type Mode = 'resurfaced' | 'archive';
+type Mode = 'today' | 'archive' | 'calendar';
 
 interface Section {
   key: string;
@@ -21,16 +23,16 @@ interface Section {
 
 export function MemoriesScreen() {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>('resurfaced');
-  const { todayKey, fromPastYears, openedEarly, archive } = useMemories();
+  const [mode, setMode] = useState<Mode>('today');
+  const { todayKey, today, openedEarly, archive } = useMemories();
 
+  const others = openedEarly.filter((note) => note.id !== today?.note.id);
   const sections: Section[] =
     mode === 'archive'
       ? archive.map((group) => ({ key: group.key, title: formatMonth(group.key), data: group.notes }))
-      : [
-          { key: 'past', title: 'From years before', data: fromPastYears },
-          { key: 'early', title: 'Opened from this year’s jar', data: openedEarly },
-        ].filter((section) => section.data.length > 0);
+      : mode === 'today' && others.length > 0
+        ? [{ key: 'early', title: 'Opened from this year’s jar', data: others }]
+        : [];
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -45,9 +47,30 @@ export function MemoriesScreen() {
           <>
             <ScreenHeader title="Memories" />
             <View style={styles.tabs} accessibilityRole="tablist">
-              <ModeTab label="For today" selected={mode === 'resurfaced'} onPress={() => setMode('resurfaced')} />
+              <ModeTab label="For today" selected={mode === 'today'} onPress={() => setMode('today')} />
               <ModeTab label="Archive" selected={mode === 'archive'} onPress={() => setMode('archive')} />
+              <ModeTab label="Calendar" selected={mode === 'calendar'} onPress={() => setMode('calendar')} />
             </View>
+            {mode === 'calendar' && <CalendarView />}
+            {mode === 'today' && today && !today.opened && (
+              <Pressable
+                onPress={() => {
+                  playSound('slide');
+                  router.push('/memory');
+                }}
+                style={styles.slipped}
+                accessibilityRole="button"
+                accessibilityHint="Opens it"
+              >
+                <FoldedNote mood={today.note.color} size={132} />
+                <Text variant="voice">One slipped out today.</Text>
+              </Pressable>
+            )}
+            {mode === 'today' && today?.opened && (
+              <View style={styles.opened}>
+                <MemoryCard note={today.note} heading={describeAge(today.note.date_key, todayKey)} />
+              </View>
+            )}
           </>
         }
         renderSectionHeader={({ section }) => (
@@ -57,24 +80,23 @@ export function MemoriesScreen() {
         )}
         renderItem={({ item }) => (
           <View style={styles.item}>
-            <MemoryCard
-              note={item}
-              heading={mode === 'resurfaced' ? describeAge(item.date_key, todayKey) : undefined}
-            />
+            <MemoryCard note={item} heading={mode === 'today' ? describeAge(item.date_key, todayKey) : undefined} />
           </View>
         )}
         ListEmptyComponent={
-          <>
-            <EmptyDrawing name="openNote" />
-            <Text variant="body" color={colors.inkMuted} style={styles.empty}>
-              {mode === 'archive'
-                ? 'Notes you open, and every jar you finish, will be kept here by date.'
-                : 'Nothing has resurfaced yet. Moments you open from your jar will gather here.'}
-            </Text>
-          </>
+          mode === 'calendar' || (mode === 'today' && today) ? null : (
+            <>
+              <EmptyDrawing name="openNote" />
+              <Text variant="body" color={colors.inkMuted} style={styles.empty}>
+                {mode === 'archive'
+                  ? 'Notes you open, and every jar you finish, will be kept here by date.'
+                  : 'Moments you open from your jar will gather here, and now and then an old one slips out by itself.'}
+              </Text>
+            </>
+          )
         }
         ListFooterComponent={
-          mode === 'resurfaced' ? (
+          mode === 'today' ? (
             <View style={styles.peek}>
               <SketchLine color={colors.paperAlt} seed={2} style={styles.peekLine} />
               <Text variant="title">Need something to hold onto?</Text>
@@ -123,6 +145,8 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', gap: 20 },
   tab: { minHeight: 44, justifyContent: 'center' },
   underline: { position: 'absolute', left: -2, right: -2, bottom: 2 },
+  slipped: { alignItems: 'center', gap: 6, paddingVertical: 26 },
+  opened: { marginTop: 18 },
   sectionTitle: { marginTop: 22, marginBottom: 10 },
   item: { marginBottom: 12 },
   empty: { textAlign: 'center' },

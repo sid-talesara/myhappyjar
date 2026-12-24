@@ -6,12 +6,10 @@ import { Sketch, SketchLine, useTheme, type DrawingName } from '@myhappyjar/ui';
 const TABS: { name: string; title: string; drawing: DrawingName }[] = [
   { name: 'jar', title: 'Jar', drawing: 'jar' },
   { name: 'memories', title: 'Memories', drawing: 'heart' },
-  { name: 'streaks', title: 'Streaks', drawing: 'flame' },
   { name: 'shelf', title: 'Shelf', drawing: 'shelf' },
-  { name: 'settings', title: 'Settings', drawing: 'gear' },
 ];
 
-/** The five tabs. The drawing for the open tab is colored in. */
+/** The three tabs. The drawing for the open tab is colored in. */
 export default function TabsLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();

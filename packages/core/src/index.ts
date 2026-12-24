@@ -16,6 +16,7 @@ export * from './domain/keepsakes';
 export * from './domain/memories';
 export * from './services/deleteAllData';
 export * from './services/backup';
+export * from './services/dailyMemory';
 
 // Validators
 export * from './validators';

@@ -71,3 +71,9 @@ The shelf turns each year’s jar into a collectible memory artifact. It should 
 - A note can only be shared once it has been opened. A shared jar shows its folded notes and their number, never their words.
 - The owner's name is left off the tag unless the user turns it on.
 - Pictures are made on the phone and handed to the system share sheet.
+
+## Opening A Finished Jar
+- A finished jar stays sealed until the user breaks its wax seal. Its notes do not appear in Memories before that.
+- The lid comes off, the jar tips until it is empty, and the notes sort themselves by mood to show how the year felt.
+- The user then reads the year, or puts the jar on the shelf.
+- The empty jar for next year already stands on the shelf, so that one jar a year needs no explaining.

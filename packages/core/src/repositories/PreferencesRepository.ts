@@ -58,6 +58,14 @@ export class PreferencesRepository {
       fields.push('handwriting = ?');
       values.push(input.handwriting);
     }
+    if (input.last_memory_key !== undefined) {
+      fields.push('last_memory_key = ?');
+      values.push(input.last_memory_key);
+    }
+    if (input.last_memory_note_id !== undefined) {
+      fields.push('last_memory_note_id = ?');
+      values.push(input.last_memory_note_id);
+    }
 
     if (fields.length > 0) {
       values.push(SINGLETON_ID);

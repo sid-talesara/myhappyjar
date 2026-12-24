@@ -69,7 +69,7 @@ My Happy Jar is an offline-first Expo React Native app for preserving small happ
 ## Navigation Model
 - Primary navigation tabs:
   - Home/Jar
-  - Streaks
+  - Settings, opened from the tag on the jar or from the Shelf
   - Memories
   - Shelf
   - Profile

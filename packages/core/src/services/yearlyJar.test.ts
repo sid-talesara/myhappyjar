@@ -5,7 +5,7 @@ import { NoteRepository } from '../repositories/NoteRepository';
 import { RevealRepository } from '../repositories/RevealRepository';
 import { PreferencesRepository } from '../repositories/PreferencesRepository';
 import { promptById } from '../prompts/dailyPrompts';
-import { describeAge, groupByMonth, pickDailyMemories } from '../domain/memories';
+import { describeAge, groupByMonth, pickForDay } from '../domain/memories';
 import { deleteAllData } from './deleteAllData';
 import { buildBackup } from './backup';
 import { toDateKey } from '../domain/dateKey';
@@ -137,9 +137,10 @@ describe('memories', () => {
       notes.create({ jar_id: jar.id, date_key: `2025-12-${day}`, text: day, color: 'cream' });
     }
     const all = notes.listAll();
-    const picks = pickDailyMemories(all, '2026-12-24');
-    expect(picks[0].date_key).toBe('2025-12-24');
-    expect(pickDailyMemories(all, '2026-12-24')).toEqual(picks);
+    expect(pickForDay(all, '2026-12-24')!.date_key).toBe('2025-12-24');
+    const other = pickForDay(all, '2026-06-01');
+    expect(other).not.toBeNull();
+    expect(pickForDay([...all].reverse(), '2026-06-01')).toEqual(other);
     expect(groupByMonth(all)[0].notes[0].date_key).toBe('2025-12-28');
   });
 });

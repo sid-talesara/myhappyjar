@@ -5,8 +5,18 @@ import { useTheme } from '@myhappyjar/ui';
 import * as ExpoHaptics from 'expo-haptics';
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
 
 interface MonthNavigatorProps {
@@ -56,12 +66,8 @@ export function MonthNavigator({
     onNext();
   }
 
-  const prevColor = disablePrev
-    ? `${colors.inkMuted}55`
-    : colors.inkMuted;
-  const nextColor = disableNext
-    ? `${colors.inkMuted}55`
-    : colors.inkMuted;
+  const prevColor = disablePrev ? `${colors.inkMuted}55` : colors.inkMuted;
+  const nextColor = disableNext ? `${colors.inkMuted}55` : colors.inkMuted;
 
   return (
     <View style={styles.container}>
