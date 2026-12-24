@@ -1,6 +1,7 @@
 /** Develops a photo on the phone's graphics chip: on screen as it appears, and into a file to keep. */
 import { Platform } from 'react-native';
-import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
+import type { ExpoWebGLRenderingContext } from 'expo-gl';
+import { framebufferPicture } from '../../../services/framebufferPicture';
 import { createGeometry, createImageTexture, createProgram, type Geometry, type Program } from '../../jar/scene/gl';
 import { FILMS } from './films';
 import type { Picture } from './trim';
@@ -161,33 +162,13 @@ export class Darkroom {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
     try {
       draw();
-      if (Platform.OS === 'web') return readOnWeb(gl, width, height);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      const rect = { x: 0, y: 0, width, height };
-      const { localUri } = await GLView.takeSnapshotAsync(gl, { framebuffer, rect, format: 'jpeg', compress: 0.9 });
-      return localUri.startsWith('file://') ? localUri : `file://${localUri}`;
+      return await framebufferPicture(gl, framebuffer, { width, height, format: 'jpeg', compress: 0.9 });
     } finally {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.deleteFramebuffer(framebuffer);
       gl.deleteTexture(target);
     }
   }
-}
-
-/** The browser build's snapshot cannot read a framebuffer, so its pixels are copied out here. */
-function readOnWeb(gl: WebGL2RenderingContext, width: number, height: number): string {
-  const pixels = new Uint8ClampedArray(width * height * 4);
-  gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext('2d')!;
-  // Rows come from the bottom up.
-  for (let y = 0; y < height; y++) {
-    const row = pixels.slice(y * width * 4, (y + 1) * width * 4);
-    context.putImageData(new ImageData(row, width, 1), 0, height - 1 - y);
-  }
-  return canvas.toDataURL('image/jpeg', 0.9);
 }
 
 /** Hands a picture file to `createImageTexture` in the form each platform reads. */

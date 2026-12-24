@@ -1,7 +1,7 @@
 /** Draws the jar once, into a picture file, without needing it on screen. */
-import { Platform } from 'react-native';
 import { GLView } from 'expo-gl';
 import type { KeepsakeKind } from '@myhappyjar/core';
+import { framebufferPicture } from '../../../services/framebufferPicture';
 import { JarScene, type NoteLook } from './JarScene';
 import type { GL } from './gl';
 
@@ -61,30 +61,8 @@ export async function drawPortrait(request: PortraitRequest): Promise<string> {
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, finished);
     gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
 
-    if (Platform.OS === 'web') return readPixels(gl, finished, w, h);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, finished);
-    const { uri } = await GLView.takeSnapshotAsync(gl as never, {
-      framebuffer: finished,
-      rect: { x: 0, y: 0, width: w, height: h },
-      format: 'png',
-    });
-    return uri as string;
+    return await framebufferPicture(gl, finished, { width: w, height: h, format: 'png' });
   } finally {
     await GLView.destroyContextAsync(gl as never);
   }
-}
-
-/** Browsers have no files to save to, so the picture is carried in its own address. */
-function readPixels(gl: GL, finished: WebGLFramebuffer, w: number, h: number): string {
-  const pixels = new Uint8Array(w * h * 4);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, finished);
-  gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-  const canvas = document.createElement('canvas');
-  [canvas.width, canvas.height] = [w, h];
-  const page = canvas.getContext('2d')!;
-  const image = page.createImageData(w, h);
-  // GL counts rows from the bottom.
-  for (let y = 0; y < h; y++) image.data.set(pixels.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
-  page.putImageData(image, 0, 0);
-  return canvas.toDataURL('image/png');
 }
