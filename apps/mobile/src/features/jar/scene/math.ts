@@ -32,6 +32,20 @@ export function multiply(a: Quat, b: Quat): Quat {
   ];
 }
 
+/** The same view of a world turned clockwise by `angle` around a point on the jar's axis. */
+export function turnAbout(m: Float32Array, angle: number, height: number): Float32Array {
+  const c = Math.cos(angle);
+  const s = -Math.sin(angle);
+  const out = new Float32Array(m);
+  for (let row = 0; row < 4; row++) {
+    const [x, y] = [m[row], m[4 + row]];
+    out[row] = x * c + y * s;
+    out[4 + row] = y * c - x * s;
+    out[12 + row] = m[12 + row] + x * s * height + y * (1 - c) * height;
+  }
+  return out;
+}
+
 export function slerp(a: Quat, b: Quat, t: number): Quat {
   let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
   const sign = dot < 0 ? -1 : 1;

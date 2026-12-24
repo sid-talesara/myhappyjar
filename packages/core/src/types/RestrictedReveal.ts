@@ -1,4 +1,6 @@
+/** Why a note was opened early. Earlier versions asked; now nobody has to say. */
 export type RevealReasonKey =
+  | 'unasked'
   | 'need_comfort'
   | 'life_feels_heavy'
   | 'celebrate_progress'

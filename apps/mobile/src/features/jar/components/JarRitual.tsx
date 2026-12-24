@@ -94,7 +94,7 @@ export function JarRitual(props: JarRitualProps) {
     const looks = noteLooks(notes);
     const { x, y } = place.current;
     scene.setYear(year);
-    scene.setNotes(looks, note.index);
+    scene.setNotes(looks, [note.index]);
     if (note.writing) {
       try {
         scene.setWriting(note.writing);

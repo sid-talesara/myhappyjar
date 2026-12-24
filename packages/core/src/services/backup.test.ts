@@ -30,7 +30,8 @@ function wellUsedPhone() {
     audio_uri: '1-b.m4a',
   });
   old.jars.list().forEach((jar) => old.jars.syncNoteCount(jar.id));
-  new RevealRepository(old.db).reveal(old.jars.openYear(2026).id, 'need_comfort', 'Long day');
+  const reveals = new RevealRepository(old.db);
+  reveals.offer(old.jars.openYear(2026).id).forEach((note) => reveals.open(note));
   new PreferencesRepository(old.db).update({ sound_enabled: 0, app_lock_enabled: 1 });
   return old;
 }

@@ -3,10 +3,7 @@
  */
 import * as ExpoHaptics from 'expo-haptics';
 
-export async function hapticsImpact(
-  style: ExpoHaptics.ImpactFeedbackStyle,
-  enabled: boolean,
-): Promise<void> {
+export async function hapticsImpact(style: ExpoHaptics.ImpactFeedbackStyle, enabled: boolean): Promise<void> {
   if (!enabled) return;
   try {
     await ExpoHaptics.impactAsync(style);
@@ -15,10 +12,7 @@ export async function hapticsImpact(
   }
 }
 
-export async function hapticsNotification(
-  type: ExpoHaptics.NotificationFeedbackType,
-  enabled: boolean,
-): Promise<void> {
+export async function hapticsNotification(type: ExpoHaptics.NotificationFeedbackType, enabled: boolean): Promise<void> {
   if (!enabled) return;
   try {
     await ExpoHaptics.notificationAsync(type);

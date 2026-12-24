@@ -56,8 +56,8 @@ function twine(drawing: Drawing, near: boolean) {
   }
 }
 
-/** Everything behind the notes. `reach` is how far the shadow runs to the right. */
-export function drawBehind(drawing: Drawing, reach: number) {
+/** Everything behind the notes. `reach` is how far the shadow runs to the right. `grounded` is 0 for a jar in the air. */
+export function drawBehind(drawing: Drawing, reach: number, grounded = 1) {
   const { pen, project, dusk } = drawing;
   const ink = blend(INK, NIGHT_INK, dusk);
 
@@ -69,7 +69,10 @@ export function drawBehind(drawing: Drawing, reach: number) {
     const ends = [project(x + 0.16, 0, 0.1 - depth * 0.5), project(x - 0.16, 0, 0.22 + depth)];
     shadow.push(...(i % 2 ? ends : ends.reverse()));
   }
-  pen.stroke(shadow, { width: 2.6, ink: blend([0.45, 0.36, 0.27, 0.3], [0, 0, 0, 0.5], dusk), seed: 5, step: 0 });
+  if (grounded > 0) {
+    const shade = blend([0.45, 0.36, 0.27, 0.3 * grounded], [0, 0, 0, 0.5 * grounded], dusk);
+    pen.stroke(shadow, { width: 2.6, ink: shade, seed: 5, step: 0 });
+  }
 
   pen.fill(glassEdge(drawing), blend([1, 1, 1, 0.42], [0.95, 0.88, 0.74, 0.09], dusk));
   pen.stroke(ring(drawing, 0.94, 0.1, QUARTER, 3 * QUARTER, 24), { width: 1.1, ink: faint(ink, 0.35), seed: 8 });

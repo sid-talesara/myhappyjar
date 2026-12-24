@@ -92,7 +92,7 @@ My Happy Jar is an offline-first Expo React Native app for preserving small happ
 
 ## Key Resolved Decisions
 - Notes may include both image and audio in the same entry.
-- Restricted-access reasons use predefined moods plus optional free text.
+- Early opening asks for no reason. A few notes roll out, and only those that are unfolded count toward the limit.
 - Prompt of the day starts as a global prompt for all users.
 - Export should use a structured backup format.
 - Sound design direction can include soft paper, subtle pencil texture, and restrained glass cues.

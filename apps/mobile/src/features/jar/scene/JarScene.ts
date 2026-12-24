@@ -4,7 +4,7 @@ import { drawBehind, drawBurst, drawFront, drawLid, drawSparks, JAR_HEIGHT, TAG,
 import { buildSheet, SHEET } from './fold';
 import { createDataTexture, createGeometry, createImageTexture, createProgram, type GL, type Program } from './gl';
 import { Pen } from './ink';
-import { axisAngle, clamp01, easeOut, lerp, multiply, rotate, type Quat, type Vec3 } from './math';
+import { axisAngle, clamp01, easeOut, lerp, multiply, rotate, turnAbout, type Quat, type Vec3 } from './math';
 import { NOTE_RADIUS, PILE } from './pile';
 import {
   lerpLayout,
@@ -26,6 +26,8 @@ const TAG_TURN = 0.42;
 
 export const MAX_NOTES = PILE.length / 3;
 
+/** A jar on its side with its mouth a little low, so that things roll out. */
+const TIPPED = 1.85;
 const DISTANCE = 9;
 const BASE_PITCH = 0.17;
 const NO_TURN: Quat = [0, 0, 0, 1];
@@ -77,8 +79,12 @@ export interface SceneView {
   gleam?: number;
   /** How far the phone leans to one side, from -1 to 1. The notes and the tag follow. */
   lean?: number;
-  /** How far the lid is off, from 0 to 1, when no note is going in. */
+  /** How far the lid is off, from 0 to 1, when no note is going in. From 1 to 2 it leaves the picture. */
   lid?: number;
+  /** How far the open jar is tipped over to its right, from 0 to 1. Its notes slide to the mouth. */
+  tip?: number;
+  /** Where the light falls on the table, when it is not on the jar. */
+  lamp?: { x: number; y: number; reach: number };
   /** The next crease to press on the held page, glowing. `time` in seconds moves it. */
   guide?: { crease: 0 | 1 | 2; strength: number; time: number };
 }
@@ -176,13 +182,13 @@ export class JarScene {
     this.stamps = drawShapes(gl, this.pen);
   }
 
-  /** The notes in the order they were written. `without` leaves out the one being folded. */
-  setNotes(looks: NoteLook[], without?: number) {
+  /** The notes in the order they were written. `without` leaves out those that are in the user's hands. */
+  setNotes(looks: NoteLook[], without: number[] = []) {
     this.noteScale = noteScale(looks.length);
     this.notes = looks
       .slice(0, MAX_NOTES)
       .map(({ shape }, index) => ({ index, shape }))
-      .filter(({ index }) => index !== without);
+      .filter(({ index }) => !without.includes(index));
   }
 
   /** The year on the tag. Null hides the tag. */
@@ -319,7 +325,11 @@ export class JarScene {
     const frame = moment?.frame;
     const layout = moment?.layout ?? view.layout;
     const turned = moment?.spin ?? view.spin;
-    const camera = this.camera(view, layout);
+    const upright = this.camera(view, layout);
+    const tip = view.tip ?? 0;
+    const camera = tip
+      ? { ...upright, viewProjection: turnAbout(upright.viewProjection, tip * TIPPED, JAR_HEIGHT / 2) }
+      : upright;
     const dusk = Math.max(view.dusk ?? 0, moment?.dusk ?? 0);
     const spin = axisAngle([0, 1, 0], turned);
 
@@ -342,10 +352,14 @@ export class JarScene {
     if (!transparent) {
       gl.depthMask(false);
       const backdrop = begin(programs.backdrop);
-      const middle = layout.bottom - layout.height * 0.49;
-      const across = Math.min(layout.height * 0.75, view.width / 2);
-      backdrop.set('uCenter', (2 * layout.centerX) / view.width - 1, 1 - (2 * middle) / view.height);
-      backdrop.set('uReach', (2 * across) / view.width, (2 * layout.height * 0.54) / view.height);
+      const { x, y, reach } = view.lamp ?? {
+        x: layout.centerX,
+        y: layout.bottom - layout.height * 0.49,
+        reach: layout.height,
+      };
+      const across = Math.min(reach * 0.75, view.width / 2);
+      backdrop.set('uCenter', (2 * x) / view.width - 1, 1 - (2 * y) / view.height);
+      backdrop.set('uReach', (2 * across) / view.width, (2 * reach * 0.54) / view.height);
       shapes.backdrop.draw();
       gl.depthMask(true);
     }
@@ -360,7 +374,7 @@ export class JarScene {
     };
 
     // The pen has no depth, so things are drawn from the back of the scene to the front.
-    drawBehind(drawing, transparent ? 1.25 : 1.7);
+    drawBehind(drawing, transparent ? 1.25 : 1.7, 1 - clamp01(tip * 3));
     const tagInFront = rotate(spin, TAG_PLACE)[2] >= 0;
     if (!tagInFront) this.drawTag(begin(programs.label), spin, view.lean ?? 0);
 
@@ -368,12 +382,14 @@ export class JarScene {
     const held = this.ritual?.moment;
     const open = held ? held.shaped : 0;
     const inside = held?.falling != null;
-    this.drawNotes(begin(programs.notes), turned, frame, inside, view.lean ?? 0);
+    this.drawNotes(begin(programs.notes), turned, frame, inside, view.lean ?? 0, tip);
 
     drawFront(drawing, view.gleam ?? 0);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     if (tagInFront) this.drawTag(begin(programs.label), spin, view.lean ?? 0);
-    drawLid(drawing, frame?.lid ?? (view.lid ? lidPose(view.lid) : CLOSED));
+    const lid = view.lid ?? 0;
+    if (view.tip === undefined) drawLid(drawing, frame?.lid ?? (lid ? lidPose(lid) : CLOSED));
+    else if (lid < 2) drawLid({ ...drawing, project: this.projector(view, upright.viewProjection) }, lidPose(lid));
     if (page && held && !inside) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       if (open < 0.6) this.drawPage(begin(programs.page), frame!, this.ritual!.request, held, view, 1 - open);
@@ -404,7 +420,14 @@ export class JarScene {
   }
 
   /** Notes have no depth either: they are sorted, and stamped from the back of the jar to the front. */
-  private drawNotes(program: Program, turned: number, frame: RitualFrame | undefined, inside: boolean, lean: number) {
+  private drawNotes(
+    program: Program,
+    turned: number,
+    frame: RitualFrame | undefined,
+    inside: boolean,
+    lean: number,
+    tip: number,
+  ) {
     const spin = axisAngle([0, 1, 0], turned);
     const radius = NOTE_RADIUS * this.noteScale;
     const newest = this.notes.length - 1;
@@ -421,6 +444,12 @@ export class JarScene {
       // Notes on top slide further than the ones they rest on.
       const slide = lean * (0.02 + 0.05 * chance(index, 5) + 0.02 * at[1]);
       at[0] += slide * (1 - Math.min(1, Math.abs(at[0] + slide) / 0.95) ** 3);
+      if (tip) {
+        // They pour onto the lower side and toward the mouth.
+        const wall = Math.sqrt(Math.max(0.05, 0.86 - at[2] * at[2]));
+        at[0] = lerp(at[0], wall - Math.min(at[1], 1.4) * 0.75 * (0.4 + 0.6 * chance(index, 8)), tip);
+        at[1] = lerp(at[1], 0.2 + 1.95 * chance(index, 7) ** 1.3, tip);
+      }
       const isNewest = i === newest && !this.ritual;
       return {
         at,

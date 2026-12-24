@@ -31,7 +31,7 @@ import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
 import { photographPage } from '../../services/photograph';
-import { hapticsImpact, hapticsNotification } from './services/haptics';
+import { hapticsImpact, hapticsNotification } from '../../services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { MoodPicker } from './components/MoodPicker';
 import { PrivacySheet } from './components/PrivacySheet';

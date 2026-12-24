@@ -49,7 +49,7 @@ const backupSchema = z.object({
         z.object({
           date: dateKey,
           revealed_at: z.string(),
-          reason_key: z.enum(['need_comfort', 'life_feels_heavy', 'celebrate_progress', 'want_perspective']),
+          reason_key: z.enum(['unasked', 'need_comfort', 'life_feels_heavy', 'celebrate_progress', 'want_perspective']),
           reason_note: z.string().nullable(),
         }),
       ),

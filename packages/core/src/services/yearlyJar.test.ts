@@ -74,27 +74,43 @@ describe('early opening', () => {
     return { ...ctx, jar };
   }
 
-  it('never reveals more than 20% in total, across requests', () => {
+  it('never opens more than 20% in total', () => {
     const { reveals, jar } = jarWith(25);
-    const first = reveals.reveal(jar.id, 'need_comfort', null);
-    const second = reveals.reveal(jar.id, 'celebrate_progress', null);
-    const third = reveals.reveal(jar.id, 'need_comfort', null);
-    expect([first.length, second.length, third.length]).toEqual([3, 2, 0]);
-    expect(new Set([...first, ...second].map((n) => n.id)).size).toBe(5);
+    const opened = new Set<number>();
+    for (let round = 0; round < 8; round++) {
+      reveals.offer(jar.id).slice(0, 2).forEach((note) => {
+        reveals.open(note);
+        opened.add(note.id);
+      });
+    }
+    expect(opened.size).toBe(5);
     expect(reveals.allowance(jar.id)).toEqual({ used: 5, cap: 5 });
+    expect(reveals.offer(jar.id)).toEqual([]);
   });
 
-  it('does not refund the allowance when a revealed note is deleted', () => {
+  it('counts only the notes that are opened, and each of them once', () => {
+    const { reveals, jar } = jarWith(25);
+    const offered = reveals.offer(jar.id);
+    expect(offered).toHaveLength(3);
+    expect(reveals.allowance(jar.id).used).toBe(0);
+    reveals.open(offered[0]);
+    reveals.open(offered[0]);
+    expect(reveals.allowance(jar.id).used).toBe(1);
+    expect(reveals.listByJar(jar.id)).toHaveLength(1);
+  });
+
+  it('does not refund the allowance when an opened note is deleted', () => {
     const { reveals, notes, jar } = jarWith(10);
-    const [note] = reveals.reveal(jar.id, 'need_comfort', null, 1);
+    const [note] = reveals.offer(jar.id, 1);
+    reveals.open(note);
     notes.delete(note.id);
     expect(reveals.allowance(jar.id).used).toBe(1);
     expect(reveals.listByJar(jar.id)).toHaveLength(0);
   });
 
-  it('reveals nothing from a small or very recent jar', () => {
+  it('offers nothing from a small or very recent jar', () => {
     const small = jarWith(4);
-    expect(small.reveals.reveal(small.jar.id, 'need_comfort', null)).toEqual([]);
+    expect(small.reveals.offer(small.jar.id)).toEqual([]);
     const recent = jarWith(6, 0);
     expect(recent.reveals.hasEligible(recent.jar.id)).toBe(false);
   });

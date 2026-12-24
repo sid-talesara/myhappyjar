@@ -1,7 +1,7 @@
 import { DatabaseClient } from '../types/DatabaseClient';
-import { RestrictedReveal, RevealReasonKey } from '../types/RestrictedReveal';
+import { RestrictedReveal } from '../types/RestrictedReveal';
 import { Note } from '../types/Note';
-import { canRevealMore, revealCap } from '../domain/restrictedAccess';
+import { revealCap } from '../domain/restrictedAccess';
 import { pickResurfacedNotes } from '../domain/resurfacing';
 import { JarRepository } from './JarRepository';
 import { NoteRepository } from './NoteRepository';
@@ -41,30 +41,23 @@ export class RevealRepository {
     return pickResurfacedNotes(notes, this.revealedIds(jarId), 1).length > 0;
   }
 
-  /** Surfaces up to `limit` new notes and records them. Returns the notes revealed. */
-  reveal(jarId: number, reason: RevealReasonKey, reasonNote: string | null, limit = 3): Note[] {
-    const jars = new JarRepository(this.db);
+  /** Up to `limit` notes the jar could give up now. Nothing is recorded until one is opened. */
+  offer(jarId: number, limit = 3): Note[] {
     const notes = new NoteRepository(this.db);
-    const jar = jars.getById(jarId);
-    if (!jar) throw new Error(`Jar ${jarId} not found`);
-
     const { used, cap } = this.allowance(jarId);
-    if (!canRevealMore(used, notes.count(jarId), jar.is_completed === 1)) return [];
-
-    const picks = pickResurfacedNotes(
-      notes.listByJar(jarId),
-      this.revealedIds(jarId),
-      Math.min(limit, cap - used),
-    );
-    const now = new Date().toISOString();
-    for (const pick of picks) {
-      this.db.run(
-        `INSERT INTO restricted_reveals (jar_id, note_id, revealed_at, reason_key, reason_note)
-         VALUES (?, ?, ?, ?, ?)`,
-        [jarId, pick.id, now, reason, reasonNote],
-      );
-      jars.trackReveal(jarId, pick.id);
-    }
+    if (used >= cap) return [];
+    const picks = pickResurfacedNotes(notes.listByJar(jarId), this.revealedIds(jarId), Math.min(limit, cap - used));
     return picks.map((pick) => notes.getById(pick.id)!);
+  }
+
+  /** Records that a note was opened before the year ended. Opening it again changes nothing. */
+  open(note: Pick<Note, 'id' | 'jar_id'>): void {
+    if (this.revealedIds(note.jar_id).includes(note.id)) return;
+    this.db.run(
+      `INSERT INTO restricted_reveals (jar_id, note_id, revealed_at, reason_key, reason_note)
+       VALUES (?, ?, ?, 'unasked', NULL)`,
+      [note.jar_id, note.id, new Date().toISOString()],
+    );
+    new JarRepository(this.db).trackReveal(note.jar_id, note.id);
   }
 }

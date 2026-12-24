@@ -36,11 +36,12 @@ import { useDb } from '../../../providers/DbProvider';
 import { noteLanded } from '../../../services/feedback';
 import { deleteTemporary } from '../../../services/media';
 import { photographPage } from '../../../services/photograph';
+import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
 import { MoodPicker } from '../../add-note/components/MoodPicker';
 import { NoteComposer } from '../../add-note/components/NoteComposer';
 import { useAddNoteForm } from '../../add-note/hooks/useAddNoteForm';
 import { useSaveNote } from '../../add-note/hooks/useSaveNote';
-import { hapticsImpact } from '../../add-note/services/haptics';
+import { hapticsImpact } from '../../../services/haptics';
 import { playSound } from '../../../services/sound';
 import { JarCanvas, noteLooks, type JarPainter } from '../../jar/components/JarCanvas';
 import { NamePicture } from '../../jar/components/NamePicture';
@@ -53,8 +54,6 @@ import { LampCord } from './LampCord';
 import { PaperTag, type TagPlace } from './PaperTag';
 import { WaxSeal } from './WaxSeal';
 
-const CHALK = '#F5EAD6';
-const QUIET_CHALK = '#CFC2B0';
 const SEAL = 104;
 /** How long the promise stays up after the seal is pressed. A tap moves on sooner. */
 const PROMISE_MS = 4200;
@@ -283,7 +282,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     const saved = notes.listByJar(jar.id);
     const index = saved.findIndex((note) => note.id === result.noteId);
     const looks = noteLooks(saved);
-    painter.scene.setNotes(looks, index);
+    painter.scene.setNotes(looks, [index]);
     painter.scene.startRitual({ index, look: looks[index], from, inPlace: true });
     go('fold');
     // The drawn page is now exactly under the real one.
