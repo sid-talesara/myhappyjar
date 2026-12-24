@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Button, Sketch, SketchBox, Text, useTheme } from '@myhappyjar/ui';
+import { Button, Sketch, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
 import { PreferencesRepository } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
 import { notifyDataChanged } from '../../../db/changes';
@@ -82,12 +82,12 @@ export function JarScreen() {
       <View style={[styles.actions, { paddingHorizontal: spacing.xl }]}>
         {newlyOpenedJar && (
           <Pressable onPress={openLastYear} accessibilityRole="button">
-            <SketchBox fill={colors.paper} line={colors.ink} seed={5} style={styles.opened}>
+            <SketchSheet fill={colors.paper} pencil={colors.paperAlt} seed={5} style={styles.opened}>
               <Text variant="body">Your {newlyOpenedJar.year} jar is open.</Text>
               <Text variant="caption" color={colors.accentWarm}>
                 Read all {newlyOpenedJar.note_count} moments
               </Text>
-            </SketchBox>
+            </SketchSheet>
           </Pressable>
         )}
         <Button
@@ -114,5 +114,5 @@ const styles = StyleSheet.create({
   jarArea: { flex: 1 },
   progress: { textAlign: 'center', marginTop: 4, marginBottom: 14 },
   actions: { gap: 4, paddingBottom: 10 },
-  opened: { padding: 14, marginBottom: 8 },
+  opened: { padding: 18, marginBottom: 8 },
 });

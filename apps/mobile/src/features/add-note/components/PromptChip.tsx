@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { Sketch, SketchBox, Text, colors } from '@myhappyjar/ui';
+import { Sketch, SketchSheet, Text, colors } from '@myhappyjar/ui';
 
 interface PromptChipProps {
   prompt: string;
@@ -13,7 +13,7 @@ interface PromptChipProps {
 /** The prompt of the day. Answering it pins the question above the user's words. */
 export function PromptChip({ prompt, active, onUse, onDismiss }: PromptChipProps) {
   return (
-    <SketchBox fill={colors.bg} radius={8} seed={4} style={styles.container}>
+    <SketchSheet fill={colors.bg} line={`${colors.ink}80`} lineWidth={1.2} seed={4} style={styles.container}>
       <Pressable
         style={styles.body}
         onPress={onUse}
@@ -37,13 +37,13 @@ export function PromptChip({ prompt, active, onUse, onDismiss }: PromptChipProps
       >
         <Sketch name="close" size={18} color={colors.inkMuted} />
       </Pressable>
-    </SketchBox>
+    </SketchSheet>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flexDirection: 'row' },
-  body: { flex: 1, paddingVertical: 10, paddingLeft: 14 },
+  body: { flex: 1, paddingVertical: 10, paddingLeft: 18 },
   prompt: { fontSize: 15, lineHeight: 21 },
   dismiss: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

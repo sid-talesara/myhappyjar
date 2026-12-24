@@ -86,6 +86,7 @@ export function MonthCalendar({ year, month, dateKeyColorMap, todayKey }: MonthC
                 >
                   <SketchBox
                     fill={noteColor ?? undefined}
+                    pencil={hasNote ? palette.notePencils[dateKeyColorMap[key]] : undefined}
                     line={isToday ? colors.ink : undefined}
                     radius={5}
                     seed={dayNum}

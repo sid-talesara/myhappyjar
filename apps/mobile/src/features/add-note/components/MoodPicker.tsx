@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { NOTE_COLORS, type NoteColorEnum } from '@myhappyjar/core';
-import { Sketch, SketchBox, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Sketch, SketchSheet, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { MOODS } from '../moods';
 
 interface MoodPickerProps {
@@ -29,15 +29,16 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
               accessibilityLabel={name}
               accessibilityState={{ checked: selected }}
             >
-              <SketchBox
+              <SketchSheet
                 fill={colors.noteColors[color]}
-                line={selected ? colors.ink : undefined}
-                radius={7}
+                pencil={colors.notePencils[color]}
+                line={selected ? colors.ink : `${colors.ink}59`}
+                lineWidth={selected ? 1.8 : 1.2}
                 seed={index + 1}
                 style={[styles.scrap, selected && styles.lifted]}
               >
                 <Sketch name={drawing} size={28} />
-              </SketchBox>
+              </SketchSheet>
               <Text
                 variant="caption"
                 numberOfLines={1}
@@ -58,7 +59,7 @@ export function MoodPicker({ value, onChange }: MoodPickerProps) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 6, marginTop: 8 },
   mood: { flex: 1, alignItems: 'center', gap: 4 },
-  scrap: { width: '100%', height: 48, alignItems: 'center', justifyContent: 'center' },
+  scrap: { width: '100%', height: 52, alignItems: 'center', justifyContent: 'center' },
   lifted: { transform: [{ rotate: '-3deg' }, { translateY: -2 }] },
   name: { fontSize: 12 },
   nameSelected: { fontSize: 12, fontFamily: fontFamilies.sansMedium },

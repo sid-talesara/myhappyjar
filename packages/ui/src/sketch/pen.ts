@@ -100,7 +100,7 @@ export function boxPoints(width: number, height: number, radius: number, inset: 
   let n = 0;
   const put = (x: number, y: number, sway = 1) => {
     n++;
-    points.push(x + sway * wander(n * 2.3, seed), y + sway * wander(n * 3.7, seed + 9));
+    points.push(x + 1.7 * sway * wander(n * 2.3, seed), y + 1.7 * sway * wander(n * 3.7, seed + 9));
   };
   const [l, t, right, b] = [inset, inset, width - inset, height - inset];
   const bend = r * 0.3;
@@ -130,6 +130,66 @@ export function boxPoints(width: number, height: number, radius: number, inset: 
   // Meets the start without quite matching it, as a hand does.
   points.push(points[0] + 1.5, points[1] - 0.4);
   return points;
+}
+
+/**
+ * Four quick strokes for a sheet of paper. The corners land roughly where they should, the
+ * sides bow, and each stroke runs a little past its corner.
+ */
+export function sheetSides(width: number, height: number, seed: number): number[][] {
+  const inset = 6;
+  const reach = Math.min(5, height * 0.06);
+  const corner = (x: number, y: number, i: number): [number, number] => [
+    x + reach * wander(i * 5.3, seed),
+    y + reach * wander(i * 7.9, seed + 5),
+  ];
+  const corners = [
+    corner(inset, inset, 1),
+    corner(width - inset, inset, 2),
+    corner(width - inset, height - inset, 3),
+    corner(inset, height - inset, 4),
+  ];
+  return corners.map(([x0, y0], side) => {
+    const [x1, y1] = corners[(side + 1) % 4];
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    const [dx, dy] = [(x1 - x0) / length, (y1 - y0) / length];
+    const past = Math.min(5, length * 0.08);
+    const before = past * (0.5 + 0.5 * wander(side * 3.1, seed + 2));
+    const after = past * (0.6 + 0.4 * wander(side * 4.7, seed + 3));
+    const points = [x0 - dx * before, y0 - dy * before];
+    const pieces = Math.max(2, Math.round(length / 55));
+    for (let i = 1; i < pieces; i++) {
+      const sway = Math.min(2.8, height * 0.035) * wander(i * 1.9 + side * 11, seed + 7);
+      points.push(x0 + (dx * length * i) / pieces - dy * sway, y0 + (dy * length * i) / pieces + dx * sway);
+    }
+    points.push(x1 + dx * after, y1 + dy * after);
+    return points;
+  });
+}
+
+/** Slanted back-and-forth coloring across a box, to stroke with a broad, faint line. */
+export function scribble(width: number, height: number, seed: number, gap = 11): string {
+  const inset = 7;
+  const [w, h] = [width - inset * 2, height - inset * 2];
+  const lean = 0.7;
+  const span = w + h * lean;
+  const path: string[] = [];
+  let down = true;
+  for (let d = gap * 0.6, i = 0; d < span; d += gap, i++) {
+    // The line that meets the top edge at x = d and slants down to the left
+    const jitter = gap * 0.75 * wander(i * 2.7, seed);
+    const turn = gap * 0.6 * wander(i * 4.3, seed + 4);
+    const reach = (i % 3) * 1.5;
+    const top: [number, number] = d <= w ? [d, 0] : [w, (d - w) / lean];
+    const bottom: [number, number] = d - h * lean >= 0 ? [d - h * lean, h] : [0, d / lean];
+    const [from, to] = down ? [top, bottom] : [bottom, top];
+    const at = ([x, y]: [number, number]) =>
+      `${f(inset + x + jitter)} ${f(inset + y + turn * 0.5 + (y === 0 ? reach : -reach))}`;
+    const middle = `${f(inset + (from[0] + to[0]) / 2 + turn)} ${f(inset + (from[1] + to[1]) / 2 + 2)}`;
+    path.push(`${i === 0 ? 'M' : 'L'}${at(from)}Q${middle} ${at(to)}`);
+    down = !down;
+  }
+  return path.join('');
 }
 
 /** A steady number for any text, so that each button has its own lines but keeps them. */

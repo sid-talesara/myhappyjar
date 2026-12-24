@@ -30,6 +30,15 @@ export const colors = {
     dusk: '#C4D9F2',
     rose: '#D8C4F2',
   },
+  // The colored pencil that goes with each paper. For shading only, never behind small text alone.
+  notePencils: {
+    cream: '#E2BE4A',
+    ecru: '#DFA982',
+    terracotta: '#DE9090',
+    honey: '#84C79C',
+    dusk: '#86ADDA',
+    rose: '#AE8EDC',
+  },
 } as const;
 
 export type Colors = typeof colors;

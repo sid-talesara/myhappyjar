@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Sketch, SketchBox, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Sketch, SketchSheet, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { promptById, type Note } from '@myhappyjar/core';
 import { formatDate } from '../services/dates';
 import { PhotoPrint } from './PhotoPrint';
@@ -15,16 +15,12 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
   const date = formatDate(note.date_key);
 
   return (
-    <SketchBox
+    <SketchSheet
       fill={colors.noteColors[note.color]}
-      line="rgba(44,35,26,0.22)"
-      lineWidth={1.2}
-      radius={5}
+      pencil={colors.notePencils[note.color]}
       seed={note.id}
-      style={styles.card}
+      style={[styles.card, { transform: [{ rotate: `${((note.id * 5) % 7) * 0.2 - 0.6}deg` }] }]}
     >
-      <View style={styles.creaseAcross} pointerEvents="none" />
-      <View style={styles.creaseDown} pointerEvents="none" />
       <View style={styles.top}>
         <View style={styles.dates}>
           <Text variant="caption" style={styles.heading}>
@@ -57,20 +53,15 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
           {tags.map((tag) => `#${tag}`).join('  ')}
         </Text>
       )}
-    </SketchBox>
+    </SketchSheet>
   );
 }
 
-const crease = { backgroundColor: 'rgba(255,255,255,0.4)', borderColor: 'rgba(44,35,26,0.09)' };
-
 const styles = StyleSheet.create({
   card: {
-    padding: 18,
+    padding: 22,
     gap: 10,
   },
-  // Where the paper was folded: a shaded line with a lit edge beside it.
-  creaseAcross: { position: 'absolute', left: 3, right: 3, top: '50%', height: 2, ...crease, borderTopWidth: 1 },
-  creaseDown: { position: 'absolute', top: 3, bottom: 3, left: '50%', width: 2, ...crease, borderLeftWidth: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   dates: { flex: 1 },
   heading: { fontFamily: fontFamilies.sansMedium },

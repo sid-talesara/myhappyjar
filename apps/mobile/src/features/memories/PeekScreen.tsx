@@ -10,7 +10,7 @@ import {
   type Note,
   type RevealReasonKey,
 } from '@myhappyjar/core';
-import { Button, Input, SketchBox, Text, colors, type DrawingName } from '@myhappyjar/ui';
+import { Button, Input, SketchSheet, Text, colors, type DrawingName } from '@myhappyjar/ui';
 import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -111,14 +111,15 @@ export function PeekScreen() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected }}
                 >
-                  <SketchBox
-                    fill={colors.paper}
-                    line={selected ? colors.ink : undefined}
+                  <SketchSheet
+                    fill={selected ? colors.noteColors.cream : colors.paper}
+                    pencil={selected ? colors.notePencils.cream : undefined}
+                    line={selected ? colors.ink : `${colors.ink}80`}
                     seed={index + 2}
                     style={styles.reason}
                   >
                     <Text variant="body">{label}</Text>
-                  </SketchBox>
+                  </SketchSheet>
                 </Pressable>
               );
             })}
