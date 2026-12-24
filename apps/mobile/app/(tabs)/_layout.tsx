@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import Animated, {
   useAnimatedStyle,
@@ -22,6 +23,7 @@ export default function TabsLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
+  const { fontScale } = useWindowDimensions();
 
   return (
     <Tabs
@@ -44,8 +46,10 @@ export default function TabsLayout() {
         tabBarBackground: () => <SketchLine color={`${theme.colors.ink}40`} seed={3} />,
         tabBarLabelStyle: {
           fontFamily: theme.fontFamilies.sans,
-          fontSize: 11,
+          // Follows the phone's text size as far as the bar has room for.
+          fontSize: 11 * Math.min(1.2, Math.max(1, fontScale)),
         },
+        tabBarAllowFontScaling: false,
       }}
     >
       {TABS.map(({ name, title, drawing }) => (

@@ -7,8 +7,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withDelay,
-  withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ExpoHaptics from 'expo-haptics';
@@ -55,11 +54,15 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
   const [broken, setBroken] = useState(false);
   const [sorted, setSorted] = useState(false);
   const brokenAt = useRef<number | null>(null);
+  /** Seconds since the seal broke. The jar, the falling notes and the words all go by it, so a slow phone keeps them together. */
+  const elapsed = useSharedValue(0);
   const still = reducedMotion || unavailable;
 
   const moods = useMemo(() => tally(notes, NOTE_COLORS), [notes]);
   const feel = (style: ExpoHaptics.ImpactFeedbackStyle) =>
     void hapticsImpact(style, Boolean(preferences?.haptics_enabled));
+
+  const cues = useRef<{ at: number; run: () => void }[]>([]);
 
   useEffect(() => {
     if (!painter) return;
@@ -86,14 +89,16 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
         );
       }
       painter.paint(yearView(stage, clock, since));
+      if (since !== null) {
+        elapsed.value = since;
+        while (cues.current.length > 0 && cues.current[0].at <= since) cues.current.shift()!.run();
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [painter, notes, jar.year, stage, still]);
+  }, [painter, notes, jar.year, stage, still, elapsed]);
 
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const breakSeal = () => {
     if (broken) return;
     setBroken(true);
@@ -105,7 +110,8 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
       setSorted(true);
       return;
     }
-    const at = (seconds: number, run: () => void) => timers.current.push(setTimeout(run, seconds * 1000));
+    // In the order they happen.
+    const at = (seconds: number, run: () => void) => cues.current.push({ at: seconds, run });
     at(YEAR_BEATS.lid, () => feel(ExpoHaptics.ImpactFeedbackStyle.Soft));
     for (let t = YEAR_BEATS.pour + 0.25; t < YEAR_BEATS.empty; t += 0.24) {
       at(t, () => feel(ExpoHaptics.ImpactFeedbackStyle.Light));
@@ -150,6 +156,7 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
               seed={index * 50 + i}
               stage={stage}
               column={{ x: column(index), y: floor - i * step }}
+              elapsed={elapsed}
               still={still}
             />
           )),
@@ -171,7 +178,7 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
         <BreakingSeal size={SEAL} onBreak={breakSeal} />
       </View>
 
-      {sorted && (
+      {(sorted || (broken && still)) && (
         <>
           <Animated.View entering={FadeIn} style={[styles.words, { top: insets.top + 54 }]}>
             <Written color={CHALK}>{`This is how\n${jar.year} felt.`}</Written>
@@ -235,6 +242,14 @@ const chance = (seed: number, salt: number) => {
   return x - Math.floor(x);
 };
 
+const glide = Easing.inOut(Easing.cubic);
+
+/** How far something that starts at `start` and takes `duration` has come, from 0 to 1. */
+function progress(now: number, start: number, duration: number) {
+  'worklet';
+  return Math.min(1, Math.max(0, (now - start) / duration));
+}
+
 interface PouredNoteProps {
   mood: NoteColorEnum;
   /** When it leaves the jar, from 0 to 1. */
@@ -242,25 +257,15 @@ interface PouredNoteProps {
   seed: number;
   stage: { width: number; height: number };
   column: { x: number; y: number };
+  elapsed: SharedValue<number>;
   still: boolean;
 }
 
 /** One of the notes pouring out. It lands in the heap, and then finds its place among its mood. */
-function PouredNote({ mood, order, seed, stage, column, still }: PouredNoteProps) {
-  const fall = useSharedValue(still ? 1 : 0);
-  const sort = useSharedValue(still ? 1 : 0);
-  useEffect(() => {
-    if (still) return;
-    const { pour, empty, sort: sorting } = YEAR_BEATS;
-    fall.value = withDelay(
-      (pour + order * (empty - pour - 0.5)) * 1000,
-      withTiming(1, { duration: 720, easing: Easing.linear }),
-    );
-    sort.value = withDelay(
-      (sorting + chance(seed, 4) * 0.7) * 1000,
-      withTiming(1, { duration: 700, easing: Easing.inOut(Easing.cubic) }),
-    );
-  }, [fall, order, seed, sort, still]);
+function PouredNote({ mood, order, seed, stage, column, elapsed, still }: PouredNoteProps) {
+  const { pour, empty, sort: sorting } = YEAR_BEATS;
+  const falls = pour + order * (empty - pour - 0.5);
+  const sorts = sorting + chance(seed, 4) * 0.7;
 
   const heap = {
     x: stage.width * (0.12 + 0.76 * chance(seed, 1)),
@@ -271,12 +276,12 @@ function PouredNote({ mood, order, seed, stage, column, still }: PouredNoteProps
   const turn = (chance(seed, 3) - 0.5) * 70;
   const lean = (chance(seed, 5) - 0.5) * 16;
   const style = useAnimatedStyle(() => {
-    const t = fall.value;
+    const t = still ? 1 : progress(elapsed.value, falls, 0.72);
     const landed = Math.min(1, t / 0.7);
     const hop = t > 0.7 ? Math.sin(((t - 0.7) / 0.3) * Math.PI) * 14 : 0;
     const x = mouth.x + (heap.x - mouth.x) * landed;
     const y = mouth.y + (heap.y - mouth.y) * landed * landed - hop;
-    const s = sort.value;
+    const s = still ? 1 : glide(progress(elapsed.value, sorts, 0.7));
     return {
       opacity: Math.min(1, t * 10),
       transform: [

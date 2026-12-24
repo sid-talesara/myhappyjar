@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { IconButton, Press, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
@@ -21,6 +21,9 @@ function dayOfYear(date: Date): number {
 
 /** The first count at which the jar has something to share early. */
 const EARLY_OPENING_FROM = 5;
+const TIGHT_HEIGHT = 560;
+/** Below this, the title reaches the share button. */
+const NARROW_WIDTH = 350;
 
 export function JarScreen() {
   const router = useRouter();
@@ -29,6 +32,11 @@ export function JarScreen() {
   const { colors, spacing } = useTheme();
   const { jar, notes, todayNote, owner, keepsakes, newKeepsake, fullJar, slipped } = useJarScreen();
   useKeepsakeArrival(jar.year, newKeepsake);
+
+  // Short screens and large text would otherwise leave the jar hardly any room.
+  const { fontScale } = useWindowDimensions();
+  const tight = (window.height - insets.top - insets.bottom) / Math.min(1.5, Math.max(1, fontScale)) < TIGHT_HEIGHT;
+  const narrow = window.width < NARROW_WIDTH;
 
   const canOpen = notes.length >= EARLY_OPENING_FROM;
   const openEarly = useCallback(() => router.push('/peek'), [router]);
@@ -74,7 +82,7 @@ export function JarScreen() {
             onPress={shareJar}
             accessibilityRole="button"
             accessibilityLabel="Share a picture of your jar"
-            style={styles.share}
+            style={narrow ? { ...styles.share, ...styles.shareAbove } : styles.share}
           />
         )}
       </View>
@@ -107,13 +115,15 @@ export function JarScreen() {
         {asked > 0 ? (
           <Written variant="handwritten">{`All of it opens on January 1, ${jar.year + 1}.`}</Written>
         ) : (
-          <Text variant="caption" color={colors.inkMuted} style={styles.center}>
-            {notes.length === 0
-              ? 'Your jar is ready for its first note.'
-              : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
-          </Text>
+          !(tight && slipped) && (
+            <Text variant="caption" color={colors.inkMuted} style={styles.center}>
+              {notes.length === 0
+                ? 'Your jar is ready for its first note.'
+                : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
+            </Text>
+          )
         )}
-        {(slipped || canOpen) && (
+        {(slipped || (canOpen && !tight)) && (
           <Text variant="caption" style={styles.center}>
             {slipped ? 'An old one slipped out' : 'Pull the lid to open a little'}
           </Text>
@@ -123,7 +133,12 @@ export function JarScreen() {
       <View style={[styles.actions, { paddingHorizontal: spacing.xl }]}>
         {fullJar && (
           <Press onPress={openFullJar} accessibilityRole="button">
-            <SketchSheet fill={colors.paper} pencil={colors.paperAlt} seed={5} style={styles.opened}>
+            <SketchSheet
+              fill={colors.paper}
+              pencil={colors.paperAlt}
+              seed={5}
+              style={[styles.opened, tight && styles.openedTight]}
+            >
               <Text variant="body">Your {fullJar.year} jar is full.</Text>
               <Text variant="caption" color={colors.accentWarm}>
                 Break the seal
@@ -140,13 +155,33 @@ export function JarScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   // Room for two lines either way, so the jar does not move when the title changes.
-  header: { paddingTop: 12, gap: 4, minHeight: HEADER_HEIGHT, zIndex: 1, pointerEvents: 'box-none' },
+  header: {
+    paddingTop: 12,
+    gap: 4,
+    minHeight: HEADER_HEIGHT,
+    zIndex: 1,
+    pointerEvents: 'box-none',
+  },
   share: { position: 'absolute', right: 14, top: 42 },
+  shareAbove: { top: 2 },
   question: { fontSize: 32, lineHeight: 44 },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 24 },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 24,
+  },
   jarArea: { flex: 1 },
   progress: { marginTop: 4, marginBottom: 12, minHeight: 44, justifyContent: 'center' },
   center: { textAlign: 'center' },
   actions: { gap: 4, paddingBottom: 14 },
   opened: { padding: 18, marginBottom: 8 },
+  openedTight: {
+    paddingVertical: 10,
+    marginBottom: 2,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 });

@@ -46,6 +46,7 @@ export function HandwritingPicker({ value, onChange }: HandwritingPickerProps) {
                 <Text
                   color={colors.ink}
                   numberOfLines={1}
+                  allowFontScaling={false}
                   style={{ fontFamily, fontSize: SAMPLE * scale, lineHeight: 40, textAlign: 'center' }}
                 >
                   good day
