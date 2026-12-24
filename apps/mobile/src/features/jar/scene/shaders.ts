@@ -253,7 +253,7 @@ void main() {
   float line = ramp(0.004, 0.0, abs(border - 0.026));
   paper = mix(paper, vec3(0.77, 0.40, 0.23), line * 0.55);
   vec2 cell = vec2((vPlace.x + 0.17) / 0.085, (vPlace.y + 0.135) / 0.15);
-  if (uDigits.x >= 0.0 && cell.x >= 0.0 && cell.x < 4.0 && cell.y >= 0.0 && cell.y <= 1.0) {
+  if (gl_FrontFacing && uDigits.x >= 0.0 && cell.x >= 0.0 && cell.x < 4.0 && cell.y >= 0.0 && cell.y <= 1.0) {
     int column = int(cell.x);
     float digit = column == 0 ? uDigits.x : column == 1 ? uDigits.y : column == 2 ? uDigits.z : uDigits.w;
     float ink = texture(uAtlas, vec2((digit + fract(cell.x)) / 10.0, 1.0 - cell.y)).r;
