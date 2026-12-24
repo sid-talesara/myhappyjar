@@ -1,14 +1,6 @@
 import { renderHook, act } from '@testing-library/react-native';
 import { useOnboarding } from './useOnboarding';
-import { track } from './analytics';
 import { TOTAL_STEPS } from './content';
-
-// Mock analytics
-jest.mock('./analytics', () => ({
-  track: jest.fn(),
-}));
-
-const mockTrack = track as jest.MockedFunction<typeof track>;
 
 // Minimal DatabaseClient mock
 const mockRun = jest.fn();
@@ -49,7 +41,7 @@ describe('useOnboarding', () => {
     expect(result.current.isLastStep).toBe(false);
   });
 
-  it('advance() increments step and fires onboarding_step_viewed', () => {
+  it('advance() increments step', () => {
     const { result } = renderOnboarding();
 
     act(() => {
@@ -57,7 +49,6 @@ describe('useOnboarding', () => {
     });
 
     expect(result.current.currentStep).toBe(1);
-    expect(mockTrack).toHaveBeenCalledWith('onboarding_step_viewed', { step: 1 });
   });
 
   it('advance() does not go past last step', () => {
@@ -93,7 +84,7 @@ describe('useOnboarding', () => {
     expect(result.current.isLastStep).toBe(true);
   });
 
-  it('skip() fires onboarding_skipped, persists completion, calls onSkip', () => {
+  it('skip() persists completion, calls onSkip', () => {
     const { result } = renderOnboarding();
 
     act(() => {
@@ -104,7 +95,6 @@ describe('useOnboarding', () => {
       result.current.skip();
     });
 
-    expect(mockTrack).toHaveBeenCalledWith('onboarding_skipped', { step: 1 });
     expect(mockRun).toHaveBeenCalledWith(
       expect.stringContaining('onboarding_completed'),
       expect.arrayContaining([1]),
@@ -113,14 +103,13 @@ describe('useOnboarding', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  it('complete() fires onboarding_completed, persists completion, calls onComplete', () => {
+  it('complete() persists completion, calls onComplete', () => {
     const { result } = renderOnboarding();
 
     act(() => {
       result.current.complete();
     });
 
-    expect(mockTrack).toHaveBeenCalledWith('onboarding_completed', { step: 0 });
     expect(mockRun).toHaveBeenCalledWith(
       expect.stringContaining('onboarding_completed'),
       expect.arrayContaining([1]),
@@ -147,21 +136,5 @@ describe('useOnboarding', () => {
     });
 
     expect(onComplete).not.toHaveBeenCalled();
-  });
-
-  it('fires onboarding_step_viewed for each advance', () => {
-    const { result } = renderOnboarding();
-
-    act(() => { result.current.advance(); });
-    act(() => { result.current.advance(); });
-    act(() => { result.current.advance(); });
-
-    const stepViewCalls = mockTrack.mock.calls.filter(
-      ([event]) => event === 'onboarding_step_viewed',
-    );
-    expect(stepViewCalls).toHaveLength(3);
-    expect(stepViewCalls[0][1]).toEqual({ step: 1 });
-    expect(stepViewCalls[1][1]).toEqual({ step: 2 });
-    expect(stepViewCalls[2][1]).toEqual({ step: 3 });
   });
 });

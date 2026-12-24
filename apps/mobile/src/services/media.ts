@@ -26,6 +26,17 @@ export function persistMedia(value: string | null | undefined): string | null {
   return name;
 }
 
+/** Removes the working copy that the camera, recorder or page capture left in the cache. */
+export function deleteTemporary(uri: string | null | undefined): void {
+  if (!uri || isStoredName(uri)) return;
+  try {
+    const file = new File(uri);
+    if (/\/(cache|Caches|tmp)\//.test(uri) && file.exists) file.delete();
+  } catch {
+    // The system clears the cache on its own in time.
+  }
+}
+
 export function deleteMedia(value: string | null | undefined): void {
   if (!value || !isStoredName(value)) return;
   try {

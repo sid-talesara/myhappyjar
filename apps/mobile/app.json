@@ -29,6 +29,7 @@
       ]
     },
     "plugins": [
+      "./plugins/withoutInternet",
       "expo-router",
       "expo-font",
       "expo-sqlite",

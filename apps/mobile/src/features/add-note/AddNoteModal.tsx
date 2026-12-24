@@ -24,7 +24,7 @@ import {
 
 import { useDb } from '../../providers/DbProvider';
 import { notifyDataChanged } from '../../db/changes';
-import { deleteMedia, persistMedia } from '../../services/media';
+import { deleteMedia, deleteTemporary, persistMedia } from '../../services/media';
 import { removeNote } from '../../services/notes';
 import { noteLanded } from '../../services/feedback';
 import { JarRitual, type JarNote, type RitualNote } from '../jar';
@@ -84,6 +84,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   const showPrompt = promptId !== null || (Boolean(preferences?.prompt_enabled) && !promptDismissed && !existing);
 
   const paperRef = useRef<View>(null);
+  const writingFile = useRef<string | null>(null);
   const reducedMotion = useReducedMotion();
   const saveNote = useSaveNote({ repository: noteRepo, jarId: jar.id, existingNoteId: existing?.id });
   const [saving, setSaving] = useState(false);
@@ -151,6 +152,8 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
       else Alert.alert('Your note was not saved', 'Your words are still here. Please try again.');
       return;
     }
+    deleteTemporary(values.image_uri);
+    deleteTemporary(values.audio_uri);
     // The database no longer refers to any file this edit replaced.
     if (existing && existing.image_uri !== image) deleteMedia(existing.image_uri);
     if (existing && existing.audio_uri !== audio) deleteMedia(existing.audio_uri);
@@ -171,9 +174,10 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
       }),
       photographPage(paperRef),
     ]);
+    writingFile.current = writing?.file ?? null;
     Keyboard.dismiss();
     const notes = noteRepo.listByJar(jar.id);
-    setRitual({ note: { index: notes.findIndex((note) => note.id === result.noteId), from, writing }, notes });
+    setRitual({ note: { index: notes.findIndex((note) => note.id === result.noteId), from, writing: writing?.source ?? null }, notes });
   });
 
   const confirmDelete = () => {
@@ -303,7 +307,10 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             void hapticsNotification(ExpoHaptics.NotificationFeedbackType.Success, hapticsEnabled);
             notifyDataChanged();
           }}
-          onDone={onDismiss}
+          onDone={() => {
+            deleteTemporary(writingFile.current);
+            onDismiss();
+          }}
         />
       )}
     </View>

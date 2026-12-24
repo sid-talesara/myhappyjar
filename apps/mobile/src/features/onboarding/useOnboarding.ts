@@ -1,7 +1,6 @@
 import { useState, useCallback } from 'react';
 import { PreferencesRepository } from '@myhappyjar/core';
 import type { DatabaseClient } from '@myhappyjar/core';
-import { track } from './analytics';
 import { TOTAL_STEPS } from './content';
 
 export interface UseOnboardingOptions {
@@ -38,27 +37,19 @@ export function useOnboarding({
   }, [db]);
 
   const advance = useCallback(() => {
-    setCurrentStep((prev) => {
-      const next = prev + 1;
-      if (next >= TOTAL_STEPS) {
-        return prev; // let complete() handle final step
-      }
-      track('onboarding_step_viewed', { step: next });
-      return next;
-    });
+    // complete() handles the final step
+    setCurrentStep((prev) => Math.min(prev + 1, TOTAL_STEPS - 1));
   }, []);
 
   const skip = useCallback(() => {
-    track('onboarding_skipped', { step: currentStep });
     persistCompleted();
     onSkip();
-  }, [currentStep, persistCompleted, onSkip]);
+  }, [persistCompleted, onSkip]);
 
   const complete = useCallback(() => {
-    track('onboarding_completed', { step: currentStep });
     persistCompleted();
     onComplete();
-  }, [currentStep, persistCompleted, onComplete]);
+  }, [persistCompleted, onComplete]);
 
   return {
     currentStep,
