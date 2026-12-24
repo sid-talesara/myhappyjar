@@ -25,27 +25,25 @@ export async function drawPortrait(request: PortraitRequest): Promise<string> {
     const { width, height, scale } = request;
     const [w, h] = [Math.round(width * scale), Math.round(height * scale)];
 
-    const buffer = (samples: number) => {
+    const buffer = (across: number, down: number) => {
       const framebuffer = gl.createFramebuffer()!;
       gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
       for (const [format, attachment] of [
         [gl.RGBA8, gl.COLOR_ATTACHMENT0],
         [gl.DEPTH_COMPONENT16, gl.DEPTH_ATTACHMENT],
       ]) {
-        gl.bindRenderbuffer(gl.RENDERBUFFER, gl.createRenderbuffer());
-        if (samples > 0) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, format, w, h);
-        else gl.renderbufferStorage(gl.RENDERBUFFER, format, w, h);
-        gl.framebufferRenderbuffer(
-          gl.FRAMEBUFFER,
-          attachment,
-          gl.RENDERBUFFER,
-          gl.getParameter(gl.RENDERBUFFER_BINDING),
-        );
+        const storage = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, storage);
+        gl.renderbufferStorage(gl.RENDERBUFFER, format, across, down);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, attachment, gl.RENDERBUFFER, storage);
       }
       return framebuffer;
     };
-    const finished = buffer(0);
-    const drawing = buffer(Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number));
+    // Drawn at twice the size and then brought down, for smooth edges. expo-gl has no other way off screen.
+    const finished = buffer(w, h);
+    const largest = gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number;
+    const times = Math.max(w, h) * 2 <= largest ? 2 : 1;
+    const drawing = buffer(w * times, h * times);
 
     const scene = new JarScene(gl);
     scene.setYear(request.year);
@@ -55,11 +53,11 @@ export async function drawPortrait(request: PortraitRequest): Promise<string> {
     gl.bindFramebuffer(gl.FRAMEBUFFER, drawing);
     const jar = Math.min(height * 0.88, width);
     const layout = { centerX: width / 2, bottom: height * 0.925, height: jar };
-    scene.render({ width, height, layout, spin: 0, tilt: 0 }, w, h);
+    scene.render({ width, height, layout, spin: 0, tilt: 0 }, w * times, h * times);
 
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, drawing);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, finished);
-    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.blitFramebuffer(0, 0, w * times, h * times, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.LINEAR);
 
     return await framebufferPicture(gl, finished, { width: w, height: h, format: 'png' });
   } finally {

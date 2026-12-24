@@ -150,6 +150,8 @@ export const SHAPE_COUNT = NOTE_COLORS.length;
 export const CELL_REACH = 1.22;
 
 const CELL = 256;
+/** Pixels to each unit of a cell. */
+const OVERSIZE = 2;
 const INK: Ink = [0.17, 0.137, 0.1, 1];
 
 const inkFrom = (hex: string, alpha: number): Ink => {
@@ -157,28 +159,27 @@ const inkFrom = (hex: string, alpha: number): Ink => {
   return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255, alpha];
 };
 
-/** Draws the six shapes side by side into a texture. */
+/**
+ * Draws the six shapes side by side into a texture. They are drawn larger than they are ever shown, and
+ * the smaller copies made of them smooth their edges: expo-gl cannot draw with several samples a pixel
+ * anywhere but on screen.
+ */
 export function drawShapes(gl: GL, pen: Pen): WebGLTexture {
   const width = CELL * SHAPE_COUNT;
   const texture = gl.createTexture()!;
   gl.bindTexture(gl.TEXTURE_2D, texture);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, CELL, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  const pixels = { width: width * OVERSIZE, height: CELL * OVERSIZE };
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, pixels.width, pixels.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-  // Drawn at several samples a pixel, then brought down into the texture.
-  const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES) as number);
   const drawing = gl.createFramebuffer();
-  const buffer = gl.createRenderbuffer();
-  gl.bindRenderbuffer(gl.RENDERBUFFER, buffer);
-  gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, gl.RGBA8, width, CELL);
-  const screen = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
   gl.bindFramebuffer(gl.FRAMEBUFFER, drawing);
-  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, buffer);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
 
-  gl.viewport(0, 0, width, CELL);
+  gl.viewport(0, 0, pixels.width, pixels.height);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND);
@@ -212,15 +213,9 @@ export function drawShapes(gl: GL, pen: Pen): WebGLTexture {
     pen.flush();
   });
 
-  const target = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, target);
-  gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, drawing);
-  gl.blitFramebuffer(0, 0, width, CELL, 0, 0, width, CELL, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, screen);
+  // Null is the screen.
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   gl.deleteFramebuffer(drawing);
-  gl.deleteFramebuffer(target);
-  gl.deleteRenderbuffer(buffer);
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.generateMipmap(gl.TEXTURE_2D);
   return texture;
