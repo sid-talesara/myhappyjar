@@ -30,7 +30,12 @@ export function useMemories(): Memories {
   return useMemo(() => {
     const jars = new JarRepository(db);
     const current = jars.openYear(new Date().getFullYear());
-    const completedIds = new Set(jars.list().filter((jar) => jar.is_completed).map((jar) => jar.id));
+    const completedIds = new Set(
+      jars
+        .list()
+        .filter((jar) => jar.is_completed)
+        .map((jar) => jar.id),
+    );
 
     const all = new NoteRepository(db).listAll();
     const byId = new Map(all.map((note) => [note.id, note]));

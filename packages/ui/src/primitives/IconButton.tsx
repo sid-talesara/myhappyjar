@@ -2,6 +2,7 @@ import React from 'react';
 import { TouchableOpacity, ViewStyle, TouchableOpacityProps } from 'react-native';
 import { useTheme } from '../theme';
 import { Sketch, type DrawingName } from '../sketch';
+import { controlPressed } from '../pressed';
 
 export interface IconButtonProps extends Omit<TouchableOpacityProps, 'style'> {
   icon: DrawingName;
@@ -19,6 +20,7 @@ export function IconButton({
   color,
   style,
   disabled,
+  onPress,
   ...props
 }: IconButtonProps) {
   const { colors } = useTheme();
@@ -40,6 +42,10 @@ export function IconButton({
       disabled={disabled}
       style={containerStyle}
       {...props}
+      onPress={(event) => {
+        controlPressed();
+        onPress?.(event);
+      }}
     >
       <Sketch name={icon} size={size} color={iconColor} />
     </TouchableOpacity>

@@ -12,15 +12,7 @@ export const STEPS = ['light', 'turn', 'name', 'write', 'fold', 'lid', 'drop', '
 export type Step = (typeof STEPS)[number];
 
 export type PerformanceEvent =
-  | 'tag-found'
-  | 'fold-started'
-  | 'crease-pressed'
-  | 'folded'
-  | 'lid-moved'
-  | 'lid-off'
-  | 'let-go'
-  | 'landed'
-  | 'closed';
+  'tag-found' | 'fold-started' | 'crease-pressed' | 'folded' | 'lid-moved' | 'lid-off' | 'let-go' | 'landed' | 'closed';
 
 export interface Stage {
   width: number;
@@ -68,6 +60,7 @@ export class JarPerformance {
   private pageRise = 0;
   private held: { start: number } | null = null;
   private touched = false;
+  private found = false;
 
   constructor(
     private stage: Stage,
@@ -145,6 +138,7 @@ export class JarPerformance {
   }
 
   grab() {
+    if (this.found && this.step === 'turn') return;
     this.touched = true;
     this.spinTarget = this.step === 'turn' ? null : this.spinTarget;
     if (this.step === 'turn') {
@@ -185,6 +179,7 @@ export class JarPerformance {
 
   /** Does the whole movement at once, for a tap or a screen reader. */
   tap() {
+    if (this.found && this.step === 'turn') return;
     this.touched = true;
     if (this.step === 'turn') this.spinTarget = nearestTurn(TAG_FORWARD, this.spin + Math.PI / 2);
     else if (this.handled && this.heading !== 1) {
@@ -225,11 +220,12 @@ export class JarPerformance {
       this.spin += this.spinSpeed * elapsed;
       this.spinSpeed *= 0.05 ** elapsed;
     }
-    if (this.step !== 'turn' || !this.touched) return;
+    if (this.step !== 'turn' || !this.touched || this.found) return;
     // The tag has come round far enough to be read. Let the jar settle there.
     if (Math.cos(this.spin - TAG_FORWARD) > 0.9 && Math.abs(this.spinSpeed) < 4) {
       this.spinTarget = nearestTurn(TAG_FORWARD, this.spin);
       this.held = null;
+      this.found = true;
       this.emit('tag-found');
     }
   }
@@ -238,6 +234,7 @@ export class JarPerformance {
     const goal = this.heading!;
     const speed = this.step === 'lid' ? 1.5 : 2.6;
     const now = this.progress;
+    if (goal === 1 && now === 1) return;
     const next = goal > now ? Math.min(goal, now + elapsed * speed) : Math.max(goal, now - elapsed * speed);
     const { step, crease } = this;
     this.progress = next;

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { controlPressed } from '../pressed';
 import { colors } from '../tokens/colors';
 import { boxPoints, penStroke, washShape } from './pen';
 
@@ -31,7 +32,10 @@ export function SketchSwitch({ value, onValueChange, ...accessibility }: SketchS
 
   return (
     <Pressable
-      onPress={() => onValueChange(!value)}
+      onPress={() => {
+        controlPressed();
+        onValueChange(!value);
+      }}
       hitSlop={10}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}

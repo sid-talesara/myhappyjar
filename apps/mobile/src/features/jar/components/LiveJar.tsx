@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppState, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { playSound } from '../../../services/sound';
 import { fitJar } from '../layout';
 import { BEATS } from '../scene/ritual';
 import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
@@ -135,7 +136,9 @@ export function LiveJar({
       .runOnJS(true)
       .enabled(Boolean(onPress))
       .onEnd((_event, success) => {
-        if (success) onPress?.();
+        if (!success) return;
+        playSound('tap');
+        onPress?.();
       });
     return Gesture.Exclusive(pan, tap);
   }, [paint, onPress, reducedMotion]);

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Animated, {
@@ -72,18 +72,23 @@ export function SealDrawing({ size, stamped = true }: { size: number; stamped?: 
 
 interface WaxSealProps {
   size: number;
+  /** The thumb is on the wax. */
+  onPress: () => void;
   /** The stamp has reached the wax. */
   onPressed: () => void;
 }
 
 /** Warm wax to press with a thumb. It spreads under the finger and keeps the mark of a lock. */
-export function WaxSeal({ size, onPressed }: WaxSealProps) {
+export function WaxSeal({ size, onPress, onPressed }: WaxSealProps) {
   const reducedMotion = useReducedMotion();
   const [stamped, setStamped] = useState(false);
+  const pressing = useRef(false);
   const spread = useSharedValue(reducedMotion ? 1 : 0.72);
 
   const press = () => {
-    if (stamped) return;
+    if (pressing.current) return;
+    pressing.current = true;
+    onPress();
     spread.value = withSequence(
       withTiming(0.62, { duration: PRESS_MS, easing: Easing.out(Easing.quad) }),
       withSpring(1, { damping: 9, stiffness: 160 }),

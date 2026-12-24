@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { JarRepository, NoteRepository, type Jar, type Note } from '@myhappyjar/core';
@@ -7,17 +7,17 @@ import { SketchBox, Text, colors } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
-import { JarStill } from '../jar';
+import { ShelvedJar } from './ShelvedJar';
 
-interface ShelvedJar {
+interface JarWithNotes {
   jar: Jar;
   notes: Note[];
 }
 
 const JARS_PER_ROW = 2;
 
-function rowsOf(jars: ShelvedJar[]): ShelvedJar[][] {
-  const rows: ShelvedJar[][] = [];
+function rowsOf(jars: JarWithNotes[]): JarWithNotes[][] {
+  const rows: JarWithNotes[][] = [];
   for (let i = 0; i < jars.length; i += JARS_PER_ROW) rows.push(jars.slice(i, i + JARS_PER_ROW));
   return rows;
 }
@@ -46,19 +46,19 @@ export function ShelfScreen() {
           <View key={index} style={styles.row}>
             <View style={styles.jars}>
               {row.map(({ jar, notes }) => (
-                <Pressable
+                <ShelvedJar
                   key={jar.id}
                   style={styles.slot}
+                  year={jar.year}
+                  count={notes.length}
+                  height={jarWidth * 1.16}
+                  open={Boolean(jar.is_completed)}
                   onPress={() =>
                     jar.is_completed
                       ? router.push({ pathname: '/year/[id]', params: { id: String(jar.id) } })
                       : setHint(true)
                   }
-                  accessibilityRole="button"
-                  accessibilityLabel={`${jar.year} jar, ${notes.length} moments, ${jar.is_completed ? 'open' : 'still filling'}`}
-                >
-                  <JarStill count={notes.length} height={jarWidth * 1.16} />
-                </Pressable>
+                />
               ))}
             </View>
             <SketchBox fill="#D9BE98" line="#8A6A47" lineWidth={1.4} radius={3} seed={index + 3} style={styles.plank} />

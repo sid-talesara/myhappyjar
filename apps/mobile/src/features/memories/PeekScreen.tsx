@@ -15,6 +15,7 @@ import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { notifyDataChanged } from '../../db/changes';
+import { playSound } from '../../services/sound';
 import { useDb } from '../../providers/DbProvider';
 
 const REASONS: { key: RevealReasonKey; label: string; reply: string }[] = [
@@ -46,6 +47,7 @@ export function PeekScreen() {
 
   const open = () => {
     if (!reason) return;
+    playSound('lidOff');
     setOpened(reveals.reveal(jar.id, reason, words.trim() || null));
     notifyDataChanged();
   };
@@ -107,7 +109,10 @@ export function PeekScreen() {
               return (
                 <Pressable
                   key={key}
-                  onPress={() => setReason(key)}
+                  onPress={() => {
+                    playSound('press');
+                    setReason(key);
+                  }}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected }}
                 >

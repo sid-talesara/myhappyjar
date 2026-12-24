@@ -4,12 +4,14 @@ import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTim
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Text } from '@myhappyjar/ui';
+import { playSound } from '../../../services/sound';
 import { homeJarLayout } from '../layout';
 import { BEATS } from '../scene/ritual';
 import { NamePicture } from './NamePicture';
 import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
 
 const FADE_MS = 240;
+const CREASES = ['crease1', 'crease2', 'crease3'] as const;
 
 export interface RitualNote {
   /** Position of the note in `notes`. */
@@ -29,7 +31,6 @@ interface JarRitualProps {
   /** The name on the tag. */
   owner: string | null;
   caption: string;
-  onCreaseStart: () => void;
   onCrease: () => void;
   onLand: () => void;
   /** The screen underneath is now hidden and can be cleared away. */
@@ -110,10 +111,17 @@ export function JarRitual(props: JarRitualProps) {
     const cues: { at: number; run: () => void }[] = [
       { at: FADE_MS / 1000, run: () => callbacks.current.onCovered() },
       { at: 0.4, run: () => setDimmed(true) },
-      ...BEATS.creases.flatMap((at) => [
-        { at: at - 0.36, run: () => callbacks.current.onCreaseStart() },
-        { at: at - 0.03, run: () => callbacks.current.onCrease() },
-      ]),
+      { at: BEATS.creases[0] - 0.36, run: () => playSound('bend') },
+      ...BEATS.creases.map((at, i) => ({
+        at: at - 0.03,
+        run: () => {
+          playSound(CREASES[i]);
+          callbacks.current.onCrease();
+        },
+      })),
+      { at: BEATS.lidOff, run: () => playSound('lidOff') },
+      { at: BEATS.creases[2] + 0.1, run: () => playSound('unfold') },
+      { at: BEATS.lidClosed - 0.04, run: () => playSound('lidOn') },
       {
         at: BEATS.land,
         run: () => {

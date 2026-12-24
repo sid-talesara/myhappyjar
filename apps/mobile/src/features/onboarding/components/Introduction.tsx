@@ -41,7 +41,7 @@ import { NoteComposer } from '../../add-note/components/NoteComposer';
 import { useAddNoteForm } from '../../add-note/hooks/useAddNoteForm';
 import { useSaveNote } from '../../add-note/hooks/useSaveNote';
 import { hapticsImpact } from '../../add-note/services/haptics';
-import { playSound } from '../../add-note/services/sound';
+import { playSound } from '../../../services/sound';
 import { JarCanvas, noteLooks, type JarPainter } from '../../jar/components/JarCanvas';
 import { NamePicture } from '../../jar/components/NamePicture';
 import { JarStill } from '../../jar/components/JarStill';
@@ -70,6 +70,7 @@ const LINES: Partial<Record<Step, string>> = {
   keep: 'I’ll keep it safe\nuntil the year ends.',
   seal: 'Press the seal.',
 };
+const CREASES = ['crease1', 'crease2', 'crease3'] as const;
 const FOLD_LINES = ['Fold it along the line.', 'Now in from the side.', 'And once more.'];
 
 /** What a tap does, for someone using a screen reader. */
@@ -121,10 +122,6 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     (style: ExpoHaptics.ImpactFeedbackStyle) => void hapticsImpact(style, Boolean(settings.get()?.haptics_enabled)),
     [settings],
   );
-  const hear = useCallback(
-    (sound: Parameters<typeof playSound>[0]) => void playSound(sound, Boolean(settings.get()?.sound_enabled)),
-    [settings],
-  );
 
   const stage = useMemo(
     () => ({
@@ -157,35 +154,38 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         setTimeout(() => {
           const place = painter?.scene.tagPlace(show.view());
           go('name');
+          playSound('slide');
           setTagPlace(place ?? { x: stage.width / 2, y: stage.height / 2, unit: 120 });
           painter?.scene.setYear(null);
         }, 650);
         break;
       }
       case 'fold-started':
-        hear('paperFold');
+        playSound('bend');
         break;
       case 'crease-pressed':
         feel(Light);
+        playSound(CREASES[Math.min(creases, 2)]);
         setCreases((count) => count + 1);
         break;
       case 'folded':
+        setTimeout(() => playSound('unfold'), 140);
         go('lid');
         break;
       case 'lid-moved':
-        hear('lid');
+        playSound('lidOff');
         break;
       case 'lid-off':
         feel(Soft);
         go('drop');
         break;
       case 'landed':
-        noteLanded(db);
+        noteLanded(db, notes.listByJar(jar.id).length);
         setTimeout(() => go('keep'), 750);
         break;
       case 'closed':
         feel(Medium);
-        hear('lid');
+        playSound('lidOn');
         setTimeout(() => go('seal'), 1300);
         break;
     }
@@ -213,7 +213,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
   const dark = useAnimatedStyle(() => ({ opacity: darkness.value }));
   const lightUp = useCallback(() => {
     feel(ExpoHaptics.ImpactFeedbackStyle.Light);
-    hear('lamp');
+    playSound('cord');
     // An old bulb: it catches, fails, and then comes on.
     darkness.value = reducedMotion
       ? withTiming(0, { duration: 500 })
@@ -229,7 +229,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         );
     setTimeout(() => go(unavailable ? 'name' : 'turn'), 900);
     if (unavailable) setTagPlace({ x: stage.width / 2, y: stage.height / 2, unit: 120 });
-  }, [darkness, feel, go, hear, reducedMotion, stage, unavailable]);
+  }, [darkness, feel, go, reducedMotion, stage, unavailable]);
 
   const tieTag = () => {
     const words = name.trim();
@@ -237,10 +237,12 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     Keyboard.dismiss();
     setTiedName(words || null);
     setReturning(true);
+    playSound('slide');
   };
   const tagTied = useCallback(() => {
     painter?.scene.setYear(jar.year);
     feel(ExpoHaptics.ImpactFeedbackStyle.Medium);
+    playSound('tap');
     setTagPlace(null);
     go('write');
   }, [feel, go, jar.year, painter]);
@@ -288,7 +290,10 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     requestAnimationFrame(() => requestAnimationFrame(() => setFolding(true)));
   });
 
-  const leave = useCallback(() => go('home'), [go]);
+  const leave = useCallback(() => {
+    playSound('home');
+    go('home');
+  }, [go]);
   useEffect(() => {
     if (!sealed || step !== 'seal') return;
     const timer = setTimeout(leave, PROMISE_MS);
@@ -444,9 +449,9 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         >
           <WaxSeal
             size={SEAL}
+            onPress={() => playSound('seal')}
             onPressed={() => {
               feel(ExpoHaptics.ImpactFeedbackStyle.Heavy);
-              hear('seal');
               setSealed(true);
             }}
           />

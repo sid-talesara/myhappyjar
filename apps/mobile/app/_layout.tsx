@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { DbProvider } from '../src/providers/DbProvider';
 import { HandwritingProvider } from '../src/providers/HandwritingProvider';
+import { SoundSwitch } from '../src/providers/SoundSwitch';
 import { LockGate } from '../src/features/lock';
 import { fontMap } from '../src/theme/fonts';
 
@@ -35,6 +36,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <DbProvider>
+          <SoundSwitch />
           <HandwritingProvider>
             <LockGate>
               <Stack

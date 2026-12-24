@@ -4,12 +4,12 @@ import * as ImagePicker from 'expo-image-picker';
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
-  setAudioModeAsync,
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
 import { Sketch, SketchBox, Text, colors, seedFrom, type DrawingName } from '@myhappyjar/ui';
 import { VoicePlayer, formatSeconds } from '../../../components/VoicePlayer';
+import { playSound, setAudioUse } from '../../../services/sound';
 
 const MAX_SECONDS = 60;
 
@@ -46,7 +46,10 @@ export function Attachments({ image, audio, onImageChange, onAudioChange, onReco
         from === 'camera'
           ? await ImagePicker.launchCameraAsync(options)
           : await ImagePicker.launchImageLibraryAsync(options);
-      if (!result.canceled) onImageChange(result.assets[0].uri);
+      if (!result.canceled) {
+        onImageChange(result.assets[0].uri);
+        playSound('slide');
+      }
     } catch {
       Alert.alert('That photo could not be added', 'Try another one, or save your note without it.');
     }
@@ -56,13 +59,14 @@ export function Attachments({ image, audio, onImageChange, onAudioChange, onReco
     try {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) return explainPermission('Microphone');
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await setAudioUse('recording');
       await recorder.prepareToRecordAsync();
       recorder.record();
       stopping.current = false;
       setRecording(true);
       onRecordingChange(true);
     } catch {
+      void setAudioUse('sounds').catch(() => {});
       Alert.alert('Recording could not start', 'Another app may be using the microphone.');
     }
   };
@@ -72,11 +76,11 @@ export function Attachments({ image, audio, onImageChange, onAudioChange, onReco
     stopping.current = true;
     try {
       await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false });
       if (recorder.uri) onAudioChange(recorder.uri);
     } catch {
       Alert.alert('That recording was not kept', 'Please try once more.');
     } finally {
+      await setAudioUse('sounds').catch(() => {});
       setRecording(false);
       onRecordingChange(false);
     }

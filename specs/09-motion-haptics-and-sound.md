@@ -43,10 +43,12 @@ These systems are not polish-only. They are part of the product identity and sho
   - subtle pencil or writing texture
   - restrained glass contact
 - Avoid cartoon sounds or loud reward cues
+- One small set for the whole app, listed in `apps/mobile/src/services/sound.ts`. Every sound was synthesised for this app, so none needs a license
+- Follow the phone's silent switch, and stay silent while a recording is made or played
 
 ## Settings Integration
 - Separate toggles for sound and haptics
-- Default state can be on if tested and tasteful
+- Both are on by default
 
 ## Accessibility
 - Reduced motion must shorten or simplify staged transitions

@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Sketch, Text, colors } from '@myhappyjar/ui';
 import { mediaUri } from '../services/media';
+import { setAudioUse } from '../services/sound';
 
 export function formatSeconds(seconds: number): string {
   const whole = Math.max(0, Math.round(seconds || 0));
@@ -18,16 +19,26 @@ export function VoicePlayer({ source }: { source: string }) {
     if (status.didJustFinish) {
       player.pause();
       void player.seekTo(0);
+      void setAudioUse('sounds');
     }
   }, [status.didJustFinish, player]);
+  const playing = useRef(false);
+  playing.current = status.playing;
+  useEffect(
+    () => () => {
+      // Leaving while it plays gives the audio back.
+      if (playing.current) void setAudioUse('sounds');
+    },
+    [],
+  );
 
   const toggle = async () => {
     if (status.playing) {
       player.pause();
+      void setAudioUse('sounds');
       return;
     }
-    // A recording is something the user asked to hear, so ignore the silent switch.
-    await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
+    await setAudioUse('playback');
     player.play();
   };
 

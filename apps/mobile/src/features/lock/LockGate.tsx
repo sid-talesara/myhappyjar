@@ -139,7 +139,12 @@ function LockScreen({ biometric, onUnlock }: { biometric: boolean; onUnlock: () 
         <Text variant="voice" style={styles.center}>
           Your jar is closed.
         </Text>
-        <Text variant="body" color={message ? colors.ink : colors.inkMuted} style={styles.center} accessibilityLiveRegion="polite">
+        <Text
+          variant="body"
+          color={message ? colors.ink : colors.inkMuted}
+          style={styles.center}
+          accessibilityLiveRegion="polite"
+        >
           {message || 'Enter your PIN to open it.'}
         </Text>
       </View>

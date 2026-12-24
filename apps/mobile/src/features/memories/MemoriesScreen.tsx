@@ -7,6 +7,7 @@ import { Button, SketchLine, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { playSound } from '../../services/sound';
 import { formatMonth } from '../../services/dates';
 import { useMemories } from './useMemories';
 
@@ -91,7 +92,15 @@ export function MemoriesScreen() {
 
 function ModeTab({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected }}>
+    <Pressable
+      onPress={() => {
+        playSound('slide');
+        onPress();
+      }}
+      style={styles.tab}
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+    >
       <Text
         style={{ fontSize: 15, fontFamily: selected ? fontFamilies.sansMedium : fontFamilies.sans }}
         color={selected ? colors.ink : colors.inkMuted}

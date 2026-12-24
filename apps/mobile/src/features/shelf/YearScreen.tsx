@@ -62,7 +62,7 @@ export function YearScreen({ jarId }: { jarId: number }) {
         )}
         renderItem={({ item }) => (
           <View style={styles.item}>
-            <MemoryCard note={item}  />
+            <MemoryCard note={item} />
           </View>
         )}
         ListEmptyComponent={

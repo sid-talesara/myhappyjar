@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Sketch, SketchBox, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { playSound } from '../../services/sound';
 import { PIN_LENGTH } from './pin';
 
 const ROWS = [
@@ -18,6 +19,7 @@ interface PinPadProps {
 
 export function PinPad({ value, onChange, disabled }: PinPadProps) {
   const press = (key: string) => {
+    playSound('press');
     if (key === 'back') onChange(value.slice(0, -1));
     else if (value.length < PIN_LENGTH) onChange(value + key);
   };
@@ -46,7 +48,13 @@ export function PinPad({ value, onChange, disabled }: PinPadProps) {
                 {key === 'back' ? (
                   <Sketch name="backspace" size={30} />
                 ) : (
-                  <SketchBox fill={colors.paper} line={colors.ink} radius={36} seed={Number(key) + 1} style={styles.key}>
+                  <SketchBox
+                    fill={colors.paper}
+                    line={colors.ink}
+                    radius={36}
+                    seed={Number(key) + 1}
+                    style={styles.key}
+                  >
                     <Text style={styles.number}>{key}</Text>
                   </SketchBox>
                 )}

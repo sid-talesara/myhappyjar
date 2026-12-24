@@ -30,7 +30,6 @@ import { PhotoPrint } from '../../components/PhotoPrint';
 import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
-import { playSound } from './services/sound';
 import { photographPage } from '../../services/photograph';
 import { hapticsImpact, hapticsNotification } from './services/haptics';
 import { NoteComposer } from './components/NoteComposer';
@@ -64,7 +63,6 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     };
   });
   const hapticsEnabled = Boolean(preferences?.haptics_enabled);
-  const soundEnabled = Boolean(preferences?.sound_enabled);
 
   const { control, handleSubmit, formState, charCount, counterColor, setValue, watch } = useAddNoteForm({
     defaultText: existing?.text,
@@ -165,7 +163,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     new JarRepository(db).syncNoteCount(jar.id);
 
     if (reducedMotion) {
-      noteLanded(db);
+      noteLanded(db, noteRepo.listByJar(jar.id).length);
       notifyDataChanged();
       setCovered(true);
       finish();
@@ -326,9 +324,8 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           year={jar.year}
           owner={preferences?.owner_name ?? null}
           caption={existing ? 'Back in the jar' : `Memory ${ritual.notes.length}`}
-          onCreaseStart={() => void playSound('paperFold', soundEnabled)}
           onCrease={() => void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled)}
-          onLand={() => noteLanded(db)}
+          onLand={() => noteLanded(db, ritual.notes.length)}
           onCovered={() => setCovered(true)}
           onSettled={() => {
             void hapticsNotification(ExpoHaptics.NotificationFeedbackType.Success, hapticsEnabled);

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 import { Sketch, SketchBox, colors, seedFrom } from '@myhappyjar/ui';
 import { STICKERS, stickerFor } from '../../../components/stickers';
+import { playSound } from '../../../services/sound';
 
 interface StickerPickerProps {
   value: string | null | undefined;
@@ -25,7 +26,10 @@ export function StickerPicker({ value, onChange }: StickerPickerProps) {
         return (
           <Pressable
             key={emoji}
-            onPress={() => onChange(selected ? null : emoji)}
+            onPress={() => {
+              playSound('press');
+              onChange(selected ? null : emoji);
+            }}
             accessibilityRole="button"
             accessibilityLabel={name}
             accessibilityState={{ selected }}
