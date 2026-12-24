@@ -53,10 +53,13 @@ export interface PenOptions {
   closed?: boolean;
 }
 
+/** Distance between samples along a line, in line widths. Small enough to look smooth when drawn large. */
+const STEP = 0.35;
+
 export function penStroke(points: Points, { width, seed = 1, wobble = width * 0.12, closed }: PenOptions): string {
-  const line = follow(points, width * 0.7, closed);
+  const line = follow(points, width * STEP, closed);
   const last = line.length - 1;
-  const taper = Math.min(5, last / 2);
+  const taper = Math.min(3.5 / STEP, last / 2);
   const left: string[] = [];
   const right: string[] = [];
   line.forEach(([x, y], i) => {
@@ -66,8 +69,8 @@ export function penStroke(points: Points, { width, seed = 1, wobble = width * 0.
     const nx = -(after[1] - before[1]) / length;
     const ny = (after[0] - before[0]) / length;
     const press = Math.min(1, 0.5 + (0.5 * Math.min(i, last - i)) / taper);
-    const half = (width / 2) * press * (1 + 0.18 * wander(i * 0.21, seed + 3));
-    const stray = wobble * wander(i * 0.16, seed);
+    const half = (width / 2) * press * (1 + 0.18 * wander(i * STEP * 0.3, seed + 3));
+    const stray = wobble * wander(i * STEP * 0.23, seed);
     left.push(`${f(x + nx * (stray + half))} ${f(y + ny * (stray + half))}`);
     right.push(`${f(x + nx * (stray - half))} ${f(y + ny * (stray - half))}`);
   });
@@ -85,6 +88,15 @@ export function washShape(points: Points, spacing: number): string {
 export function boxPoints(width: number, height: number, radius: number, inset: number, seed: number): number[] {
   const r = Math.min(radius, width / 2 - inset, height / 2 - inset);
   const points: number[] = [];
+  if (width - 2 * (inset + r) < 3 && height - 2 * (inset + r) < 3) {
+    // Nothing left but corners: draw one round line, a touch uneven, that ends where it began.
+    for (let i = 0; i <= 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 - 2;
+      const reach = 1 + 0.03 * wander(i * 2.3, seed);
+      points.push(width / 2 + Math.cos(angle) * r * reach, height / 2 + Math.sin(angle) * r * reach);
+    }
+    return points;
+  }
   let n = 0;
   const put = (x: number, y: number, sway = 1) => {
     n++;

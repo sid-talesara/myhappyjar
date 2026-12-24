@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(44,35,26,0.09)',
   },
   input: {
-    fontFamily: fontFamilies.serif,
-    fontSize: 18,
+    fontFamily: fontFamilies.handwritten,
+    fontSize: 19,
     lineHeight: LINE_HEIGHT,
     color: colors.ink,
     minHeight: LINE_HEIGHT * LINES,

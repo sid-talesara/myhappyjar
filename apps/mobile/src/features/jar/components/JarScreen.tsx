@@ -15,6 +15,9 @@ function dayOfYear(date: Date): number {
   return (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - start) / 86_400_000 + 1;
 }
 
+/** The first count at which the jar has something to share early. */
+const EARLY_OPENING_FROM = 5;
+
 export function JarScreen() {
   const db = useDb();
   const router = useRouter();
@@ -55,8 +58,8 @@ export function JarScreen() {
             </View>
           )}
         </View>
-        <Text variant="display" accessibilityRole="header">
-          {todayNote ? 'Today is in the jar.' : 'What made you smile today?'}
+        <Text variant="voice" style={styles.question} accessibilityRole="header">
+          {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
         </Text>
       </View>
 
@@ -78,10 +81,7 @@ export function JarScreen() {
 
       <View style={[styles.actions, { paddingHorizontal: spacing.xl }]}>
         {newlyOpenedJar && (
-          <Pressable
-            onPress={openLastYear}
-            accessibilityRole="button"
-          >
+          <Pressable onPress={openLastYear} accessibilityRole="button">
             <SketchBox fill={colors.paper} line={colors.ink} seed={5} style={styles.opened}>
               <Text variant="body">Your {newlyOpenedJar.year} jar is open.</Text>
               <Text variant="caption" color={colors.accentWarm}>
@@ -96,7 +96,9 @@ export function JarScreen() {
           label={todayNote ? 'Edit today’s note' : 'Add today’s note'}
           onPress={() => router.push('/add-note')}
         />
-        <Button variant="ghost" label="Open a little of my jar" onPress={() => router.push('/peek')} />
+        {notes.length >= EARLY_OPENING_FROM && (
+          <Button variant="ghost" label="Open a little of my jar" onPress={() => router.push('/peek')} />
+        )}
       </View>
     </SafeAreaView>
   );
@@ -105,11 +107,12 @@ export function JarScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   // Room for two lines either way, so the jar does not move when the title changes.
-  header: { paddingTop: 12, gap: 4, minHeight: 118 },
+  header: { paddingTop: 12, gap: 4, minHeight: 128 },
+  question: { fontSize: 32, lineHeight: 44 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 24 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   jarArea: { flex: 1 },
   progress: { textAlign: 'center', marginTop: 4, marginBottom: 14 },
-  actions: { gap: 4, paddingBottom: 6 },
+  actions: { gap: 4, paddingBottom: 10 },
   opened: { padding: 14, marginBottom: 8 },
 });

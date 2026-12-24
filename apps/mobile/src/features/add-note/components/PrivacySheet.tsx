@@ -28,8 +28,8 @@ export function PrivacySheet({ onDone }: { onDone: () => void }) {
           style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 24 }]}
         >
           <Sketch name="phoneHeart" size={124} wash={colors.noteColors.terracotta} />
-          <Text variant="display" style={styles.title} accessibilityRole="header">
-            Just between you and your jar
+          <Text variant="voice" style={styles.title} accessibilityRole="header">
+            {'Just between\nyou and your jar'}
           </Text>
           <Text variant="body" style={styles.body}>
             Your notes, photos and recordings stay on this phone. There’s no account, and they are never sent anywhere,

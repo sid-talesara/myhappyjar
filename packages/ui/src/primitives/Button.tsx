@@ -33,11 +33,13 @@ const paddingHorizontalBySize: Record<ButtonSize, number> = {
 };
 
 const fontSizeBySize: Record<ButtonSize, number> = {
-  sm: 18,
-  md: 21,
-  lg: 24,
+  sm: 14,
+  md: 16,
+  lg: 17,
 };
 
+/** The primary outline is the same ink as its fill, only pressed harder. */
+const line = { primary: '#93451F', secondary: '#2C231AB0', ghost: undefined } as const;
 const fill = { primary: 'accentWarm', secondary: 'paper', ghost: undefined } as const;
 
 /**
@@ -70,8 +72,8 @@ export function Button({
 
   const resolvedTextStyle: TextStyle = {
     fontSize: fontSizeBySize[size],
-    lineHeight: fontSizeBySize[size] * 1.25,
-    fontFamily: fontFamilies.handwrittenBold,
+    lineHeight: fontSizeBySize[size] * 1.35,
+    fontFamily: fontFamilies.sansMedium,
     ...getVariantTextStyle(variant, colors),
   };
 
@@ -85,7 +87,7 @@ export function Button({
     >
       <SketchBox
         fill={fill[variant] && colors[fill[variant]]}
-        line={variant === 'ghost' ? undefined : colors.ink}
+        line={line[variant]}
         radius={12}
         seed={seedFrom(label)}
         style={[containerStyle, style]}

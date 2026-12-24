@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Text, useTheme } from '@myhappyjar/ui';
+import { SketchLine, Text, useTheme } from '@myhappyjar/ui';
 import { useRouter } from 'expo-router';
 import { StreakHeader } from './StreakHeader';
 import { MonthNavigator } from './MonthNavigator';
@@ -9,18 +9,7 @@ import { MonthCalendar } from './MonthCalendar';
 import { useStreaks } from '../hooks/useStreaks';
 import { dateToKey } from '../lib/monthGrid';
 
-/**
- * StreaksScreen
- * Full streaks feature view with editorial polish:
- *  - SafeAreaView top edge, generous spacing
- *  - StreakHeader: allcaps label, Lora 72pt italic number, DM Sans caption
- *  - MonthNavigator: Lora 18pt centered label, Phosphor Light carets
- *  - MonthCalendar: 7×6 dot grid, note colors, today ring, padding day opacity
- *  - Caveat one-liner only when streak > 0 (no gentle shame on zero state)
- *  - Empty state: prompt taps to add-note route
- *
- * No gamification bars. No XP. No shame framing. Editorial.
- */
+/** Days in a row, and a month of notes in the colors they were written on. Never scolds. */
 export function StreaksScreen() {
   const { colors } = useTheme();
   const router = useRouter();
@@ -34,14 +23,15 @@ export function StreaksScreen() {
   const today = new Date();
   const currentYear = today.getFullYear();
   const currentMonth = today.getMonth() + 1;
-  const isNextMonthDisabled =
-    month.year > currentYear ||
-    (month.year === currentYear && month.month >= currentMonth);
+  const isNextMonthDisabled = month.year > currentYear || (month.year === currentYear && month.month >= currentMonth);
 
   function handlePrev() {
     let { year, month: m } = month;
     m -= 1;
-    if (m < 1) { m = 12; year -= 1; }
+    if (m < 1) {
+      m = 12;
+      year -= 1;
+    }
     setMonth(year, m);
   }
 
@@ -49,23 +39,19 @@ export function StreaksScreen() {
     if (isNextMonthDisabled) return;
     let { year, month: m } = month;
     m += 1;
-    if (m > 12) { m = 1; year += 1; }
+    if (m > 12) {
+      m = 1;
+      year += 1;
+    }
     setMonth(year, m);
   }
 
   return (
-    <SafeAreaView
-      style={[styles.safe, { backgroundColor: colors.bg }]}
-      edges={['top']}
-    >
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]} edges={['top']}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <StreakHeader current={current} longest={longest} />
 
-        <View style={[styles.divider, { backgroundColor: colors.paperAlt }]} />
+        <SketchLine color={colors.paperAlt} seed={5} style={styles.divider} />
 
         <View style={styles.section}>
           <MonthNavigator
@@ -78,20 +64,14 @@ export function StreaksScreen() {
         </View>
 
         <View style={styles.section}>
-          <MonthCalendar
-            year={month.year}
-            month={month.month}
-            dateKeyColorMap={dateKeyColorMap}
-            todayKey={todayKey}
-          />
+          <MonthCalendar year={month.year} month={month.month} dateKeyColorMap={dateKeyColorMap} todayKey={todayKey} />
         </View>
 
-        {/* Caveat one-liner — only when streak active (no shame on zero) */}
         {current > 0 ? (
-          <View style={styles.caveRow}>
+          <View style={styles.closing}>
             <Text
               variant="handwritten"
-              style={[styles.caveText, { color: colors.inkMuted, fontSize: 18 }]}
+              style={[styles.closingText, { color: colors.inkMuted, fontSize: 18 }]}
               accessibilityRole="text"
             >
               Small moments, adding up.
@@ -99,16 +79,13 @@ export function StreaksScreen() {
           </View>
         ) : !hasAnyNotes ? (
           // Empty state: tappable prompt
-          <View style={styles.caveRow}>
+          <View style={styles.closing}>
             <TouchableOpacity
               onPress={() => router.push('/add-note')}
               accessibilityRole="button"
               accessibilityLabel="Add today’s note"
             >
-              <Text
-                variant="handwritten"
-                style={[styles.caveText, styles.caveItalic, { color: colors.inkMuted, fontSize: 18 }]}
-              >
+              <Text variant="handwritten" style={[styles.closingText, { color: colors.inkMuted, fontSize: 18 }]}>
                 Drop the first one in.
               </Text>
             </TouchableOpacity>
@@ -130,24 +107,18 @@ const styles = StyleSheet.create({
     paddingBottom: 48,
   },
   divider: {
-    // 1px instead of hairlineWidth for greater visibility on warm bg
-    height: 1,
     marginHorizontal: 24,
-    marginTop: 8,
-    marginBottom: 4,
   },
   section: {
-    marginTop: 28,
+    marginTop: 10,
   },
-  caveRow: {
+  closing: {
     alignItems: 'center',
     paddingTop: 24,
     paddingBottom: 8,
     paddingHorizontal: 24,
   },
-  caveText: {
+  closingText: {
     textAlign: 'center',
-  },
-  caveItalic: {
   },
 });

@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@expo-google-fonts/caveat": "^0.4.2",
+    "@expo-google-fonts/nothing-you-could-do": "^0.4.1",
     "@expo-google-fonts/dm-sans": "^0.4.2",
     "@expo-google-fonts/lora": "^0.4.2",
     "@expo/metro-runtime": "~6.1.2",

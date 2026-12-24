@@ -59,6 +59,7 @@ export function PeekScreen() {
             title="From your jar"
             subtitle={REASONS.find((r) => r.key === reason)?.reply}
             dismiss="close"
+            spoken
           />
           <View style={styles.cards}>
             {opened.map((note) => (
@@ -78,7 +79,7 @@ export function PeekScreen() {
     return (
       <SafeAreaView style={styles.root}>
         <View style={styles.content}>
-          <ScreenHeader title={waiting.title} subtitle={waiting.body} dismiss="close" />
+          <ScreenHeader title={waiting.title} subtitle={waiting.body} dismiss="close" spoken />
           <EmptyDrawing name={waiting.drawing} />
           <Button label="Back to my jar" variant="secondary" onPress={() => router.back()} />
         </View>
@@ -98,6 +99,7 @@ export function PeekScreen() {
             title="Why open your jar today?"
             subtitle="The jar will choose a few moments for you. The rest keep until the year is done."
             dismiss="close"
+            spoken
           />
           <View accessibilityRole="radiogroup" style={styles.reasons}>
             {REASONS.map(({ key, label }, index) => {

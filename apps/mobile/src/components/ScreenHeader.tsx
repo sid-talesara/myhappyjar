@@ -8,9 +8,11 @@ interface ScreenHeaderProps {
   subtitle?: string;
   /** Shown on pushed screens ("back") and modals ("close"). */
   dismiss?: 'back' | 'close';
+  /** The jar is speaking, so its words are handwritten. */
+  spoken?: boolean;
 }
 
-export function ScreenHeader({ title, subtitle, dismiss }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, dismiss, spoken }: ScreenHeaderProps) {
   const router = useRouter();
   return (
     <View style={styles.header}>
@@ -23,7 +25,7 @@ export function ScreenHeader({ title, subtitle, dismiss }: ScreenHeaderProps) {
           style={styles.dismiss}
         />
       )}
-      <Text variant="display" accessibilityRole="header">
+      <Text variant={spoken ? 'voice' : 'display'} accessibilityRole="header">
         {title}
       </Text>
       {subtitle && (

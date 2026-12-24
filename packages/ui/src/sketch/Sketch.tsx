@@ -5,16 +5,17 @@ import { colors } from '../tokens/colors';
 import { drawings, type Drawing, type DrawingName } from './drawings';
 import { penStroke, seedFrom, washShape } from './pen';
 
-const drawn = new Map<DrawingName, { ink: string; wash: string | null }>();
+const drawn = new Map<DrawingName, { ink: string; wash: string | null; accents: { path: string; fill: string }[] }>();
 
 function draw(name: DrawingName) {
   let paths = drawn.get(name);
   if (!paths) {
-    const { ink, wash, pen }: Drawing = drawings[name];
+    const { ink, wash, pen, accents = [] }: Drawing = drawings[name];
     const seed = seedFrom(name);
     paths = {
       ink: ink.map((points, i) => penStroke(points, { width: pen, seed: seed + i })).join(''),
       wash: wash ? washShape(wash, pen) : null,
+      accents: accents.map(({ area, fill }) => ({ path: washShape(area, pen / 2), fill })),
     };
     drawn.set(name, paths);
   }
@@ -38,6 +39,10 @@ export function Sketch({ name, size = 24, color = colors.ink, wash }: SketchProp
     <View pointerEvents="none">
       <Svg width={size} height={size} viewBox={`0 0 ${grid} ${grid}`}>
         {wash && paths.wash && <Path d={paths.wash} fill={wash} transform={`translate(${slip} ${slip})`} />}
+        {wash &&
+          paths.accents.map(({ path, fill }, i) => (
+            <Path key={i} d={path} fill={fill} transform={`translate(${slip / 2} ${slip / 2})`} />
+          ))}
         <Path d={paths.ink} fill={color} />
       </Svg>
     </View>

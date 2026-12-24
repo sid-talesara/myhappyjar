@@ -1,16 +1,7 @@
 import React, { useMemo } from 'react';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  Easing,
-} from 'react-native-reanimated';
+import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from 'react-native-reanimated';
 import { Text, Button } from '@myhappyjar/ui';
 import { OnboardingPagination } from './OnboardingPagination';
 import { NOTE_COLORS } from '@myhappyjar/core';
@@ -53,7 +44,7 @@ interface OnboardingScreenProps {
 
 /**
  * Shared layout for all onboarding screens.
- * Visual area: top 55%. Copy + pagination + CTA: bottom 45%.
+ * The jar above, the words and button below in fixed places.
  * Transition: fade + 16px y-translate, 220ms ease-out (reduced-motion: fade only, 120ms).
  */
 export function OnboardingScreen({
@@ -132,12 +123,8 @@ export function OnboardingScreen({
           </TouchableOpacity>
         )}
 
-        {/* Visual area — top 55%. NOT tappable: CTA button is the sole advance trigger. */}
-        <View
-          style={styles.visualArea}
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
+        {/* Visual area. NOT tappable: CTA button is the sole advance trigger. */}
+        <View style={styles.visualArea} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <LiveJar
             notes={notes}
             year={new Date().getFullYear()}
@@ -146,19 +133,15 @@ export function OnboardingScreen({
           />
         </View>
 
-        {/* Copy + pagination + CTA — bottom 45% */}
         <Animated.View style={[styles.copyArea, contentStyle]}>
-          <Text
-            variant="display"
-            style={styles.title}
-            accessibilityRole="header"
-            accessibilityLabel={step.title}
-          >
-            {step.title}
-          </Text>
-          <Text variant="body" color={COLORS.inkMuted} style={styles.body}>
-            {step.body}
-          </Text>
+          <View style={styles.words}>
+            <Text variant="voice" accessibilityRole="header" accessibilityLabel={step.title}>
+              {step.title}
+            </Text>
+            <Text variant="body" color={COLORS.inkMuted} style={styles.body}>
+              {step.body}
+            </Text>
+          </View>
 
           <View style={styles.paginationRow}>
             <OnboardingPagination total={totalSteps} current={currentIndex} />
@@ -172,7 +155,9 @@ export function OnboardingScreen({
             accessibilityLabel={step.cta}
             accessibilityRole="button"
           />
-          {currentIndex === 0 && <Button variant="ghost" label="I have a backup" onPress={onRestore} />}
+          <View style={styles.underButton}>
+            {currentIndex === 0 && <Button variant="ghost" label="I have a backup" onPress={onRestore} />}
+          </View>
         </Animated.View>
       </View>
     </SafeAreaView>
@@ -192,7 +177,7 @@ const styles = StyleSheet.create({
     // Top-right corner, outside flex flow
     position: 'absolute',
     top: 12,
-    right: 0,
+    right: 20,
     zIndex: 10,
     paddingVertical: 10,
     paddingHorizontal: 4,
@@ -201,24 +186,20 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'center',
   },
-  // Top 55% — visual
+  // The jar takes whatever the words leave
   visualArea: {
-    flex: 55,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     marginHorizontal: -24,
   },
-  // Bottom 45% — copy, pagination, CTA
   copyArea: {
-    flex: 45,
-    justifyContent: 'flex-end',
-    paddingBottom: 32,
+    paddingBottom: 12,
     gap: 14,
   },
-  title: {
-    // display token: Lora 500 30pt. 40 lineHeight for breathing room.
-    lineHeight: 40,
-  },
+  // Room for two lines each, so that nothing moves from one step to the next
+  words: { minHeight: 146, gap: 8 },
+  underButton: { minHeight: 44 },
   body: {
     // DM Sans 400 16pt. Generous line-height for onboarding readability.
     lineHeight: 26,

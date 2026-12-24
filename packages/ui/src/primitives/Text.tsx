@@ -2,7 +2,7 @@ import React from 'react';
 import { Text as RNText, TextStyle, TextProps as RNTextProps } from 'react-native';
 import { useTheme } from '../theme';
 
-export type TextVariant = 'display' | 'title' | 'body' | 'caption' | 'handwritten';
+export type TextVariant = 'display' | 'title' | 'body' | 'caption' | 'handwritten' | 'voice';
 
 export interface TextProps extends RNTextProps {
   variant?: TextVariant;
@@ -18,10 +18,10 @@ export interface TextProps extends RNTextProps {
  * - title       DM Sans 500 21pt — section headers, sheet titles
  * - body        DM Sans 400 16pt — note text, descriptions (default)
  * - caption     DM Sans 400 13pt — dates, tags, metadata
- * - handwritten Caveat 400 16pt — prompt hint, composer watermark only
+ * - handwritten small handwriting, for hints
+ * - voice       large handwriting, for the jar's own questions and replies
  *
  * Default color: ink (warm dark brown, not pure black).
- * handwritten variant: use sparingly — max one per screen, never in interactive elements.
  */
 export function Text({ variant = 'body', color, style, ...props }: TextProps) {
   const { typeScale, colors } = useTheme();

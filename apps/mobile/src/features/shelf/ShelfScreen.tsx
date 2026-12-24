@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 're
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { JarRepository, NoteRepository, type Jar, type Note } from '@myhappyjar/core';
-import { Text, colors } from '@myhappyjar/ui';
+import { SketchBox, Text, colors } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
@@ -61,7 +61,7 @@ export function ShelfScreen() {
                 </Pressable>
               ))}
             </View>
-            <View style={styles.plank} />
+            <SketchBox fill="#D9BE98" line="#8A6A47" lineWidth={1.4} radius={3} seed={index + 3} style={styles.plank} />
             <View style={styles.labels}>
               {row.map(({ jar, notes }) => (
                 <View key={jar.id} style={styles.slot}>
@@ -96,12 +96,8 @@ const styles = StyleSheet.create({
   slot: { flex: 1, maxWidth: '50%', alignItems: 'center' },
   // The jar art has a little space under its base; pull the plank up to meet it.
   plank: {
-    height: 12,
-    marginTop: -6,
-    borderRadius: 2,
-    backgroundColor: colors.paperAlt,
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(44,35,26,0.18)',
+    height: 15,
+    marginTop: -7,
   },
   labels: { flexDirection: 'row', marginTop: 10 },
 });

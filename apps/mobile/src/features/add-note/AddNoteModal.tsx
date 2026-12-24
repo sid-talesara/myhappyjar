@@ -36,7 +36,7 @@ import { hapticsImpact, hapticsNotification } from './services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { MoodPicker } from './components/MoodPicker';
 import { PrivacySheet } from './components/PrivacySheet';
-import { EmojiPicker } from './components/EmojiPicker';
+import { StickerPicker } from './components/StickerPicker';
 import { TagChipInput } from './components/TagChipInput';
 import { PromptChip } from './components/PromptChip';
 import { Attachments } from './components/Attachments';
@@ -274,7 +274,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           <Controller
             control={control}
             name="emoji"
-            render={({ field: { value, onChange } }) => <EmojiPicker value={value} onChange={onChange} />}
+            render={({ field: { value, onChange } }) => <StickerPicker value={value} onChange={onChange} />}
           />
           <Attachments
             image={image}

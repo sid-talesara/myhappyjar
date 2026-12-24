@@ -1,12 +1,12 @@
 /**
  * Font loading configuration for My Happy Jar.
- * Uses @expo-google-fonts packages for Lora, DM Sans, and Caveat.
+ * Uses @expo-google-fonts packages for Lora, DM Sans and Nothing You Could Do.
  * Load via useFonts in app/_layout.tsx.
  *
  * Spec (DESIGN_PRINCIPLES.md §4):
  *   Lora       — Regular (400), Medium (500) only
  *   DM Sans    — Regular (400), Medium (500) only
- *   Caveat     — Regular (400) for hints, Bold (700) for buttons
+ *   Nothing You Could Do — the handwriting
  */
 
 import {
@@ -20,10 +20,7 @@ import {
   DMSans_500Medium,
 } from '@expo-google-fonts/dm-sans';
 
-import {
-  Caveat_400Regular,
-  Caveat_700Bold,
-} from '@expo-google-fonts/caveat';
+import { NothingYouCouldDo_400Regular } from '@expo-google-fonts/nothing-you-could-do';
 
 export const fontMap = {
   Lora_400Regular,
@@ -31,8 +28,7 @@ export const fontMap = {
   Lora_500Medium,
   DMSans_400Regular,
   DMSans_500Medium,
-  Caveat_400Regular,
-  Caveat_700Bold,
+  NothingYouCouldDo_400Regular,
 } as const;
 
 export type FontMap = typeof fontMap;

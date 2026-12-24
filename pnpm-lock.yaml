@@ -38,15 +38,15 @@ importers:
 
   apps/mobile:
     dependencies:
-      '@expo-google-fonts/caveat':
-        specifier: ^0.4.2
-        version: 0.4.2
       '@expo-google-fonts/dm-sans':
         specifier: ^0.4.2
         version: 0.4.2
       '@expo-google-fonts/lora':
         specifier: ^0.4.2
         version: 0.4.2
+      '@expo-google-fonts/nothing-you-could-do':
+        specifier: ^0.4.1
+        version: 0.4.1
       '@expo/metro-runtime':
         specifier: ~6.1.2
         version: 6.1.2(expo@54.0.38)(react-dom@19.2.5(react@19.1.0))(react-native@0.81.5(@babel/core@7.29.0)(@react-native/metro-config@0.85.0(@babel/core@7.29.0))(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
@@ -757,14 +757,14 @@ packages:
     resolution: {integrity: sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  '@expo-google-fonts/caveat@0.4.2':
-    resolution: {integrity: sha512-kCG35tRUX8Wi+u0Jh5ck3K1u7vZkdLnwRTuKMrEnlVmikvxQFXN1KjF5cL2vqRG7Hwm7648Zl8xe1BWAoIsPCA==}
-
   '@expo-google-fonts/dm-sans@0.4.2':
     resolution: {integrity: sha512-e/fLH5aCJzkEenz7axvEn8N7IJAKhUwNjIxS75h9j+Ip1M9S7d22M19gJN3A7QW4egVkBJRyQh1hQFhngQn9yA==}
 
   '@expo-google-fonts/lora@0.4.2':
     resolution: {integrity: sha512-Bnofh2mIOUKp4KUS48VjaBgug4lQOcw/ftU0NFv5OPtiutL422//G1v63xDZEMUEL6ft4fi5q94/uKcpDjbPag==}
+
+  '@expo-google-fonts/nothing-you-could-do@0.4.1':
+    resolution: {integrity: sha512-4Kb5+xraOCVxFejTRwY8x4SARe+/RxIKOCDz4po388vTi3zi4MFiQG0u/en6Hk5IKKEQttnHSyy8Bb9iFITTDA==}
 
   '@expo/cli@54.0.28':
     resolution: {integrity: sha512-lql0oETgps4OZaewYb11jYvTu7K30CyVZqggPUMRX4sQU7nrnFdOnDgpWIj2TWnZBWgau5MftjwANVgSjJHjrg==}
@@ -5263,11 +5263,11 @@ snapshots:
 
   '@eslint/js@8.57.1': {}
 
-  '@expo-google-fonts/caveat@0.4.2': {}
-
   '@expo-google-fonts/dm-sans@0.4.2': {}
 
   '@expo-google-fonts/lora@0.4.2': {}
+
+  '@expo-google-fonts/nothing-you-could-do@0.4.1': {}
 
   '@expo/cli@54.0.28(expo-router@6.0.24)(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.0)(@react-native/metro-config@0.85.0(@babel/core@7.29.0))(@types/react@19.1.17)(react@19.1.0))(typescript@5.9.3)':
     dependencies:

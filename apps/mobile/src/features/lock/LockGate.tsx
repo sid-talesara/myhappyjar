@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { PreferencesRepository } from '@myhappyjar/core';
-import { Button, Text, colors } from '@myhappyjar/ui';
+import { Button, Sketch, Text, colors } from '@myhappyjar/ui';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { eraseEverything } from '../../services/erase';
@@ -135,7 +135,8 @@ function LockScreen({ biometric, onUnlock }: { biometric: boolean; onUnlock: () 
   return (
     <SafeAreaView style={styles.lock} accessibilityViewIsModal>
       <View style={styles.lockText}>
-        <Text variant="display" style={styles.center}>
+        <Sketch name="jar" size={56} wash={colors.accentSoft} />
+        <Text variant="voice" style={styles.center}>
           Your jar is closed.
         </Text>
         <Text variant="body" color={message ? colors.ink : colors.inkMuted} style={styles.center} accessibilityLiveRegion="polite">
@@ -161,6 +162,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 24,
   },
-  lockText: { gap: 6 },
+  lockText: { gap: 6, alignItems: 'center' },
   center: { textAlign: 'center' },
 });

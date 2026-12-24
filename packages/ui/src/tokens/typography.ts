@@ -7,8 +7,8 @@
  * its own family, so never set fontWeight or fontStyle alongside them: iOS and
  * Android fall back to the system font when they cannot match the combination.
  *
- * Two typefaces for reading. Handwritten (Caveat) is for button labels and prompt hints,
- * never for the user's own words or anything longer than a line.
+ * Two printed typefaces, and one handwriting. Handwriting is for what a person wrote and
+ * for the jar speaking to them. Labels, buttons and settings stay in print.
  */
 
 export const fontFamilies = {
@@ -17,8 +17,7 @@ export const fontFamilies = {
   serifMedium: 'Lora_500Medium',
   sans: 'DMSans_400Regular',
   sansMedium: 'DMSans_500Medium',
-  handwritten: 'Caveat_400Regular',
-  handwrittenBold: 'Caveat_700Bold',
+  handwritten: 'NothingYouCouldDo_400Regular',
 } as const;
 
 /**
@@ -48,8 +47,14 @@ export const typeScale = {
   },
   handwritten: {
     fontFamily: fontFamilies.handwritten,
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 24,
+  },
+  // The jar's own questions and replies
+  voice: {
+    fontFamily: fontFamilies.handwritten,
+    fontSize: 28,
+    lineHeight: 42,
   },
 } as const;
 

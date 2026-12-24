@@ -170,7 +170,7 @@ export function JarRitual(props: JarRitualProps) {
       <View ref={root} style={StyleSheet.absoluteFill} collapsable={false} onLayout={measure}>
         <JarCanvas onReady={setPainter} onUnavailable={() => setUnavailable(true)} />
         <Animated.View style={[styles.caption, { top: insets.top + window.height * 0.09 }, captionStyle]}>
-          <Text variant="display" color="#F5F0E8" style={styles.center}>
+          <Text variant="voice" color="#F5F0E8" style={styles.center}>
             {caption}
           </Text>
         </Animated.View>
