@@ -64,4 +64,4 @@ export function SlippedNote({ note, onPress }: { note: Note; onPress: () => void
   );
 }
 
-const styles = StyleSheet.create({ root: { position: 'absolute', left: 14, bottom: 0 } });
+const styles = StyleSheet.create({ root: { position: 'absolute', left: 14, bottom: 18 } });

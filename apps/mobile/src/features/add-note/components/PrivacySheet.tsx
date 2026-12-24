@@ -32,8 +32,8 @@ export function PrivacySheet({ onDone }: { onDone: () => void }) {
             {'Just between\nyou and your jar'}
           </Text>
           <Text variant="body" style={styles.body}>
-            Your notes, photos and recordings stay on this phone. There’s no account, and they are never sent anywhere,
-            not even to us.
+            Your notes, photos and recordings stay on this phone, unless you share one yourself. There’s no account, and
+            nothing is ever sent to us.
           </Text>
           <Text variant="body" color={colors.inkMuted} style={styles.body}>
             If you’d like a copy in case the phone is lost, save a backup in Settings.

@@ -380,7 +380,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
           {circled && (
             <Animated.View entering={FadeIn.delay(900).duration(500)}>
               <Text variant="body" color={QUIET_CHALK} style={styles.promise}>
-                No account and no cloud. It all stays on this phone, unless you save a copy yourself.
+                No account and no cloud. It all stays on this phone, unless you share something yourself.
               </Text>
             </Animated.View>
           )}

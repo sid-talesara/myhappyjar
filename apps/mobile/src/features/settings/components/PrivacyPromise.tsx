@@ -11,8 +11,8 @@ export function PrivacyPromise() {
       <View style={styles.words}>
         <Text variant="voice">Only on this phone.</Text>
         <Text variant="caption" color={colors.inkMuted}>
-          No account, no cloud and no tracking. Your notes, photos and recordings leave only when you save a backup
-          yourself.
+          No account, no cloud and no tracking. Your notes, photos and recordings leave only when you share one or save
+          a backup yourself.
         </Text>
       </View>
     </View>

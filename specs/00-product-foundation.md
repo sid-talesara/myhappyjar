@@ -69,10 +69,9 @@ My Happy Jar is an offline-first Expo React Native app for preserving small happ
 ## Navigation Model
 - Primary navigation tabs:
   - Home/Jar
-  - Settings, opened from the tag on the jar or from the Shelf
   - Memories
   - Shelf
-  - Profile
+- Settings opens from the tag on the jar, or from the Shelf.
 - Add Note is not a full tab screen.
 - Add Note opens as a partial-screen sheet layered over Home/Jar.
 - Onboarding appears only on first launch or after full data reset.
