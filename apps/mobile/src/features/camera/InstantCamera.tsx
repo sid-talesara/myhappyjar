@@ -28,6 +28,7 @@ import { showSlip } from '../../components/Slip';
 import { ExpoHaptics, touch } from '../../services/haptics';
 import { deleteTemporary } from '../../services/media';
 import { CHALK, QUIET_CHALK } from '../../theme/lamp';
+import { SETTLE_MS, SOFT, SWAP_MS } from '../../theme/motion';
 import { CameraBody } from './components/CameraBody';
 import { DevelopingPhoto, type DevelopingHandle } from './components/DevelopingPhoto';
 import { FilmStrip } from './components/FilmStrip';
@@ -172,7 +173,7 @@ export function InstantCamera({ onKeep, onClose }: InstantCameraProps) {
       setReady(false);
       eject.value = 0;
       gone.value = 0;
-      settle.value = reducedMotion ? 0 : withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
+      settle.value = reducedMotion ? 0 : withTiming(0, { duration: 420, easing: SOFT });
     };
     if (reducedMotion) reset();
     else gone.value = withTiming(1, { duration: 260, easing: Easing.in(Easing.quad) }, () => runOnJS(reset)());
@@ -244,8 +245,8 @@ export function InstantCamera({ onKeep, onClose }: InstantCameraProps) {
 
   return (
     <Animated.View
-      entering={FadeIn.duration(220)}
-      exiting={FadeOut.duration(180)}
+      entering={FadeIn.duration(SETTLE_MS)}
+      exiting={FadeOut.duration(SWAP_MS)}
       style={styles.table}
       accessibilityViewIsModal
     >
@@ -341,7 +342,7 @@ export function InstantCamera({ onKeep, onClose }: InstantCameraProps) {
       </Animated.View>
 
       {stage === 'aiming' && blind && (
-        <Animated.View entering={FadeIn.duration(260)} style={[styles.help, { top: body.y + body.height + 10 }]}>
+        <Animated.View entering={FadeIn.duration(SETTLE_MS)} style={[styles.help, { top: body.y + body.height + 10 }]}>
           <Text variant="caption" color={QUIET_CHALK} style={styles.centered}>
             {broken
               ? 'Another app may be using the camera.\nA photo you already have works too.'
@@ -360,7 +361,7 @@ export function InstantCamera({ onKeep, onClose }: InstantCameraProps) {
 
       {stage === 'print' && (
         <Animated.View
-          entering={FadeIn.delay(reducedMotion ? 0 : 420).duration(320)}
+          entering={FadeIn.delay(reducedMotion ? 0 : 420).duration(SETTLE_MS)}
           style={[styles.choices, { paddingBottom: Math.max(insets.bottom, 12) + 4 }]}
         >
           {canDevelop && (

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
-import { Sketch, boxPoints, colors, penStroke, washShape, type DrawingName } from '@myhappyjar/ui';
+import { Press, Sketch, boxPoints, colors, penStroke, washShape, type DrawingName } from '@myhappyjar/ui';
 import { CHALK } from '../../../theme/lamp';
 import { CHIN, HEAD } from '../layout';
 
@@ -126,8 +126,9 @@ function FlashLamp({ on, onPress, left }: { on: boolean; onPress: () => void; le
     return { fill: washShape(points, 3), line: penStroke(points, { width: 1.8, seed: 5, closed: true }) };
   }, []);
   return (
-    <Pressable
+    <Press
       onPress={onPress}
+      hitSlop={8}
       style={[styles.flash, { left }]}
       accessibilityRole="switch"
       accessibilityLabel="Flash"
@@ -140,20 +141,15 @@ function FlashLamp({ on, onPress, left }: { on: boolean; onPress: () => void; le
       <View style={!on && styles.off}>
         <Sketch name="bolt" size={22} wash={on ? CHALK : undefined} />
       </View>
-    </Pressable>
+    </Press>
   );
 }
 
 function Knob({ drawing, label, onPress }: { drawing: DrawingName; label: string; onPress: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.knob, pressed && styles.off]}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
+    <Press onPress={onPress} give={0.9} style={styles.knob} accessibilityRole="button" accessibilityLabel={label}>
       <Sketch name={drawing} size={30} />
-    </Pressable>
+    </Press>
   );
 }
 
