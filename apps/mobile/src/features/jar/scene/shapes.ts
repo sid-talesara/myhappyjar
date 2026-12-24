@@ -183,7 +183,7 @@ export function drawShapes(gl: GL, pen: Pen): WebGLTexture {
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND);
-  pen.begin(width, CELL, 1, 0);
+  pen.begin(width, CELL, 1, 0, pixels.width);
   NOTE_COLORS.forEach((color, index) => {
     const { paper, shade, outline, facets, creases } = SHAPES[color];
     const unit = CELL / 2 / CELL_REACH;

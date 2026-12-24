@@ -425,7 +425,8 @@ export class JarScene {
       gl.depthMask(true);
     }
 
-    pen.begin(view.width, view.height, Math.max(0.75, camera.pointsPerUnit / POINTS_PER_WEIGHT), view.redraw ?? 0);
+    const weight = Math.max(0.75, camera.pointsPerUnit / POINTS_PER_WEIGHT);
+    pen.begin(view.width, view.height, weight, view.redraw ?? 0, pixelWidth);
     const drawing = this.drawingFor(view, camera, turned, dusk);
 
     // The pen has no depth, so things are drawn from the back of the scene to the front.

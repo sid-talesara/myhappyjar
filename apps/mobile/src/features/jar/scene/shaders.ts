@@ -133,8 +133,10 @@ void main() {
       paper = mix(paper, INK, written * (uHasName > 0.5 ? 0.6 : 0.9));
     }
     vec2 line = vec2(vPlace.x / (uSize.x * 0.9) + 0.5, (vPlace.y + 0.125) / (uSize.x * 0.9 * ${NAME_SHAPE.toFixed(3)}));
+    /* Read outside the condition, because the size to read it at is unknown along the edge of one. */
+    float name = texture(uName, vec2(line.x, 1.0 - line.y)).g;
     if (uHasName > 0.5 && line.x > 0.0 && line.x < 1.0 && line.y > 0.0 && line.y < 1.0) {
-      paper = mix(INK, paper, texture(uName, vec2(line.x, 1.0 - line.y)).g);
+      paper = mix(INK, paper, name);
     }
   } else {
     /* The back has a small heart, drawn in crayon. */
