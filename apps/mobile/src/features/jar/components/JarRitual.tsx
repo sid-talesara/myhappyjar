@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import type { KeepsakeKind } from '@myhappyjar/core';
 import { Text } from '@myhappyjar/ui';
+import { useScreenSize } from '../../../hooks/useScreenSize';
 import { touch } from '../../../services/haptics';
+import { measureOnScreen } from '../../../services/screen';
 import { playSound } from '../../../services/sound';
 import { homeJarLayout } from '../layout';
 import { BEATS } from '../scene/ritual';
@@ -20,7 +22,7 @@ const BRISK = 1.5;
 export interface RitualNote {
   /** Position of the note in `notes`. */
   index: number;
-  /** The composer's paper, in window coordinates. */
+  /** The composer's paper, on the screen. */
   from: { x: number; y: number; width: number; height: number };
   /** Loads a picture of the written page for the paper to carry, when one could be taken. */
   writing: TexImageSource | null;
@@ -53,7 +55,7 @@ interface JarRitualProps {
  */
 export function JarRitual(props: JarRitualProps) {
   const { note, notes, year, owner, caption } = props;
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const insets = useSafeAreaInsets();
   const callbacks = useRef(props);
   callbacks.current = props;
@@ -69,8 +71,8 @@ export function JarRitual(props: JarRitualProps) {
   const captionOpacity = useSharedValue(0);
 
   const measure = useCallback(() => {
-    root.current?.measureInWindow((x, y, width, height) => {
-      if (width > 0) place.current = { x: x || 0, y: y || 0, width, height };
+    measureOnScreen(root, (rect) => {
+      if (rect.width > 0) place.current = rect;
     });
   }, []);
 

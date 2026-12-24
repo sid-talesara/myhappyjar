@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -16,6 +16,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useRouter } from 'expo-router';
 import { NOTE_COLORS, PreferencesRepository, type Jar, type Note, type NoteColorEnum } from '@myhappyjar/core';
 import { Button, IconButton, Text } from '@myhappyjar/ui';
+import { useScreenSize } from '../../hooks/useScreenSize';
 import { Written } from '../../components/Written';
 import { useDb } from '../../providers/DbProvider';
 import { hapticsImpact } from '../../services/haptics';
@@ -44,7 +45,7 @@ interface YearCeremonyProps {
 export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps) {
   const db = useDb();
   const router = useRouter();
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [preferences] = useState(() => new PreferencesRepository(db).get());

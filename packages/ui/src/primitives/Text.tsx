@@ -11,6 +11,20 @@ export interface TextProps extends RNTextProps {
 }
 
 /**
+ * How far text follows the phone's text size. Reading text grows most. The large handwriting stops
+ * early: it is easy to read already, and shares the screen with the jar.
+ */
+const LARGEST: Record<TextVariant, number> = {
+  display: 1.2,
+  title: 1.3,
+  body: 1.5,
+  caption: 1.5,
+  handwritten: 1.4,
+  note: 1.3,
+  voice: 1.15,
+};
+
+/**
  * Text primitive.
  *
  * Variants:
@@ -35,5 +49,5 @@ export function Text({ variant = 'body', color, style, ...props }: TextProps) {
     color: color ?? colors.ink,
   };
 
-  return <RNText style={[baseStyle, style]} {...props} />;
+  return <RNText maxFontSizeMultiplier={LARGEST[variant]} style={[baseStyle, style]} {...props} />;
 }

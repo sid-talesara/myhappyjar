@@ -4,7 +4,7 @@
  * be laid over it. Everything happens on the phone, and nothing is kept until the user says so.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Image, Keyboard, Linking, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AppState, BackHandler, Image, Keyboard, Linking, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -24,6 +24,7 @@ import { StatusBar } from 'expo-status-bar';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as ImagePicker from 'expo-image-picker';
 import { Button, IconButton, SketchBox, Text, colors } from '@myhappyjar/ui';
+import { useScreenSize } from '../../hooks/useScreenSize';
 import { showSlip } from '../../components/Slip';
 import { ExpoHaptics, touch } from '../../services/haptics';
 import { deleteTemporary } from '../../services/media';
@@ -47,7 +48,7 @@ interface InstantCameraProps {
 }
 
 export function InstantCamera({ onKeep, onClose }: InstantCameraProps) {
-  const { width, height } = useWindowDimensions();
+  const { width, height } = useScreenSize();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const layout = useMemo(

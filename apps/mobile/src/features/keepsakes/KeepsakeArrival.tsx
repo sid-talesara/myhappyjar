@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import Animated, {
   FadeIn,
@@ -16,6 +16,7 @@ import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { JarRepository, KeepsakeRepository, PreferencesRepository, type KeepsakeKind } from '@myhappyjar/core';
 import { Button, Sketch, Text, colors, penStroke } from '@myhappyjar/ui';
+import { useScreenSize } from '../../hooks/useScreenSize';
 import { Written } from '../../components/Written';
 import { notifyDataChanged } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
@@ -47,7 +48,7 @@ function rays(size: number): string {
 export function KeepsakeArrival({ year, kind }: { year: number; kind: KeepsakeKind }) {
   const db = useDb();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width } = useScreenSize();
   const reducedMotion = useReducedMotion();
   const { drawing, tint, greeting, meaning, name } = KEEPSAKES[kind];
   const burst = useMemo(() => rays(SIZE * 1.9), []);

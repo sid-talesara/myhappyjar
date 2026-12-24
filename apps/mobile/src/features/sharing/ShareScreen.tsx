@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, SketchSwitch, Text, colors } from '@myhappyjar/ui';
+import { useScreenSize } from '../../hooks/useScreenSize';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { showSlip } from '../../components/Slip';
 import { shareCard } from '../../services/sharing';
@@ -26,7 +27,7 @@ interface ShareScreenProps {
 
 /** Shows exactly the picture that would be shared, and lets the user decide. */
 export function ShareScreen({ title, fileName, ready = true, choices, children }: ShareScreenProps) {
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const width = Math.min(window.width - 72, 340);
   const card = useRef<View>(null);
   const [size, setSize] = useState({ width, height: width * 1.25 });

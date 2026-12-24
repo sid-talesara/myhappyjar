@@ -1,7 +1,8 @@
 import React from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Button, Text } from '@myhappyjar/ui';
+import { useScreenSize } from '../../../hooks/useScreenSize';
 import { Written } from '../../../components/Written';
 import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
 import type { Waiting } from '../waiting';
@@ -15,7 +16,7 @@ interface NotYetProps {
 
 /** The lid is off, but nothing can come out yet. The jar says why, and when. */
 export function NotYet({ waiting, onWrite, onBack }: NotYetProps) {
-  const { height } = useWindowDimensions();
+  const { height } = useScreenSize();
   return (
     <View style={[styles.words, { top: height * 0.58 }]} pointerEvents="box-none">
       <Written color={CHALK} delay={600}>

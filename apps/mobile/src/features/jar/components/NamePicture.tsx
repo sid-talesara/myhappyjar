@@ -55,6 +55,7 @@ export function NamePicture({ name, onReady }: NamePictureProps) {
           color="#000000"
           numberOfLines={1}
           adjustsFontSizeToFit
+          allowFontScaling={false}
           style={[styles.name, { fontSize: Math.min(84, 520 / words.length) }]}
         >
           {words}

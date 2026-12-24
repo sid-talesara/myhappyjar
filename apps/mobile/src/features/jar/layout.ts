@@ -9,7 +9,7 @@ export function fitJar(width: number, height: number): JarLayout {
   return { centerX: width / 2, bottom: height - jar * nearEdge - spare * 0.6, height: jar };
 }
 
-interface WindowRect {
+interface ScreenRect {
   x: number;
   y: number;
   width: number;
@@ -20,14 +20,14 @@ interface WindowRect {
 export const HEADER_HEIGHT = 128;
 const BELOW_JAR = 214;
 
-let homeRect: WindowRect | null = null;
+let homeRect: ScreenRect | null = null;
 
 /** Home reports where its jar is, so a saved note's ritual can end exactly on top of it. */
-export function reportHomeJar(rect: WindowRect) {
+export function reportHomeJar(rect: ScreenRect) {
   homeRect = rect;
 }
 
-/** Home's jar in window coordinates, or a sensible place for it before Home has been laid out. */
+/** Home's jar on the screen, or a sensible place for it before Home has been laid out. */
 export function homeJarLayout(
   windowWidth: number,
   windowHeight: number,

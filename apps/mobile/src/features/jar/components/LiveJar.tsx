@@ -5,6 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { KeepsakeKind } from '@myhappyjar/core';
 import { touch } from '../../../services/haptics';
+import { measureOnScreen } from '../../../services/screen';
 import { fitJar } from '../layout';
 import type { SceneView } from '../scene/JarScene';
 import { clamp01 } from '../scene/math';
@@ -324,7 +325,7 @@ export function LiveJar(props: LiveJarProps) {
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
     setSize({ width, height });
-    root.current?.measureInWindow((x, y) => onPlaced?.({ x, y, width, height }));
+    measureOnScreen(root, ({ x, y }) => onPlaced?.({ x, y, width, height }));
   };
 
   const fade = useAnimatedStyle(() => ({ opacity: opacity.value }));

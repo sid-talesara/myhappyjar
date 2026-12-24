@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
@@ -11,6 +11,7 @@ import {
   type Note,
 } from '@myhappyjar/core';
 import { IconButton, Sketch, SketchBox, SketchSheet, Text, colors, Press } from '@myhappyjar/ui';
+import { useScreenSize } from '../../hooks/useScreenSize';
 import { Settle } from '../../components/Settle';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDataVersion } from '../../db/changes';
@@ -38,7 +39,7 @@ export function ShelfScreen() {
   const db = useDb();
   const version = useDataVersion();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { width } = useScreenSize();
 
   const jars = useMemo(() => {
     const repo = new JarRepository(db);

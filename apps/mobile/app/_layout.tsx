@@ -1,5 +1,5 @@
 import React from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { DbProvider } from '../src/providers/DbProvider';
 import { HandwritingProvider } from '../src/providers/HandwritingProvider';
 import { SoundSwitch } from '../src/providers/SoundSwitch';
 import { LockGate } from '../src/features/lock';
+import { screenRoot } from '../src/services/screen';
 import { fontMap } from '../src/theme/fonts';
 
 // `Arrival` takes the splash screen away once it has put the same picture in its place.
@@ -29,6 +30,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={styles.root}>
+      <View ref={screenRoot} style={StyleSheet.absoluteFill} pointerEvents="none" collapsable={false} />
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <DbProvider>

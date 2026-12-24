@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { IconButton, Press, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
+import { useScreenSize } from '../../../hooks/useScreenSize';
 import { Settle } from '../../../components/Settle';
 import { Written } from '../../../components/Written';
 import { arrived } from '../../../services/arrival';
@@ -23,7 +24,7 @@ const EARLY_OPENING_FROM = 5;
 
 export function JarScreen() {
   const router = useRouter();
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const insets = useSafeAreaInsets();
   const { colors, spacing } = useTheme();
   const { jar, notes, todayNote, owner, keepsakes, newKeepsake, fullJar, slipped } = useJarScreen();

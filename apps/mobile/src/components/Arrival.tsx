@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, StyleSheet, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import Animated, {
   interpolate,
   runOnJS,
@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import * as SplashScreen from 'expo-splash-screen';
 import { colors } from '@myhappyjar/ui';
+import { useScreenSize } from '../hooks/useScreenSize';
 import { flightTo, onArrival, SPLASH, type FirstScreen } from '../services/arrival';
 import { ARRIVE_MS, SETTLE_MS, SOFT } from '../theme/motion';
 
@@ -23,7 +24,7 @@ const THERE = 0.84;
  * screen is ready, the drawn jar grows into the real one. The screen under it can be used at once.
  */
 export function Arrival() {
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const reducedMotion = useReducedMotion();
   const [there, setThere] = useState<FirstScreen | null>(null);
   const [gone, setGone] = useState(false);

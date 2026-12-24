@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -10,6 +10,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RevealReasonKey } from '@myhappyjar/core';
 import { Button, Sketch, Text, type DrawingName, Press } from '@myhappyjar/ui';
+import { useScreenSize } from '../../../hooks/useScreenSize';
 import { Written } from '../../../components/Written';
 import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
 import { SOFT } from '../../../theme/motion';
@@ -61,7 +62,7 @@ const LIFT_MS = 340;
 
 /** The open jar asks one thing before it tips. The answer decides what rolls out. */
 export function Question({ onAnswer }: { onAnswer: (reason: RevealReasonKey, greeting: string | null) => void }) {
-  const { height } = useWindowDimensions();
+  const { height } = useScreenSize();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [chosen, setChosen] = useState<RevealReasonKey | null>(null);

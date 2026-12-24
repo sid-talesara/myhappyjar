@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -23,6 +23,7 @@ import {
   type Note,
 } from '@myhappyjar/core';
 import { Button, IconButton, Sketch, SketchSheet, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { useScreenSize } from '../../../hooks/useScreenSize';
 import { NotePage } from '../../../components/NotePage';
 import { PhotoPrint } from '../../../components/PhotoPrint';
 import { VoicePlayer } from '../../../components/VoicePlayer';
@@ -34,6 +35,7 @@ import { formatDate } from '../../../services/dates';
 import { hapticsImpact } from '../../../services/haptics';
 import { deleteTemporary } from '../../../services/media';
 import { photographPage } from '../../../services/photograph';
+import { measureOnScreen, type ScreenRect } from '../../../services/screen';
 import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
 import { JarCanvas, NamePicture, homeJarLayout, noteLooks, type JarNote, type JarPainter } from '../../jar';
 import { JarOpening, mouthOf, pouring, type OpeningEvent, type OpeningStep } from '../opening';
@@ -75,7 +77,7 @@ export function Opening({ jar, notes, slipped, ask, onOpened, onTipAgain, onDone
   const alone = Boolean(slipped);
   const db = useDb();
   const router = useRouter();
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [preferences] = useState(() => new PreferencesRepository(db).get());
@@ -186,11 +188,7 @@ export function Opening({ jar, notes, slipped, ask, onOpened, onTipAgain, onDone
     let current = true;
     const prepare = async () => {
       const [from, photo] = await Promise.all([
-        new Promise<{ x: number; y: number; width: number; height: number }>((resolve) =>
-          requestAnimationFrame(() =>
-            page.current?.measureInWindow((x, y, width, height) => resolve({ x, y, width, height })),
-          ),
-        ),
+        new Promise<ScreenRect>((resolve) => requestAnimationFrame(() => measureOnScreen(page, resolve))),
         photographPage(copy),
       ]);
       if (!current) {

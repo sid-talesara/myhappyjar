@@ -4,7 +4,7 @@
  * ends on Home with that note inside.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
@@ -22,6 +22,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as ExpoHaptics from 'expo-haptics';
 import { JarRepository, NoteRepository, PreferencesRepository, type NoteColorEnum } from '@myhappyjar/core';
 import { Button, Text, colors } from '@myhappyjar/ui';
+import { useScreenSize } from '../../../hooks/useScreenSize';
 import { showSlip } from '../../../components/Slip';
 import { Written } from '../../../components/Written';
 import { notifyDataChanged } from '../../../db/changes';
@@ -30,6 +31,7 @@ import { arrived } from '../../../services/arrival';
 import { noteLanded } from '../../../services/feedback';
 import { deleteTemporary } from '../../../services/media';
 import { photographPage } from '../../../services/photograph';
+import { measureOnScreen, type ScreenRect } from '../../../services/screen';
 import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
 import { MoodPicker } from '../../add-note/components/MoodPicker';
 import { NoteComposer } from '../../add-note/components/NoteComposer';
@@ -83,7 +85,7 @@ interface IntroductionProps {
 
 export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps) {
   const db = useDb();
-  const window = useWindowDimensions();
+  const window = useScreenSize();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
   const [{ jar, notes, settings }] = useState(() => ({
@@ -259,9 +261,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     }
     Keyboard.dismiss();
     const [from, picture] = await Promise.all([
-      new Promise<{ x: number; y: number; width: number; height: number }>((resolve) => {
-        page.current!.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
-      }),
+      new Promise<ScreenRect>((resolve) => measureOnScreen(page, resolve)),
       photographPage(page),
     ]);
     pictureFile.current = picture?.file ?? null;

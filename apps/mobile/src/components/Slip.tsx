@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Keyboard, Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { BackHandler, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeIn,
@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { FullWindowOverlay } from 'react-native-screens';
+import { useScreenSize } from '../hooks/useScreenSize';
 import { Button, SketchBox, SketchSheet, Text, colors, seedFrom } from '@myhappyjar/ui';
 
 export interface SlipAction {
@@ -73,7 +74,7 @@ export function SlipTable() {
 
 function Slip({ words, onGone }: { words: SlipWords; onGone: (action?: SlipAction) => void }) {
   const { title, body, actions } = words;
-  const { height } = useWindowDimensions();
+  const { height } = useScreenSize();
   const reducedMotion = useReducedMotion();
   const seed = seedFrom(title);
   const lean = Math.round(seed * 10) % 2 === 0 ? 1 : -1;

@@ -35,6 +35,7 @@ import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
 import { photographPage } from '../../services/photograph';
+import { measureOnScreen } from '../../services/screen';
 import { hapticsImpact, hapticsNotification } from '../../services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { MoodPicker } from './components/MoodPicker';
@@ -195,9 +196,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     // The note is safe. Everything from here on is for show.
     setSceneMounted(true);
     const [from, writing] = await Promise.all([
-      new Promise<RitualNote['from']>((resolve) => {
-        paperRef.current!.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
-      }),
+      new Promise<RitualNote['from']>((resolve) => measureOnScreen(paperRef, resolve)),
       photographPage(paperRef),
     ]);
     writingFile.current = writing?.file ?? null;
