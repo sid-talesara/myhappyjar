@@ -109,7 +109,8 @@ function Slip({ words, onGone }: { words: SlipWords; onGone: (action?: SlipActio
   const falling = useAnimatedStyle(() => {
     const t = drop.value;
     return {
-      opacity: t > 1 ? 2 - t : Math.min(1, t * 2.5),
+      // Springing into place takes it a little past 1.
+      opacity: Math.min(1, t * 2.5, (2 - t) * 1.6),
       transform: [
         { translateY: t > 1 ? (t - 1) * 46 : (1 - t) * -height * 0.2 },
         { rotate: `${lean * (0.9 + (1 - t) * 7)}deg` },

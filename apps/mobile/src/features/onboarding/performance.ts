@@ -38,6 +38,13 @@ const FOLD_WAYS = [
   { x: -1, y: 0 },
 ] as const;
 
+/** The jar while it is sealed, small enough to draw a circle around. */
+export const sealingLayout = ({ width, height }: { width: number; height: number }): JarLayout => ({
+  centerX: width / 2,
+  bottom: height * 0.8,
+  height: Math.min(height * 0.42, width * 0.78),
+});
+
 const nearestTurn = (angle: number, near: number) => angle + Math.round((near - angle) / TURN) * TURN;
 
 export class JarPerformance {
@@ -89,6 +96,8 @@ export class JarPerformance {
       case 'drop':
       case 'keep':
         return folding;
+      case 'seal':
+        return sealingLayout(this.stage);
       case 'home':
         return home;
       default:

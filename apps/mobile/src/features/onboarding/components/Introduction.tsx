@@ -42,14 +42,15 @@ import { JarStill } from '../../jar/components/JarStill';
 import { homeJarLayout } from '../../jar/layout';
 import { JAR_HEIGHT } from '../../jar/scene/drawing';
 import { stageLayout } from '../../jar/scene/JarScene';
-import { JarPerformance, type PerformanceEvent, type Step } from '../performance';
+import { sealingLayout, JarPerformance, type PerformanceEvent, type Step } from '../performance';
 import { LampCord } from './LampCord';
+import { JarCircle } from './JarCircle';
 import { PaperTag, type TagPlace } from './PaperTag';
 import { WaxSeal } from './WaxSeal';
 
 const SEAL = 104;
 /** How long the promise stays up after the seal is pressed. A tap moves on sooner. */
-const PROMISE_MS = 4200;
+const PROMISE_MS = 6400;
 
 /** What the jar says at each step. */
 const LINES: Partial<Record<Step, string>> = {
@@ -101,6 +102,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
   const [creases, setCreases] = useState(0);
   const [folding, setFolding] = useState(false);
   const [sealed, setSealed] = useState(false);
+  const [circled, setCircled] = useState(false);
   const saving = useRef(false);
   const page = useRef<View>(null);
   const pictureFile = useRef<string | null>(null);
@@ -287,10 +289,10 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     go('home');
   }, [go]);
   useEffect(() => {
-    if (!sealed || step !== 'seal') return;
+    if (!circled || step !== 'seal') return;
     const timer = setTimeout(leave, PROMISE_MS);
     return () => clearTimeout(timer);
-  }, [leave, sealed, step]);
+  }, [leave, circled, step]);
   useEffect(() => {
     if (step !== 'home') return;
     const timer = setTimeout(() => {
@@ -316,14 +318,21 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     return Gesture.Exclusive(drag, tap);
   }, [show]);
 
-  const line = step === 'fold' ? FOLD_LINES[Math.min(creases, 2)] : sealed ? 'Only on this phone.' : LINES[step];
+  const line =
+    step === 'fold'
+      ? FOLD_LINES[Math.min(creases, 2)]
+      : circled
+        ? 'Nothing you write\nleaves this circle.'
+        : sealed
+          ? 'Now draw a circle\naround it.'
+          : LINES[step];
   useEffect(() => {
     if (line) AccessibilityInfo.announceForAccessibility(line.replace('\n', ' '));
   }, [line]);
 
   const action = ACTIONS[step];
   const seal = stage.width / 2 - SEAL / 2;
-  const middle = { bottom: stage.height * 0.84, height: Math.min(stage.height * 0.52, stage.width * 0.98) };
+  const sealing = sealingLayout(stage);
   const showLine = step !== 'home' && !(step === 'write' && folding);
 
   return (
@@ -368,10 +377,10 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
               Pull the cord.
             </Written>
           )}
-          {sealed && (
+          {circled && (
             <Animated.View entering={FadeIn.delay(900).duration(500)}>
               <Text variant="body" color={QUIET_CHALK} style={styles.promise}>
-                No account and no cloud. Your notes never leave it unless you save a copy yourself.
+                No account and no cloud. It all stays on this phone, unless you save a copy yourself.
               </Text>
             </Animated.View>
           )}
@@ -436,7 +445,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
           style={{
             position: 'absolute',
             left: seal,
-            top: middle.bottom - (middle.height * 1.35) / JAR_HEIGHT - SEAL / 2,
+            top: sealing.bottom - (sealing.height * 1.35) / JAR_HEIGHT - SEAL / 2,
           }}
         >
           <WaxSeal
@@ -450,6 +459,19 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         </Animated.View>
       )}
       {sealed && step === 'seal' && (
+        <Animated.View entering={FadeIn.delay(500)} exiting={FadeOut.duration(400)} style={StyleSheet.absoluteFill}>
+          <JarCircle
+            middle={{ x: sealing.centerX, y: sealing.bottom - sealing.height * 0.5 }}
+            across={Math.min(stage.width * 0.44, sealing.height * 0.56)}
+            down={sealing.height * 0.69}
+            onDrawn={() => {
+              feel(ExpoHaptics.ImpactFeedbackStyle.Medium);
+              setCircled(true);
+            }}
+          />
+        </Animated.View>
+      )}
+      {circled && step === 'seal' && (
         <View
           style={StyleSheet.absoluteFill}
           onTouchEnd={leave}
