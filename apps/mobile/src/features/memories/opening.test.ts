@@ -12,9 +12,18 @@ function begin(how?: { alone?: boolean; still?: boolean }) {
 }
 
 describe('opening a note', () => {
-  it('begins as Home left it, pours once, and stands the jar up again', () => {
+  it('begins as Home left it, and waits for an answer', () => {
     const { show, events, wait } = begin();
     expect(show.view().layout).toEqual(stage.home);
+    wait(20);
+    expect(show.step).toBe('asking');
+    expect(show.view().tip).toBe(0);
+    expect(events).toEqual([]);
+  });
+
+  it('pours once, and stands the jar up again', () => {
+    const { show, events, wait } = begin();
+    show.tip();
     expect(show.view().tip).toBe(0);
     wait(1.5);
     expect(show.view().tip).toBeGreaterThan(0.9);
@@ -47,6 +56,7 @@ describe('opening a note', () => {
 
   it('opens with a tap, and goes back for another', () => {
     const { show, events, wait } = begin();
+    show.tip();
     wait(4);
     show.take();
     wait(1);
@@ -63,6 +73,7 @@ describe('opening a note', () => {
 
   it('does not move anything by itself when motion is reduced', () => {
     const { show, events } = begin({ still: true });
+    show.tip();
     expect(show.step).toBe('choosing');
     show.take();
     expect(show.step).toBe('reading');

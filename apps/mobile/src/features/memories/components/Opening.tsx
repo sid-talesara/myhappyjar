@@ -59,10 +59,10 @@ interface OpeningProps {
   jar: Jar;
   /** Every note in the jar, in the order they went in. */
   notes: JarNote[];
-  /** The notes that come out this time, at most three. */
-  offered: Note[];
-  /** The offered note has already slipped out by itself. */
-  alone?: boolean;
+  /** One note that has already slipped out by itself. Without it, the jar asks and tips. */
+  slipped?: Note;
+  /** What the jar says while it is open. It ends with calling `tip`, unless nothing can come out yet. */
+  ask?: (tip: (offered: Note[], greeting: string | null) => void) => React.ReactNode;
   /** A note is open. This is when it counts. */
   onOpened: (note: Note) => void;
   /** Asks the jar for more, once everything on the table is read. An empty answer means not today. */
@@ -70,8 +70,9 @@ interface OpeningProps {
   onDone: () => void;
 }
 
-/** The jar tips, a few notes roll out, and the user pulls one open to read it. */
-export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAgain, onDone }: OpeningProps) {
+/** The jar asks, tips, a few notes roll out, and the user pulls one open to read it. */
+export function Opening({ jar, notes, slipped, ask, onOpened, onTipAgain, onDone }: OpeningProps) {
+  const alone = Boolean(slipped);
   const db = useDb();
   const router = useRouter();
   const window = useWindowDimensions();
@@ -81,11 +82,12 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
 
   const [painter, setPainter] = useState<JarPainter | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const [step, setStep] = useState<OpeningStep>(alone ? 'unfolding' : reducedMotion ? 'choosing' : 'tipping');
-  const [table, setTable] = useState(offered);
+  const [step, setStep] = useState<OpeningStep>(alone ? 'unfolding' : 'asking');
+  const [table, setTable] = useState<Note[]>(slipped ? [slipped] : []);
   const [read, setRead] = useState<number[]>([]);
-  const [picked, setPicked] = useState<Note | null>(alone ? offered[0] : null);
-  const [poured, setPoured] = useState(!alone && reducedMotion);
+  const [picked, setPicked] = useState<Note | null>(slipped ?? null);
+  const [poured, setPoured] = useState(false);
+  const [greeting, setGreeting] = useState<string | null>(null);
   /** The page is flat, and the real one has taken over from the drawn one. */
   const [flat, setFlat] = useState(false);
   const page = useRef<View>(null);
@@ -143,9 +145,8 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
 
   useEffect(() => {
     if (!unavailable) return;
-    setPoured(true);
-    if (!alone) setStep('choosing');
-    else if (picked) show.take();
+    if (alone) show.take();
+    else if (step !== 'asking') tip(table);
   }, [unavailable]);
 
   useEffect(() => {
@@ -221,6 +222,13 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
     };
   }, [picked, painter]);
 
+  const tip = (next: Note[]) => {
+    setTable(next);
+    setPoured(still);
+    setStep(still ? 'choosing' : 'tipping');
+    show.tip();
+  };
+
   const pick = (note: Note) => {
     feel(ExpoHaptics.ImpactFeedbackStyle.Light);
     setPicked(note);
@@ -243,14 +251,8 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
       setStep('choosing');
       return;
     }
-    setPoured(still);
-    setTable(more);
-    show.tipAgain();
-    setStep(still ? 'choosing' : 'tipping');
-  };
-
-  const done = () => {
-    onDone();
+    setGreeting(null);
+    tip(more);
   };
 
   const hand = useMemo(() => {
@@ -268,16 +270,19 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
     return Gesture.Exclusive(drag, tap);
   }, [show]);
 
+  const greeted = greeting && read.length === 0;
   const line =
-    step === 'choosing'
-      ? read.length > 0 && left.length < table.length
-        ? 'Which one next?'
-        : table.length === 1
-          ? 'One rolled out.\nIt’s yours.'
-          : `${NUMBERS[table.length]} rolled out.\nPick one.`
-      : step === 'unfolding'
-        ? 'Pull it open.'
-        : null;
+    greeted && (step === 'tipping' || step === 'choosing')
+      ? `${greeting}\n${table.length === 1 ? 'This one’s for you.' : 'Pick one.'}`
+      : step === 'choosing'
+        ? read.length > 0 && left.length < table.length
+          ? 'Which one next?'
+          : table.length === 1
+            ? 'One rolled out.\nIt’s yours.'
+            : `${NUMBERS[table.length]} rolled out.\nPick one.`
+        : step === 'unfolding'
+          ? 'Pull it open.'
+          : null;
   useEffect(() => {
     if (line) AccessibilityInfo.announceForAccessibility(line.replace('\n', ' '));
   }, [line]);
@@ -340,6 +345,16 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
           ),
         )}
 
+      {step === 'asking' && ask && (
+        <Animated.View exiting={FadeOut.duration(260)} style={StyleSheet.absoluteFill} pointerEvents="box-none">
+          {ask((next, words) => {
+            feel(ExpoHaptics.ImpactFeedbackStyle.Light);
+            setGreeting(words);
+            tip(next);
+          })}
+        </Animated.View>
+      )}
+
       {line && (
         <Animated.View
           key={line}
@@ -379,7 +394,7 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
                   {left.length === 0 && more.length > 0 && (
                     <Button variant="secondary" label="Tip it again" onPress={another} />
                   )}
-                  <Button variant="ghost" label="Back into the jar" onPress={done} textStyle={styles.quiet} />
+                  <Button variant="ghost" label="Back into the jar" onPress={onDone} textStyle={styles.quiet} />
                 </Animated.View>
               )}
             </View>
@@ -409,7 +424,7 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
         <IconButton
           icon="close"
           color={QUIET_CHALK}
-          onPress={done}
+          onPress={onDone}
           accessibilityRole="button"
           accessibilityLabel="Close"
         />

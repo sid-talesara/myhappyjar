@@ -80,7 +80,7 @@ export function JarScreen() {
           onKeepsake={openKeepsakes}
           onTag={openSettings}
           onPress={() => setAsked((times) => times + 1)}
-          onOpen={canOpen ? openEarly : undefined}
+          onOpen={openEarly}
           overhead={HEADER_HEIGHT}
           accessibilityHint="Says when the jar opens"
           onPlaced={reportHomeJar}

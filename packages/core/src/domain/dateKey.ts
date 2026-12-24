@@ -25,6 +25,12 @@ export function parseDateKey(dateKey: string): DateParts {
   };
 }
 
+/** The date that is `days` after another one. */
+export function addDays(dateKey: string, days: number): string {
+  const { year, month, day } = parseDateKey(dateKey);
+  return toDateKey(new Date(year, month - 1, day + days));
+}
+
 /**
  * Returns (b - a) in whole calendar days.
  * Positive = b is after a; Negative = b is before a.

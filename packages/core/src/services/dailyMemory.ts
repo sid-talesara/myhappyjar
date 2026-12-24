@@ -2,6 +2,7 @@ import type { DatabaseClient } from '../types/DatabaseClient';
 import type { Note } from '../types/Note';
 import { diffInDays, parseDateKey } from '../domain/dateKey';
 import { pickForDay } from '../domain/memories';
+import { RESTS_FOR_DAYS } from '../domain/resurfacing';
 import { JarRepository } from '../repositories/JarRepository';
 import { NoteRepository } from '../repositories/NoteRepository';
 import { PreferencesRepository } from '../repositories/PreferencesRepository';
@@ -13,7 +14,6 @@ export interface DailyMemory {
   opened: boolean;
 }
 
-const RESTS_FOR_DAYS = 7;
 /** With fewer notes than this to choose from, the same ones would keep coming back. */
 const ENOUGH = 5;
 

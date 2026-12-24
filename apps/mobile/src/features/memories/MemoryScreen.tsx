@@ -25,8 +25,7 @@ export function MemoryScreen() {
     <Opening
       jar={jar}
       notes={notes}
-      offered={notes}
-      alone
+      slipped={note}
       onOpened={() => {
         openMemoryOfTheDay(db, note, todayKey);
         notifyDataChanged();
