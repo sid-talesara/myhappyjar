@@ -27,12 +27,12 @@ export const fontFamilies = {
 export const typeScale = {
   display: {
     fontFamily: fontFamilies.serifMedium,
-    fontSize: 30,    // 28–32pt range, midpoint 30
+    fontSize: 30, // 28–32pt range, midpoint 30
     lineHeight: 38,
   },
   title: {
     fontFamily: fontFamilies.sansMedium,
-    fontSize: 21,    // 20–22pt range, midpoint 21
+    fontSize: 21, // 20–22pt range, midpoint 21
     lineHeight: 28,
   },
   body: {
@@ -49,6 +49,12 @@ export const typeScale = {
     fontFamily: fontFamilies.handwritten,
     fontSize: 15,
     lineHeight: 24,
+  },
+  // What the user wrote
+  note: {
+    fontFamily: fontFamilies.handwritten,
+    fontSize: 19,
+    lineHeight: 30,
   },
   // The jar's own questions and replies
   voice: {

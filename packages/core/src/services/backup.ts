@@ -13,10 +13,16 @@ const isRealDate = (key: string) => {
   const date = new Date(`${key}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(key);
 };
-const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isRealDate);
+const dateKey = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isRealDate);
 const flag = z.union([z.literal(0), z.literal(1)]);
 /** A plain file name. Anything that could point outside the media folder is refused. */
-const mediaName = z.string().regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/).nullable();
+const mediaName = z
+  .string()
+  .regex(/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/)
+  .nullable();
 
 const backupSchema = z.object({
   app: z.literal('My Happy Jar'),
@@ -27,6 +33,9 @@ const backupSchema = z.object({
     sound_enabled: flag,
     prompt_enabled: flag,
     last_opened_jar_year: z.number().int().nullable(),
+    // Backups made before these existed do not have them.
+    owner_name: z.string().nullable().default(null),
+    handwriting: z.string().nullable().default(null),
   }),
   jars: z.array(
     z.object({
@@ -87,6 +96,8 @@ export function buildBackup(db: DatabaseClient, now: Date = new Date()): Backup 
       sound_enabled: preferences.sound_enabled ? 1 : 0,
       prompt_enabled: preferences.prompt_enabled ? 1 : 0,
       last_opened_jar_year: preferences.last_opened_jar_year ?? null,
+      owner_name: preferences.owner_name ?? null,
+      handwriting: preferences.handwriting ?? null,
     },
     jars: new JarRepository(db).list().map((jar) => {
       const jarNotes = notes.listByJar(jar.id);

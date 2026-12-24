@@ -9,6 +9,10 @@ export interface Preferences {
   biometric_enabled: number; // 0 or 1
   /** Year of the last completed jar the user was told about. Drives the year-end card. */
   last_opened_jar_year: number | null;
+  /** The name on the jar's tag. */
+  owner_name: string | null;
+  /** Which handwriting the user's words appear in. Null is the usual one. */
+  handwriting: string | null;
 }
 
 export interface UpdatePreferencesInput {
@@ -20,4 +24,6 @@ export interface UpdatePreferencesInput {
   app_lock_enabled?: number;
   biometric_enabled?: number;
   last_opened_jar_year?: number | null;
+  owner_name?: string | null;
+  handwriting?: string | null;
 }

@@ -1,7 +1,7 @@
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Controller, type Control } from 'react-hook-form';
-import { SketchLine, SketchSheet, colors, fontFamilies } from '@myhappyjar/ui';
+import { SketchLine, SketchSheet, colors, fontFamilies, useTheme } from '@myhappyjar/ui';
 import type { NoteColorEnum } from '@myhappyjar/core';
 import type { AddNoteFormValues } from '../hooks/useAddNoteForm';
 
@@ -21,6 +21,7 @@ export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteCom
   { control, charCount, counterColor, color },
   ref,
 ) {
+  const { note } = useTheme().typeScale;
   return (
     <View>
       <View>
@@ -42,7 +43,7 @@ export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteCom
             name="text"
             render={({ field: { onChange, onBlur, value } }) => (
               <TextInput
-                style={styles.input}
+                style={[styles.input, { fontFamily: note.fontFamily, fontSize: note.fontSize }]}
                 multiline
                 maxLength={CHAR_LIMIT}
                 value={value}
@@ -83,8 +84,6 @@ const styles = StyleSheet.create({
     right: 16,
   },
   input: {
-    fontFamily: fontFamilies.handwritten,
-    fontSize: 19,
     lineHeight: LINE_HEIGHT,
     color: colors.ink,
     minHeight: LINE_HEIGHT * LINES,

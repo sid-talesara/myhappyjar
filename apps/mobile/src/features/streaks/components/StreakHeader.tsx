@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Text, colors } from '@myhappyjar/ui';
 
 interface StreakHeaderProps {
   current: number;
@@ -9,7 +9,6 @@ interface StreakHeaderProps {
 
 /** The streak in big handwriting, or an invitation when there is none. */
 export function StreakHeader({ current, longest }: StreakHeaderProps) {
-
   if (current === 0) {
     return (
       <View style={styles.container}>
@@ -27,7 +26,9 @@ export function StreakHeader({ current, longest }: StreakHeaderProps) {
       accessibilityLabel={`${current} ${current === 1 ? 'day' : 'days'} in a row. Longest: ${longest}.`}
     >
       <View style={styles.row}>
-        <Text style={styles.number}>{current}</Text>
+        <Text variant="voice" style={styles.number}>
+          {current}
+        </Text>
         <Text variant="voice">{current === 1 ? 'day' : 'days in a row'}</Text>
       </View>
       <Longest days={longest} />
@@ -53,5 +54,5 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   row: { flexDirection: 'row', alignItems: 'baseline', gap: 14 },
-  number: { fontFamily: fontFamilies.handwritten, fontSize: 58, lineHeight: 84 },
+  number: { fontSize: 58, lineHeight: 84 },
 });

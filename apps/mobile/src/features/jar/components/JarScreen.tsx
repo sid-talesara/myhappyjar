@@ -22,7 +22,7 @@ export function JarScreen() {
   const db = useDb();
   const router = useRouter();
   const { colors, spacing } = useTheme();
-  const { jar, notes, todayNote, streak, newlyOpenedJar } = useJarScreen();
+  const { jar, notes, todayNote, streak, owner, newlyOpenedJar } = useJarScreen();
 
   const explainJar = () =>
     Alert.alert(
@@ -67,6 +67,7 @@ export function JarScreen() {
         <LiveJar
           notes={notes}
           year={jar.year}
+          owner={owner}
           onPress={explainJar}
           accessibilityHint="Explains when the jar opens"
           onPlaced={reportHomeJar}

@@ -7,10 +7,7 @@ export class PreferencesRepository {
   constructor(private readonly db: DatabaseClient) {}
 
   get(): Preferences | null {
-    const rows = this.db.execute<Preferences>(
-      'SELECT * FROM preferences WHERE id = ?',
-      [SINGLETON_ID],
-    ).rows;
+    const rows = this.db.execute<Preferences>('SELECT * FROM preferences WHERE id = ?', [SINGLETON_ID]).rows;
     return rows[0] ?? null;
   }
 
@@ -52,6 +49,14 @@ export class PreferencesRepository {
     if (input.last_opened_jar_year !== undefined) {
       fields.push('last_opened_jar_year = ?');
       values.push(input.last_opened_jar_year);
+    }
+    if (input.owner_name !== undefined) {
+      fields.push('owner_name = ?');
+      values.push(input.owner_name);
+    }
+    if (input.handwriting !== undefined) {
+      fields.push('handwriting = ?');
+      values.push(input.handwriting);
     }
 
     if (fields.length > 0) {

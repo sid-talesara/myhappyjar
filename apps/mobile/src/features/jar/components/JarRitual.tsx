@@ -6,7 +6,8 @@ import { StatusBar } from 'expo-status-bar';
 import { Text } from '@myhappyjar/ui';
 import { homeJarLayout } from '../layout';
 import { BEATS } from '../scene/ritual';
-import { JarCanvas, noteColors, type JarNote, type JarPainter } from './JarCanvas';
+import { NamePicture } from './NamePicture';
+import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
 
 const FADE_MS = 240;
 
@@ -25,6 +26,8 @@ interface JarRitualProps {
   /** Every note in the jar, including the one going in. */
   notes: JarNote[];
   year: number;
+  /** The name on the tag. */
+  owner: string | null;
   caption: string;
   onCreaseStart: () => void;
   onCrease: () => void;
@@ -42,13 +45,14 @@ interface JarRitualProps {
  * shows it. Tap to skip.
  */
 export function JarRitual(props: JarRitualProps) {
-  const { note, notes, year, caption } = props;
+  const { note, notes, year, owner, caption } = props;
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const callbacks = useRef(props);
   callbacks.current = props;
 
   const [painter, setPainter] = useState<JarPainter | null>(null);
+  const [name, setName] = useState<TexImageSource | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [dimmed, setDimmed] = useState(false);
   const root = useRef<View>(null);
@@ -62,6 +66,8 @@ export function JarRitual(props: JarRitualProps) {
       if (width > 0) place.current = { x: x || 0, y: y || 0, width, height };
     });
   }, []);
+
+  useEffect(() => painter?.scene.setName(name), [painter, name]);
 
   useEffect(() => {
     if (!note) return;
@@ -84,10 +90,10 @@ export function JarRitual(props: JarRitualProps) {
     if (!painter) return; // Runs again as soon as the scene is ready.
 
     const { scene } = painter;
-    const colors = noteColors(notes);
+    const looks = noteLooks(notes);
     const { x, y } = place.current;
     scene.setYear(year);
-    scene.setNotes(colors, note.index);
+    scene.setNotes(looks, note.index);
     if (note.writing) {
       try {
         scene.setWriting(note.writing);
@@ -95,10 +101,11 @@ export function JarRitual(props: JarRitualProps) {
         // The paper is drawn with plain ruled lines instead.
       }
     }
-    scene.startRitual(
-      { index: note.index, color: colors[note.index], from: { ...note.from, x: note.from.x - x, y: note.from.y - y } },
-      notes.length,
-    );
+    scene.startRitual({
+      index: note.index,
+      look: looks[note.index],
+      from: { ...note.from, x: note.from.x - x, y: note.from.y - y },
+    });
 
     const cues: { at: number; run: () => void }[] = [
       { at: FADE_MS / 1000, run: () => callbacks.current.onCovered() },
@@ -123,7 +130,7 @@ export function JarRitual(props: JarRitualProps) {
     const paint = () => {
       scene.setRitualTime(time);
       const { x: left, y: top, width, height } = place.current;
-      const home = homeJarLayout(window.width, window.height);
+      const home = homeJarLayout(window.width, window.height, insets);
       painter.paint({
         width,
         height,
@@ -167,6 +174,7 @@ export function JarRitual(props: JarRitualProps) {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, rootStyle]} pointerEvents={note ? 'auto' : 'none'}>
+      <NamePicture name={owner} onReady={setName} />
       <View ref={root} style={StyleSheet.absoluteFill} collapsable={false} onLayout={measure}>
         <JarCanvas onReady={setPainter} onUnavailable={() => setUnavailable(true)} />
         <Animated.View style={[styles.caption, { top: insets.top + window.height * 0.09 }, captionStyle]}>

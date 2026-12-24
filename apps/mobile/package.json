@@ -10,9 +10,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@expo-google-fonts/nothing-you-could-do": "^0.4.1",
+    "@expo-google-fonts/caveat": "^0.4.1",
     "@expo-google-fonts/dm-sans": "^0.4.2",
+    "@expo-google-fonts/homemade-apple": "^0.4.1",
+    "@expo-google-fonts/kalam": "^0.4.1",
     "@expo-google-fonts/lora": "^0.4.2",
+    "@expo-google-fonts/nothing-you-could-do": "^0.4.1",
+    "@expo-google-fonts/patrick-hand": "^0.4.1",
+    "@expo-google-fonts/reenie-beanie": "^0.4.1",
     "@expo/metro-runtime": "~6.1.2",
     "@gorhom/bottom-sheet": "^5.1.1",
     "@hookform/resolvers": "^3.9.0",

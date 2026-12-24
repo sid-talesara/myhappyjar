@@ -97,7 +97,8 @@ export function createGeometry(
   return {
     draw(instances) {
       gl.bindVertexArray(vao);
-      if (!indices) gl.drawArrays(mode, 0, vertexCount);
+      if (!indices && instances !== undefined) gl.drawArraysInstanced(mode, 0, vertexCount, instances);
+      else if (!indices) gl.drawArrays(mode, 0, vertexCount);
       else if (instances === undefined) gl.drawElements(mode, indices.length, gl.UNSIGNED_SHORT, 0);
       else gl.drawElementsInstanced(mode, indices.length, gl.UNSIGNED_SHORT, 0, instances);
       gl.bindVertexArray(null);
@@ -130,5 +131,8 @@ export function createImageTexture(gl: GL, source: TexImageSource): WebGLTexture
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   finishTexture(gl);
+  // Handwriting is shown much smaller than it was photographed, and breaks up without this.
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   return texture;
 }

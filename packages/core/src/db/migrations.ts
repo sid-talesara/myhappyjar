@@ -26,7 +26,9 @@ export const migrations: Migration[] = [
       db.run(CREATE_PROMPTS_TABLE);
       db.run(CREATE_PREFERENCES_TABLE);
       // Seed singleton streak_summary row
-      db.run(`INSERT OR IGNORE INTO streak_summary (id, current_streak, longest_streak, last_completed_date_key) VALUES (1, 0, 0, NULL)`);
+      db.run(
+        `INSERT OR IGNORE INTO streak_summary (id, current_streak, longest_streak, last_completed_date_key) VALUES (1, 0, 0, NULL)`,
+      );
       // Seed singleton preferences row
       db.run(`INSERT OR IGNORE INTO preferences (id) VALUES (1)`);
     },
@@ -46,6 +48,14 @@ export const migrations: Migration[] = [
       db.run(`UPDATE notes SET jar_id =
               (SELECT id FROM jars WHERE year = CAST(substr(notes.date_key, 1, 4) AS INTEGER))`);
       db.run('UPDATE jars SET note_count = (SELECT COUNT(*) FROM notes WHERE jar_id = jars.id)');
+    },
+  },
+  {
+    version: 3,
+    description: 'The name on the tag and the chosen handwriting',
+    up(db) {
+      db.run('ALTER TABLE preferences ADD COLUMN owner_name TEXT');
+      db.run('ALTER TABLE preferences ADD COLUMN handwriting TEXT');
     },
   },
 ];

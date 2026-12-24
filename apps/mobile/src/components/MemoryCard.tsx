@@ -44,7 +44,7 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
           {prompt}
         </Text>
       )}
-      <Text style={styles.words}>{note.text}</Text>
+      <Text variant="note">{note.text}</Text>
 
       {note.image_uri && <PhotoPrint source={note.image_uri} accessibilityLabel="Photo from this day" />}
       {note.audio_uri && <VoicePlayer source={note.audio_uri} />}
@@ -68,6 +68,5 @@ const styles = StyleSheet.create({
   // Ink at reduced strength keeps 4.5:1 on every tint; the gray token does not.
   faded: { color: 'rgba(44,35,26,0.74)' },
   prompt: { fontFamily: fontFamilies.serifItalic, fontSize: 14, lineHeight: 20 },
-  words: { fontFamily: fontFamilies.handwritten, fontSize: 19, lineHeight: 31 },
   emoji: { fontSize: 24, lineHeight: 30 },
 });

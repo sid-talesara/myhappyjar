@@ -16,6 +16,10 @@ interface WindowRect {
   height: number;
 }
 
+/** Home's title above the jar, and its count, button and tabs below, while the jar is young. */
+const HEADER = 128;
+const BELOW_JAR = 162;
+
 let homeRect: WindowRect | null = null;
 
 /** Home reports where its jar is, so a saved note's ritual can end exactly on top of it. */
@@ -24,8 +28,17 @@ export function reportHomeJar(rect: WindowRect) {
 }
 
 /** Home's jar in window coordinates, or a sensible place for it before Home has been laid out. */
-export function homeJarLayout(windowWidth: number, windowHeight: number): JarLayout {
-  const rect = homeRect ?? { x: 0, y: windowHeight * 0.2, width: windowWidth, height: windowHeight * 0.5 };
+export function homeJarLayout(
+  windowWidth: number,
+  windowHeight: number,
+  insets: { top: number; bottom: number } = { top: 0, bottom: 0 },
+): JarLayout {
+  const rect = homeRect ?? {
+    x: 0,
+    y: insets.top + HEADER,
+    width: windowWidth,
+    height: windowHeight - insets.top - insets.bottom - HEADER - BELOW_JAR,
+  };
   const fit = fitJar(rect.width, rect.height);
   return { centerX: rect.x + fit.centerX, bottom: rect.y + fit.bottom, height: fit.height };
 }

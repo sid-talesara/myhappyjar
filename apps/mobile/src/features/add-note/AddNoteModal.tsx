@@ -30,8 +30,8 @@ import { PhotoPrint } from '../../components/PhotoPrint';
 import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
-import { playPaperFoldSound } from './services/sound';
-import { photographPage } from './services/writing';
+import { playSound } from './services/sound';
+import { photographPage } from '../../services/photograph';
 import { hapticsImpact, hapticsNotification } from './services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { MoodPicker } from './components/MoodPicker';
@@ -183,7 +183,10 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     writingFile.current = writing?.file ?? null;
     Keyboard.dismiss();
     const notes = noteRepo.listByJar(jar.id);
-    setRitual({ note: { index: notes.findIndex((note) => note.id === result.noteId), from, writing: writing?.source ?? null }, notes });
+    setRitual({
+      note: { index: notes.findIndex((note) => note.id === result.noteId), from, writing: writing?.source ?? null },
+      notes,
+    });
   });
 
   const confirmDelete = () => {
@@ -205,117 +208,125 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     <View style={styles.root} pointerEvents="box-none">
       {!covered && <View style={styles.scrim} />}
       <Pressable style={StyleSheet.absoluteFill} onPress={requestClose} accessibilityLabel="Close" />
-      {!covered && (<BottomSheet
-        index={0}
-        snapPoints={SNAP_POINTS}
-        enableDynamicSizing={false}
-        onClose={requestClose}
-        enablePanDownToClose={!saving && !formState.isDirty && !recording}
-        enableOverDrag={false}
-        backgroundStyle={styles.sheet}
-        handleIndicatorStyle={styles.handle}
-        keyboardBehavior="interactive"
-        keyboardBlurBehavior="restore"
-      >
-        <View style={styles.header}>
-          <Text variant="title">
-            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
-          </Text>
-          <Pressable onPress={requestClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
-            <Sketch name="close" />
-          </Pressable>
-        </View>
-
-        <BottomSheetScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
+      {!covered && (
+        <BottomSheet
+          index={0}
+          snapPoints={SNAP_POINTS}
+          enableDynamicSizing={false}
+          onClose={requestClose}
+          enablePanDownToClose={!saving && !formState.isDirty && !recording}
+          enableOverDrag={false}
+          backgroundStyle={styles.sheet}
+          handleIndicatorStyle={styles.handle}
+          keyboardBehavior="interactive"
+          keyboardBlurBehavior="restore"
         >
-          {showPrompt && (
-            <PromptChip
-              prompt={promptById(promptId) ?? todaysPrompt.text}
-              active={promptId !== null}
-              onUse={() => {
-                setValue('prompt_id', todaysPrompt.id, { shouldDirty: true });
-                void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled);
-              }}
-              onDismiss={() => {
-                if (promptId !== null) setValue('prompt_id', null, { shouldDirty: true });
-                setPromptDismissed(true);
-              }}
-            />
-          )}
-
-          <NoteComposer
-            ref={paperRef}
-            control={control}
-            charCount={charCount}
-            counterColor={counterColor}
-            color={color}
-          />
-          {image && (
-            <PhotoPrint
-              key={image}
-              source={image}
-              accessibilityLabel="Attached photo"
-              landing={image !== existing?.image_uri}
-              onRemove={() => setValue('image_uri', null, { shouldDirty: true })}
-              style={styles.photo}
-            />
-          )}
-
-          <Controller
-            control={control}
-            name="color"
-            render={({ field: { value, onChange } }) => (
-              <MoodPicker value={value as NoteColorEnum} onChange={onChange} />
-            )}
-          />
-          <Controller
-            control={control}
-            name="emoji"
-            render={({ field: { value, onChange } }) => <StickerPicker value={value} onChange={onChange} />}
-          />
-          <Attachments
-            image={image}
-            audio={watch('audio_uri')}
-            onImageChange={(uri) => setValue('image_uri', uri, { shouldDirty: true })}
-            onAudioChange={(uri) => setValue('audio_uri', uri, { shouldDirty: true })}
-            onRecordingChange={setRecording}
-          />
-          <Controller
-            control={control}
-            name="tags"
-            render={({ field: { value, onChange } }) => <TagChipInput value={value ?? []} onChange={onChange} />}
-          />
-
-          {existing && (
-            <Pressable onPress={confirmDelete} style={styles.delete} accessibilityRole="button">
-              <Sketch name="trash" size={22} color={colors.inkMuted} />
-              <Text variant="caption" color={colors.inkMuted}>
-                Delete note
-              </Text>
+          <View style={styles.header}>
+            <Text variant="title">
+              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            </Text>
+            <Pressable
+              onPress={requestClose}
+              style={styles.close}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+            >
+              <Sketch name="close" />
             </Pressable>
-          )}
-        </BottomSheetScrollView>
+          </View>
 
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <Button
-            size="lg"
-            label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
-            onPress={save}
-            disabled={saving || recording || text.trim().length === 0}
-          />
-        </View>
-      </BottomSheet>)}
+          <BottomSheetScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {showPrompt && (
+              <PromptChip
+                prompt={promptById(promptId) ?? todaysPrompt.text}
+                active={promptId !== null}
+                onUse={() => {
+                  setValue('prompt_id', todaysPrompt.id, { shouldDirty: true });
+                  void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled);
+                }}
+                onDismiss={() => {
+                  if (promptId !== null) setValue('prompt_id', null, { shouldDirty: true });
+                  setPromptDismissed(true);
+                }}
+              />
+            )}
+
+            <NoteComposer
+              ref={paperRef}
+              control={control}
+              charCount={charCount}
+              counterColor={counterColor}
+              color={color}
+            />
+            {image && (
+              <PhotoPrint
+                key={image}
+                source={image}
+                accessibilityLabel="Attached photo"
+                landing={image !== existing?.image_uri}
+                onRemove={() => setValue('image_uri', null, { shouldDirty: true })}
+                style={styles.photo}
+              />
+            )}
+
+            <Controller
+              control={control}
+              name="color"
+              render={({ field: { value, onChange } }) => (
+                <MoodPicker value={value as NoteColorEnum} onChange={onChange} />
+              )}
+            />
+            <Controller
+              control={control}
+              name="emoji"
+              render={({ field: { value, onChange } }) => <StickerPicker value={value} onChange={onChange} />}
+            />
+            <Attachments
+              image={image}
+              audio={watch('audio_uri')}
+              onImageChange={(uri) => setValue('image_uri', uri, { shouldDirty: true })}
+              onAudioChange={(uri) => setValue('audio_uri', uri, { shouldDirty: true })}
+              onRecordingChange={setRecording}
+            />
+            <Controller
+              control={control}
+              name="tags"
+              render={({ field: { value, onChange } }) => <TagChipInput value={value ?? []} onChange={onChange} />}
+            />
+
+            {existing && (
+              <Pressable onPress={confirmDelete} style={styles.delete} accessibilityRole="button">
+                <Sketch name="trash" size={22} color={colors.inkMuted} />
+                <Text variant="caption" color={colors.inkMuted}>
+                  Delete note
+                </Text>
+              </Pressable>
+            )}
+          </BottomSheetScrollView>
+
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            <Button
+              size="lg"
+              label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
+              onPress={save}
+              disabled={saving || recording || text.trim().length === 0}
+            />
+          </View>
+        </BottomSheet>
+      )}
 
       {sceneMounted && (
         <JarRitual
           note={ritual.note}
           notes={ritual.notes}
           year={jar.year}
+          owner={preferences?.owner_name ?? null}
           caption={existing ? 'Back in the jar' : `Memory ${ritual.notes.length}`}
-          onCreaseStart={() => void playPaperFoldSound(soundEnabled)}
+          onCreaseStart={() => void playSound('paperFold', soundEnabled)}
           onCrease={() => void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled)}
           onLand={() => noteLanded(db)}
           onCovered={() => setCovered(true)}

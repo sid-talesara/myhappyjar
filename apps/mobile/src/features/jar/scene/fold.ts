@@ -3,12 +3,14 @@
  *
  * Paper does not hinge like a door. It rolls over in a loose curve and only becomes a
  * crease when it is pressed flat, so every fold starts with a wide radius that tightens
- * as it closes. The same maths runs in the shader for the live page (FOLD_GLSL) and here
- * to build the packet that rests in the jar, so the two match exactly.
+ * as it closes. The same maths runs in the shader for the live page (FOLD_GLSL) and here,
+ * where it can be tested.
  */
 import { clamp01, easeInOut, lerp } from './math';
 
 export const SHEET = { width: 1.02, height: 0.54 };
+/** The page once it is folded in half and then into thirds. */
+export const NOTE = { width: SHEET.width / 3, height: SHEET.height / 2 };
 
 const LOOSE_RADIUS = 0.12;
 /** Each fold wraps around the layers already there, so its final radius is a little larger. */
@@ -75,22 +77,6 @@ vec3 foldPoint(vec2 p) {
 }
 `;
 
-/** Grid lines bunched around the creases, where the paper actually bends. */
-function gridLines(length: number, creases: readonly number[], tight: readonly number[]): number[] {
-  const lines = new Set<number>([-length / 2, length / 2]);
-  creases.forEach((crease, i) => {
-    const reach = tight[i] * Math.PI * 0.5;
-    for (let k = -3; k <= 3; k++) lines.add(crease + (reach * k) / 3);
-  });
-  return [...lines].sort((a, b) => a - b);
-}
-
-export interface Mesh {
-  positions: Float32Array;
-  normals: Float32Array;
-  indices: Uint16Array;
-}
-
 function gridIndices(columns: number, rows: number): Uint16Array {
   const indices: number[] = [];
   for (let j = 0; j < rows - 1; j++) {
@@ -112,34 +98,4 @@ export function buildSheet(columns = 73, rows = 41): { points: Float32Array; ind
     }
   }
   return { points, indices: gridIndices(columns, rows) };
-}
-
-/** The finished packet, light enough to draw once for every day of the year. */
-export function buildPacket(): Mesh {
-  const xs = gridLines(SHEET.width, [FOLDS[1].crease, FOLDS[2].crease], [FOLDS[1].radius, FOLDS[2].radius]);
-  const ys = gridLines(SHEET.height, [FOLDS[0].crease], [FOLDS[0].radius]);
-  const done: FoldProgress = [1, 1, 1];
-  const positions: number[] = [];
-  const normals: number[] = [];
-  const e = 0.0008;
-  for (const y of ys) {
-    for (const x of xs) {
-      const p = foldPoint(x, y, done);
-      const [ax, ay, az] = foldPoint(x + e, y, done);
-      const [bx, by, bz] = foldPoint(x - e, y, done);
-      const [cx, cy, cz] = foldPoint(x, y + e, done);
-      const [dx, dy, dz] = foldPoint(x, y - e, done);
-      const u = [ax - bx, ay - by, az - bz];
-      const v = [cx - dx, cy - dy, cz - dz];
-      const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      const length = Math.hypot(n[0], n[1], n[2]) || 1;
-      positions.push(...p);
-      normals.push(n[0] / length, n[1] / length, n[2] / length);
-    }
-  }
-  return {
-    positions: new Float32Array(positions),
-    normals: new Float32Array(normals),
-    indices: gridIndices(xs.length, ys.length),
-  };
 }

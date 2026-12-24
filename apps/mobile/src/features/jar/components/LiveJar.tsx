@@ -4,7 +4,8 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { fitJar } from '../layout';
 import { BEATS } from '../scene/ritual';
-import { JarCanvas, noteColors, type JarNote, type JarPainter } from './JarCanvas';
+import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
+import { NamePicture } from './NamePicture';
 import { JarStill } from './JarStill';
 
 const RADIANS_PER_POINT = 0.0085;
@@ -15,6 +16,8 @@ const FRICTION = 0.06;
 interface LiveJarProps {
   notes: JarNote[];
   year: number;
+  /** The name on the tag. */
+  owner?: string | null;
   onPress?: () => void;
   accessibilityHint?: string;
   /** Reports the canvas's place on screen whenever it changes. */
@@ -29,11 +32,21 @@ interface LiveJarProps {
  * The glass jar, filling its parent. Drag to turn it. It is only redrawn when something
  * changes, so a jar left on screen costs no battery.
  */
-export function LiveJar({ notes, year, onPress, accessibilityHint, onPlaced, headroom = 0, drop = false }: LiveJarProps) {
+export function LiveJar({
+  notes,
+  year,
+  owner = null,
+  onPress,
+  accessibilityHint,
+  onPlaced,
+  headroom = 0,
+  drop = false,
+}: LiveJarProps) {
   const reducedMotion = useReducedMotion();
   const root = useRef<View>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [painter, setPainter] = useState<JarPainter | null>(null);
+  const [name, setName] = useState<TexImageSource | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const motion = useRef({ spin: 0, tilt: 0, velocity: 0, frame: 0, last: 0 });
   const opacity = useSharedValue(0);
@@ -49,17 +62,18 @@ export function LiveJar({ notes, year, onPress, accessibilityHint, onPlaced, hea
   useEffect(() => {
     if (!painter) return;
     painter.scene.setYear(year);
-    const colors = noteColors(notes);
+    painter.scene.setName(name);
+    const looks = noteLooks(notes);
     opacity.value = withTiming(1, { duration: 200 });
     if (!drop || reducedMotion || !size || notes.length === 0) {
-      painter.scene.setNotes(colors);
+      painter.scene.setNotes(looks);
       paint();
       return;
     }
     const newest = notes.length - 1;
     const from = { x: size.width * 0.14, y: -size.height, width: size.width * 0.72, height: size.width * 0.38 };
-    painter.scene.setNotes(colors, newest);
-    painter.scene.startRitual({ index: newest, color: colors[newest], from, inPlace: true }, notes.length);
+    painter.scene.setNotes(looks, newest);
+    painter.scene.startRitual({ index: newest, look: looks[newest], from, inPlace: true });
     let time: number = BEATS.lidOff;
     let last = performance.now();
     let frame = 0;
@@ -75,7 +89,7 @@ export function LiveJar({ notes, year, onPress, accessibilityHint, onPlaced, hea
       cancelAnimationFrame(frame);
       painter.scene.endRitual();
     };
-  }, [painter, notes, year, paint, opacity, drop, reducedMotion, size]);
+  }, [painter, notes, year, name, paint, opacity, drop, reducedMotion, size]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -148,6 +162,7 @@ export function LiveJar({ notes, year, onPress, accessibilityHint, onPlaced, hea
         accessibilityHint={accessibilityHint}
         onAccessibilityTap={onPress}
       >
+        <NamePicture name={owner} onReady={setName} />
         {unavailable && size && <JarStill count={notes.length} height={size.height} />}
         {!unavailable && size && (
           <Animated.View style={[StyleSheet.absoluteFill, fade]}>

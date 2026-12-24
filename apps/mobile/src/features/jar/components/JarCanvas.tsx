@@ -3,11 +3,13 @@ import { StyleSheet } from 'react-native';
 import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
 import { colors } from '@myhappyjar/ui';
 import type { Note } from '@myhappyjar/core';
-import { JarScene, parseColor, type SceneView } from '../scene/JarScene';
+import { JarScene, parseColor, type NoteLook, type SceneView } from '../scene/JarScene';
+import { shapeIndex } from '../scene/shapes';
 
 export type JarNote = Pick<Note, 'id' | 'color'>;
 
-export const noteColors = (notes: JarNote[]) => notes.map((note) => parseColor(colors.noteColors[note.color]));
+export const noteLooks = (notes: JarNote[]): NoteLook[] =>
+  notes.map(({ color }) => ({ color: parseColor(colors.noteColors[color]), shape: shapeIndex(color) }));
 
 /** A scene bound to its canvas. */
 export interface JarPainter {

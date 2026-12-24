@@ -1,19 +1,36 @@
 /** Draws the jar. It knows nothing about React: give it a GL context, then ask for frames. */
 import { DIGIT_ATLAS } from './digits';
-import { buildPacket, buildSheet, SHEET } from './fold';
-import { createDataTexture, createGeometry, createImageTexture, createProgram, type GL } from './gl';
-import { axisAngle, multiply, rotate, type Quat, type Vec3 } from './math';
-import { buildGlass, buildInnerGlass, buildLid, buildTwine, JAR_HEIGHT, LID_Y, TAG } from './meshes';
-import { PILE } from './pile';
-import { lerpLayout, ritualFrame, type JarLayout, type Pose, type RitualFrame } from './ritual';
-import { BACKDROP, GLASS, LABEL, MOTES, NOTES, PAGE, SOLID, TABLE } from './shaders';
+import { drawBehind, drawBurst, drawFront, drawLid, drawSparks, JAR_HEIGHT, TAG, type Drawing } from './drawing';
+import { buildSheet, SHEET } from './fold';
+import { createDataTexture, createGeometry, createImageTexture, createProgram, type GL, type Program } from './gl';
+import { Pen } from './ink';
+import { axisAngle, clamp01, easeOut, lerp, multiply, rotate, type Quat, type Vec3 } from './math';
+import { NOTE_RADIUS, PILE } from './pile';
+import {
+  lerpLayout,
+  momentAt,
+  ritualFrame,
+  type JarLayout,
+  type Pose,
+  type RitualFrame,
+  type RitualMoment,
+  type RitualPath,
+} from './ritual';
+import { BACKDROP, LABEL, NOTES, PAGE } from './shaders';
+import { drawShapes } from './shapes';
 
-export const MAX_NOTES = PILE.length / 7;
+/** Where the tag's string is tied, and which way it faces. */
+const TAG_PLACE: Vec3 = [0.345, 2.47, 0.735];
+const TAG_TURN = 0.42;
+
+export const MAX_NOTES = PILE.length / 3;
 
 const DISTANCE = 9;
 const BASE_PITCH = 0.17;
 const NO_TURN: Quat = [0, 0, 0, 1];
-const MOTE_COUNT = 34;
+const CLOSED: Pose = { position: [0, 0, 0], turn: NO_TURN };
+/** Height in points at which the pen draws at its natural weight. */
+const POINTS_PER_WEIGHT = 115;
 
 export type Color = Vec3;
 
@@ -29,10 +46,16 @@ interface Rect {
   height: number;
 }
 
+/** How a note looks: the color of its paper, and the shape its mood folds into. */
+export interface NoteLook {
+  color: Color;
+  shape: number;
+}
+
 export interface RitualRequest {
   /** Position of the note in the year, which decides where it lands. */
   index: number;
-  color: Color;
+  look: NoteLook;
   /** The composer's paper, in the canvas's own points. */
   from: Rect;
   /** Leaves the light and the jar's place alone, for showing only the drop. */
@@ -45,140 +68,116 @@ export interface SceneView {
   layout: JarLayout;
   spin: number;
   tilt: number;
+  /** Light, from day (0) to the lamp (1). A ritual can only make it darker. */
+  dusk?: number;
+  /** Which version of the wobbling lines to draw. Changing it a few times a second makes them live. */
+  redraw?: number;
+  /** Where the light falls on the glass, from -1 to 1. */
+  gleam?: number;
+  /** The next crease to press on the held page, glowing. `time` in seconds moves it. */
+  guide?: { crease: 0 | 1 | 2; strength: number; time: number };
 }
 
-const restingPose = (index: number): Pose => {
-  const v = PILE.slice(index * 7, index * 7 + 7).map((n) => n / 1000);
-  const length = Math.hypot(v[3], v[4], v[5], v[6]);
-  return {
-    position: [v[0], v[1], v[2]],
-    turn: [v[3] / length, v[4] / length, v[5] / length, v[6] / length],
-  };
+/** A steady number from 0 to 1 for each note. */
+const chance = (index: number, salt: number) => {
+  const x = Math.sin(index * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
 };
 
-/**
- * How buried a note is, and in which direction. Summing over close neighbours is a cheap
- * stand-in for ambient occlusion, and is what makes the pile read as a pile.
- */
-function occlusionAt([x, y, z]: Vec3, self: number, count: number): [number, number, number, number] {
-  let ox = 0;
-  let oy = 0;
-  let oz = 0;
-  let total = 0;
-  for (let j = 0; j < count; j++) {
-    if (j === self) continue;
-    const dx = PILE[j * 7] / 1000 - x;
-    const dy = PILE[j * 7 + 1] / 1000 - y;
-    const dz = PILE[j * 7 + 2] / 1000 - z;
-    const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (distance > 0.42 || distance === 0) continue;
-    const weight = (1 - distance / 0.42) ** 1.5 * 0.42;
-    ox += (dx / distance) * weight;
-    oy += (dy / distance) * weight;
-    oz += (dz / distance) * weight;
-    total += weight;
-  }
-  // The table below counts too, for the notes lying on the base.
-  const floor = Math.max(0, 1 - y / 0.3) * 0.5;
-  return [ox, oy - floor, oz, Math.min(2, total + floor * 0.5)];
+/** Notes are drawn larger than the space they settled in, most of all while there are few of them. */
+const noteScale = (count: number) => (count < 8 ? 2 : lerp(1.75, 1.42, Math.min(1, count / 200)));
+
+const restingPlace = (index: number, scale: number): Vec3 => {
+  const [x, y, z] = PILE.slice(index * 3, index * 3 + 3);
+  // A larger note stands taller on the floor of the jar.
+  return [x / 1000, y / 1000 + (scale - 1) * NOTE_RADIUS * 0.8, z / 1000];
+};
+
+/** Hearts, houses and boats stay more or less upright. Stars and leaves land any way they like. */
+const UPRIGHT = [0.9, 0.35, 0.4, 0.9, 0.35, 0.5];
+const restingRoll = (index: number, shape: number) =>
+  (chance(index, 3) - 0.5) * 2.2 * (index === 0 ? 0.2 : UPRIGHT[shape]);
+
+/** A note ready to be drawn: its middle, its radius, its shape and roll, and how strongly it is drawn. */
+interface PlacedNote {
+  at: Vec3;
+  radius: number;
+  shape: number;
+  roll: number;
+  near: number;
 }
+
+/**
+ * The layout used while a note goes in: a lower, smaller jar with air above it, set left
+ * of centre so that the lid has somewhere to go.
+ */
+export const stageLayout = ({ width, height }: { width: number; height: number }): JarLayout => ({
+  centerX: width * 0.41,
+  bottom: height * 0.9,
+  height: Math.min(height * 0.47, width * 0.88),
+});
 
 export class JarScene {
   private gl: GL;
   private programs;
   private shapes;
+  private pen: Pen;
   private atlas: WebGLTexture;
   private writing: WebGLTexture;
   private hasWriting = false;
-  private drawn = 0;
+  private name: WebGLTexture;
+  private hasName = false;
+  private stamps: WebGLTexture;
+  private notes: { index: number; shape: number }[] = [];
+  private noteScale = 1;
   private digits: [number, number, number, number] = [-1, -1, -1, -1];
   private showTag = true;
-  private ritual: { request: RitualRequest; time: number; occlusion: number[] } | null = null;
+  private ritual: { request: RitualRequest; moment: RitualMoment } | null = null;
 
   constructor(gl: GL) {
     this.gl = gl;
     const programs = {
       backdrop: createProgram(gl, BACKDROP.vertex, BACKDROP.fragment),
-      table: createProgram(gl, TABLE.vertex, TABLE.fragment),
-      glass: createProgram(gl, GLASS.vertex, GLASS.fragment),
-      brass: createProgram(gl, SOLID.vertex, SOLID.brass),
-      twine: createProgram(gl, SOLID.vertex, SOLID.twine),
       label: createProgram(gl, LABEL.vertex, LABEL.fragment),
       notes: createProgram(gl, NOTES.vertex, NOTES.fragment),
       page: createProgram(gl, PAGE.vertex, PAGE.fragment),
-      motes: createProgram(gl, MOTES.vertex, MOTES.fragment),
     };
     this.programs = programs;
 
     const quad = { name: 'aPoint', size: 2, data: new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]) };
-    const mesh = (program: keyof typeof programs, { positions, normals, indices }: ReturnType<typeof buildGlass>) =>
-      createGeometry(
-        gl,
-        programs[program],
-        [
-          { name: 'aPosition', size: 3, data: positions },
-          { name: 'aNormal', size: 3, data: normals },
-        ],
-        indices,
-      );
-    const packet = buildPacket();
     const sheet = buildSheet();
     const empty = new Float32Array(4);
     this.shapes = {
       backdrop: createGeometry(gl, programs.backdrop, [quad], null, gl.TRIANGLE_STRIP),
-      table: createGeometry(gl, programs.table, [quad], null, gl.TRIANGLE_STRIP),
       label: createGeometry(gl, programs.label, [quad], null, gl.TRIANGLE_STRIP),
-      glass: mesh('glass', buildGlass()),
-      innerGlass: mesh('glass', buildInnerGlass()),
-      lid: mesh('brass', buildLid()),
-      twine: mesh('twine', buildTwine()),
       page: createGeometry(gl, programs.page, [{ name: 'aPoint', size: 2, data: sheet.points }], sheet.indices),
       notes: createGeometry(
         gl,
         programs.notes,
         [
-          { name: 'aPosition', size: 3, data: packet.positions },
-          { name: 'aNormal', size: 3, data: packet.normals },
-          { name: 'iPlace', size: 3, data: empty, perInstance: true },
-          { name: 'iTurn', size: 4, data: empty, perInstance: true },
-          { name: 'iColor', size: 3, data: empty, perInstance: true },
-          { name: 'iOcclusion', size: 4, data: empty, perInstance: true },
+          quad,
+          { name: 'iPlace', size: 4, data: empty, perInstance: true },
+          { name: 'iLook', size: 3, data: empty, perInstance: true },
         ],
-        packet.indices,
-      ),
-      motes: createGeometry(
-        gl,
-        programs.motes,
-        [{ name: 'aSeed', size: 4, data: Float32Array.from({ length: MOTE_COUNT * 4 }, () => Math.random()) }],
         null,
-        gl.POINTS,
+        gl.TRIANGLE_STRIP,
       ),
     };
     this.atlas = createDataTexture(gl, DIGIT_ATLAS.width, DIGIT_ATLAS.height, DIGIT_ATLAS.pixels());
-    this.writing = createDataTexture(gl, 1, 1, new Uint8Array([255, 255, 255, 255]));
+    const blank = new Uint8Array([255, 255, 255, 255]);
+    this.writing = createDataTexture(gl, 1, 1, blank);
+    this.name = createDataTexture(gl, 1, 1, blank);
+    this.pen = new Pen(gl);
+    this.stamps = drawShapes(gl, this.pen);
   }
 
-  /** Colours of the notes in the order they were written. `without` leaves out the one being folded. */
-  setNotes(colors: Color[], without?: number) {
-    const indexes = colors.map((_, i) => i).filter((i) => i !== without && i < MAX_NOTES);
-    const count = Math.min(colors.length, MAX_NOTES);
-    const place = new Float32Array(indexes.length * 3);
-    const turn = new Float32Array(indexes.length * 4);
-    const color = new Float32Array(indexes.length * 3);
-    const occlusion = new Float32Array(indexes.length * 4);
-    indexes.forEach((index, slot) => {
-      const pose = restingPose(index);
-      place.set(pose.position, slot * 3);
-      turn.set(pose.turn, slot * 4);
-      color.set(colors[index], slot * 3);
-      occlusion.set(occlusionAt(pose.position, index, count), slot * 4);
-    });
-    this.drawn = indexes.length;
-    if (indexes.length === 0) return;
-    this.shapes.notes.update('iPlace', place);
-    this.shapes.notes.update('iTurn', turn);
-    this.shapes.notes.update('iColor', color);
-    this.shapes.notes.update('iOcclusion', occlusion);
+  /** The notes in the order they were written. `without` leaves out the one being folded. */
+  setNotes(looks: NoteLook[], without?: number) {
+    this.noteScale = noteScale(looks.length);
+    this.notes = looks
+      .slice(0, MAX_NOTES)
+      .map(({ shape }, index) => ({ index, shape }))
+      .filter(({ index }) => index !== without);
   }
 
   /** The year on the tag. Null hides the tag. */
@@ -187,35 +186,33 @@ export class JarScene {
     if (year !== null) this.digits = [...String(year).padStart(4, '0')].map(Number) as typeof this.digits;
   }
 
+  /** A picture of the owner's name in dark ink on white, for the tag. Null leaves only the year. */
+  setName(source: TexImageSource | null) {
+    this.hasName = source !== null;
+    if (source) this.name = createImageTexture(this.gl, source);
+  }
+
   /** A picture of the written page, printed on the paper as it folds. */
   setWriting(source: TexImageSource) {
     this.writing = createImageTexture(this.gl, source);
     this.hasWriting = true;
   }
 
-  startRitual(request: RitualRequest, noteCount: number) {
+  startRitual(request: RitualRequest) {
     const index = Math.min(request.index, MAX_NOTES - 1);
-    this.ritual = {
-      request: { ...request, index },
-      time: 0,
-      occlusion: occlusionAt(restingPose(index).position, index, Math.min(noteCount, MAX_NOTES)),
-    };
+    this.ritual = { request: { ...request, index }, moment: momentAt(0) };
   }
 
   setRitualTime(seconds: number) {
-    if (this.ritual) this.ritual.time = seconds;
+    this.setRitualMoment(momentAt(seconds));
+  }
+
+  setRitualMoment(moment: RitualMoment) {
+    if (this.ritual) this.ritual.moment = moment;
   }
 
   endRitual() {
     this.ritual = null;
-  }
-
-  /**
-   * The layout used while a note goes in: a lower, smaller jar with air above it, set left
-   * of centre so that the lid has somewhere to go.
-   */
-  private stageLayout({ width, height }: SceneView): JarLayout {
-    return { centerX: width * 0.41, bottom: height * 0.9, height: Math.min(height * 0.47, width * 0.88) };
   }
 
   private camera(view: SceneView, layout: JarLayout) {
@@ -247,6 +244,25 @@ export class JarScene {
     return { viewProjection, eye, pitch, pointsPerUnit };
   }
 
+  /** Where a place in the scene falls on screen, in points. */
+  private projector(view: SceneView, m: Float32Array) {
+    return (x: number, y: number, z: number): [number, number] => {
+      const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+      return [
+        (((m[0] * x + m[4] * y + m[8] * z + m[12]) / w + 1) / 2) * view.width,
+        ((1 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w) / 2) * view.height,
+      ];
+    };
+  }
+
+  /** The middle of the hanging tag on screen, and how much of its front shows, from -1 to 1. */
+  tagPlace(view: SceneView): { x: number; y: number; unit: number; facing: number } {
+    const camera = this.camera(view, view.layout);
+    const at = rotate(axisAngle([0, 1, 0], view.spin), TAG_PLACE);
+    const [x, y] = this.projector(view, camera.viewProjection)(at[0], at[1] - TAG.height / 2, at[2]);
+    return { x, y, unit: camera.pointsPerUnit, facing: Math.cos(view.spin + TAG_TURN) };
+  }
+
   /** The pose that puts the page exactly over a rectangle on screen. */
   private poseOver(rect: Rect, layout: JarLayout, camera: ReturnType<JarScene['camera']>): Pose {
     const depth = (SHEET.width * camera.pointsPerUnit * DISTANCE) / rect.width;
@@ -262,12 +278,13 @@ export class JarScene {
   }
 
   /** Works out this moment of the ritual, including a camera that moves with it. */
-  private choreograph(view: SceneView): { frame: RitualFrame; layout: JarLayout; spin: number } | null {
+  private choreograph(view: SceneView): { frame: RitualFrame; layout: JarLayout; spin: number; dusk: number } | null {
     if (!this.ritual) return null;
-    const { request, time } = this.ritual;
-    const stage = this.stageLayout(view);
-    const rest = restingPose(request.index);
-    const path = (layout: JarLayout, turn: Quat) => {
+    const { request, moment } = this.ritual;
+    const stage = stageLayout(view);
+    const rest = restingPlace(request.index, this.noteScale);
+    const roll = restingRoll(request.index, request.look.shape);
+    const path = (layout: JarLayout, turn: Quat): RitualPath => {
       const camera = this.camera(view, layout);
       const width = Math.min(view.width * 0.72, 340);
       const height = (width * SHEET.height) / SHEET.width;
@@ -278,34 +295,32 @@ export class JarScene {
           layout,
           camera,
         ),
-        rest: { position: rotate(turn, rest.position), turn: multiply(turn, rest.turn) },
+        rest: rotate(turn, rest),
+        roll,
       };
     };
-    const { stage: moved, turned } = ritualFrame(time, path(view.layout, NO_TURN));
-    const amount = request.inPlace ? 0 : moved;
-    const layout = lerpLayout(view.layout, stage, amount);
+    const layout = lerpLayout(view.layout, stage, request.inPlace ? 0 : moment.stage);
     // Turn the jar just enough that the note lands where it can be seen.
-    const behind = Math.atan2(rest.position[0], rest.position[2]);
-    const spin = view.spin - Math.sign(behind) * Math.max(0, Math.abs(behind) - 0.5) * turned;
-    const frame = ritualFrame(time, path(layout, axisAngle([0, 1, 0], spin)));
-    return { frame: request.inPlace ? { ...frame, dusk: 0 } : frame, layout, spin };
+    const behind = Math.atan2(rest[0], rest[2]);
+    const spin = view.spin - Math.sign(behind) * Math.max(0, Math.abs(behind) - 0.5) * moment.turned;
+    const frame = ritualFrame(moment, path(layout, axisAngle([0, 1, 0], spin)));
+    return { frame, layout, spin, dusk: request.inPlace ? 0 : moment.dusk };
   }
 
   /** `transparent` leaves the backdrop out, for exporting stills. */
   render(view: SceneView, pixelWidth: number, pixelHeight: number, transparent = false) {
-    const { gl, programs, shapes } = this;
+    const { gl, programs, shapes, pen } = this;
     const moment = this.choreograph(view);
     const frame = moment?.frame;
     const layout = moment?.layout ?? view.layout;
     const turned = moment?.spin ?? view.spin;
     const camera = this.camera(view, layout);
-    const dusk = frame?.dusk ?? 0;
-    const pixelsPerPoint = pixelWidth / view.width;
+    const dusk = Math.max(view.dusk ?? 0, moment?.dusk ?? 0);
+    const spin = axisAngle([0, 1, 0], turned);
 
     const begin = (program: (typeof programs)[keyof typeof programs]) => {
       program.use();
       program.matrix('uViewProjection', camera.viewProjection);
-      program.set('uEye', ...camera.eye);
       program.set('uDusk', dusk);
       return program;
     };
@@ -319,99 +334,135 @@ export class JarScene {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.CULL_FACE);
 
-    gl.depthMask(false);
     if (!transparent) {
+      gl.depthMask(false);
       const backdrop = begin(programs.backdrop);
-      // The pool of shade behind the jar ends before the canvas does, so no edge shows.
       const middle = layout.bottom - layout.height * 0.49;
       const across = Math.min(layout.height * 0.75, view.width / 2);
       backdrop.set('uCenter', (2 * layout.centerX) / view.width - 1, 1 - (2 * middle) / view.height);
       backdrop.set('uReach', (2 * across) / view.width, (2 * layout.height * 0.54) / view.height);
       shapes.backdrop.draw();
+      gl.depthMask(true);
     }
-    // Stills have nothing around them for the shadow to run into, so it ends sooner.
-    begin(programs.table).set('uSpread', transparent ? 1.4 : 2.6);
-    shapes.table.draw();
 
-    // Far side of the glass first, then what is inside, then the near side.
-    const glass = begin(programs.glass);
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.FRONT);
-    glass.set('uStrength', 0.62);
-    shapes.glass.draw();
-    glass.set('uStrength', 0.4);
-    shapes.innerGlass.draw();
-    gl.disable(gl.CULL_FACE);
-    gl.depthMask(true);
+    pen.begin(view.width, view.height, Math.max(0.75, camera.pointsPerUnit / POINTS_PER_WEIGHT), view.redraw ?? 0);
+    const drawing: Drawing = {
+      pen,
+      project: this.projector(view, camera.viewProjection),
+      dusk,
+      spin: turned,
+      facing: [0, Math.sin(camera.pitch), Math.cos(camera.pitch)],
+    };
 
+    // The pen has no depth, so things are drawn from the back of the scene to the front.
+    drawBehind(drawing, transparent ? 1.25 : 1.7);
+    const tagInFront = rotate(spin, TAG_PLACE)[2] >= 0;
+    if (!tagInFront) this.drawTag(begin(programs.label), spin);
+
+    const page = frame?.page;
+    const held = this.ritual?.moment;
+    const open = held ? held.shaped : 0;
+    const inside = held?.falling != null;
+    this.drawNotes(begin(programs.notes), turned, frame, inside);
+
+    drawFront(drawing, view.gleam ?? 0);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    if (tagInFront) this.drawTag(begin(programs.label), spin);
+    drawLid(drawing, frame?.lid ?? CLOSED);
+    if (page && held && !inside) {
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      if (open < 0.6) this.drawPage(begin(programs.page), frame!, this.ritual!.request, held, view, 1 - open);
+      if (open > 0.15) {
+        // Springs open a little too far, then settles.
+        const spring = 1 + Math.sin(open * Math.PI) * 0.22;
+        const radius = NOTE_RADIUS * this.noteScale * easeOut(clamp01((open - 0.15) / 0.6)) * spring;
+        this.stamp(begin(programs.notes), [
+          { at: page.position, radius, shape: this.ritual!.request.look.shape, roll: page.roll, near: 1 },
+        ]);
+        if (open < 1) drawBurst(drawing, page.position, open);
+      }
+    }
+    if (frame?.sparks != null && frame.sparks < 1) drawSparks(drawing, frame.sparks, camera.pointsPerUnit);
+  }
+
+  private drawTag(label: Program, spin: Quat) {
+    if (!this.showTag) return;
+    label.texture('uAtlas', this.atlas, 0);
+    label.texture('uName', this.name, 1);
+    label.set('uHasName', this.hasName ? 1 : 0);
+    label.set('uDigits', ...this.digits);
+    label.set('uSize', TAG.width, TAG.height);
+    const hang = multiply(spin, multiply(axisAngle([0, 1, 0], TAG_TURN), axisAngle([1, 0, 0], -0.34)));
+    label.set('uTurn', ...multiply(hang, axisAngle([0, 0, 1], -0.07)));
+    label.set('uOffset', ...rotate(spin, TAG_PLACE));
+    this.shapes.label.draw();
+  }
+
+  /** Notes have no depth either: they are sorted, and stamped from the back of the jar to the front. */
+  private drawNotes(program: Program, turned: number, frame: RitualFrame | undefined, inside: boolean) {
     const spin = axisAngle([0, 1, 0], turned);
-    const twine = begin(programs.twine);
-    twine.set('uTurn', ...spin);
-    twine.set('uOffset', 0, 0, 0);
-    twine.set('uPivot', 0, 0, 0);
-    shapes.twine.draw();
-
-    if (this.showTag) {
-      const label = begin(programs.label);
-      label.texture('uAtlas', this.atlas, 0);
-      label.set('uDigits', ...this.digits);
-      label.set('uSize', TAG.width, TAG.height);
-      const hang = multiply(spin, multiply(axisAngle([0, 1, 0], 0.42), axisAngle([1, 0, 0], -0.34)));
-      label.set('uTurn', ...multiply(hang, axisAngle([0, 0, 1], -0.07)));
-      label.set('uOffset', ...rotate(spin, [0.345, 2.47, 0.735]));
-      shapes.label.draw();
+    const radius = NOTE_RADIUS * this.noteScale;
+    const newest = this.notes.length - 1;
+    const landing = frame?.page.position;
+    const placed = this.notes.map(({ index, shape }, i): PlacedNote => {
+      const at = rotate(spin, restingPlace(index, this.noteScale));
+      if (frame?.nudge && landing) {
+        // Neighbours are pushed down and aside as the new note settles.
+        const away = Math.hypot(at[0] - landing[0], at[1] - landing[1], at[2] - landing[2]);
+        const push = Math.exp(-away * away * 9) * frame.nudge;
+        at[0] += Math.sign(at[0] - landing[0]) * push * 0.5;
+        at[1] -= push;
+      }
+      const isNewest = i === newest && !this.ritual;
+      return {
+        at,
+        radius: isNewest ? radius * 1.1 : radius,
+        shape,
+        roll: restingRoll(index, shape),
+        near: isNewest ? 0.9 : 0,
+      };
+    });
+    if (inside && frame && this.ritual) {
+      const { position, roll } = frame.page;
+      placed.push({ at: position, radius: radius * 1.1, shape: this.ritual.request.look.shape, roll, near: 0.9 });
     }
+    // The newest note is never hidden behind another.
+    placed.sort((a, b) => (a.near || b.near ? a.near - b.near : a.at[2] - b.at[2]));
+    program.set('uSpin', turned);
+    this.stamp(program, placed);
+  }
 
-    if (this.drawn > 0) {
-      const notes = begin(programs.notes);
-      const landing = this.ritual && restingPose(this.ritual.request.index).position;
-      notes.set('uSpin', turned);
-      notes.set('uNudge', ...(landing ?? [0, 0, 0]), frame?.nudge ?? 0);
-      shapes.notes.draw(this.drawn);
-    }
+  private stamp(program: Program, notes: PlacedNote[]) {
+    if (notes.length === 0) return;
+    const { gl } = this;
+    const { notes: quad } = this.shapes;
+    gl.disable(gl.DEPTH_TEST);
+    program.texture('uShapes', this.stamps, 0);
+    quad.update('iPlace', new Float32Array(notes.flatMap(({ at, radius }) => [...at, radius])));
+    quad.update('iLook', new Float32Array(notes.flatMap(({ shape, roll, near }) => [shape, roll, near])));
+    quad.draw(notes.length);
+    gl.enable(gl.DEPTH_TEST);
+  }
 
-    if (frame && this.ritual) {
-      const { page } = frame;
-      const { from, color } = this.ritual.request;
-      const program = begin(programs.page);
-      const stretch = from.height / from.width / (SHEET.height / SHEET.width);
-      program.set('uFold', ...page.fold);
-      program.set('uFoldRadius', ...page.foldRadius);
-      program.set('uOffset', ...page.position);
-      program.set('uTurn', ...page.turn);
-      program.set('uScale', 1, 1 + (stretch - 1) * page.composerShape);
-      program.set('uColor', ...color);
-      program.set('uLit', page.lit);
-      program.set('uOcclusion', ...this.ritual.occlusion.map((v) => v * page.settled));
-      program.set('uHasWriting', this.hasWriting ? 1 : 0);
-      program.texture('uWriting', this.writing, 0);
-      shapes.page.draw();
-    }
-
-    const lid = begin(programs.brass);
-    const lidPose = frame?.lid;
-    lid.set('uTurn', ...multiply(lidPose?.turn ?? NO_TURN, spin));
-    lid.set('uPivot', 0, 0.18, 0);
-    lid.set('uOffset', lidPose?.position[0] ?? 0, LID_Y + (lidPose?.position[1] ?? 0), lidPose?.position[2] ?? 0);
-    shapes.lid.draw();
-
-    gl.depthMask(false);
-    const front = begin(programs.glass);
-    gl.enable(gl.CULL_FACE);
-    gl.cullFace(gl.BACK);
-    front.set('uStrength', 0.35);
-    shapes.innerGlass.draw();
-    front.set('uStrength', 1);
-    shapes.glass.draw();
-    gl.disable(gl.CULL_FACE);
-
-    if (frame?.motes != null && frame.motes < 1) {
-      const motes = begin(programs.motes);
-      motes.set('uAge', frame.motes * 1.4);
-      motes.set('uOrigin', 0, 1.7, 0);
-      motes.set('uPixels', camera.pointsPerUnit * pixelsPerPoint);
-      shapes.motes.draw();
-    }
-    gl.depthMask(true);
+  private drawPage(
+    program: Program,
+    { page }: RitualFrame,
+    { from, look }: RitualRequest,
+    { lit, composerShape }: RitualMoment,
+    { guide }: SceneView,
+    size: number,
+  ) {
+    const stretch = from.height / from.width / (SHEET.height / SHEET.width);
+    program.set('uFold', ...page.fold);
+    program.set('uFoldRadius', ...page.foldRadius);
+    program.set('uOffset', ...page.position);
+    program.set('uTurn', ...page.turn);
+    program.set('uScale', size, size * (1 + (stretch - 1) * composerShape));
+    program.set('uColor', ...look.color);
+    program.set('uLit', lit);
+    program.set('uGuide', guide?.crease ?? 0, guide?.strength ?? 0, guide?.time ?? 0);
+    program.set('uHasWriting', this.hasWriting ? 1 : 0);
+    program.texture('uWriting', this.writing, 0);
+    this.shapes.page.draw();
   }
 }
