@@ -4,7 +4,11 @@
  * and very quiet, and were synthesised for this app, so there is nothing to license. They can be
  * turned off in Settings, and a failure here never interrupts anything.
  */
+import { requireOptionalNativeModule } from 'expo';
 import { createAudioPlayer, setAudioModeAsync, type AudioMode, type AudioPlayer } from 'expo-audio';
+
+/** Android only: iPhones respect the silent switch by themselves. */
+const ringer = requireOptionalNativeModule<{ isSilent(): boolean }>('Ringer');
 
 /** What repeats has several takes, so that no two in a row are the same. */
 const SOURCES = {
@@ -73,6 +77,7 @@ export function setSoundOn(next: boolean): void {
 export function playSound(name: SoundName): void {
   if (!on || use !== 'sounds') return;
   try {
+    if (ringer?.isSilent()) return;
     const takes = playersFor(name);
     const player = takes[nextTake(name, takes.length)];
     // Never quite as loud as the last time either.

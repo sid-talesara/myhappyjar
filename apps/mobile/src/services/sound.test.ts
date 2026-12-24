@@ -1,3 +1,6 @@
+let mockSilent = false;
+jest.mock('expo', () => ({ requireOptionalNativeModule: () => ({ isSilent: () => mockSilent }) }));
+
 type Player = { volume: number; play: jest.Mock; seekTo: jest.Mock };
 const players: Player[] = [];
 jest.mock('expo-audio', () => ({
@@ -44,5 +47,14 @@ describe('sounds', () => {
     setSoundOn(false);
     playSound('land');
     expect(total()).toBe(0);
+  });
+
+  it('stays quiet while the phone is on silent', () => {
+    mockSilent = true;
+    playSound('land');
+    expect(total()).toBe(0);
+    mockSilent = false;
+    playSound('land');
+    expect(total()).toBe(1);
   });
 });
