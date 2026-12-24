@@ -29,8 +29,34 @@ const mockJar = {
 };
 
 const mockNotes = [
-  { id: 1, jar_id: 1, date_key: '2026-01-01', text: 'Hello', color: 'cream', emoji: null, tags_json: '[]', prompt_id: null, image_uri: null, audio_uri: null, created_at: '2026-01-01T10:00:00.000Z', updated_at: '2026-01-01T10:00:00.000Z' },
-  { id: 2, jar_id: 1, date_key: '2026-01-02', text: 'World', color: 'honey', emoji: null, tags_json: '[]', prompt_id: null, image_uri: null, audio_uri: null, created_at: '2026-01-02T10:00:00.000Z', updated_at: '2026-01-02T10:00:00.000Z' },
+  {
+    id: 1,
+    jar_id: 1,
+    date_key: '2026-01-01',
+    text: 'Hello',
+    color: 'cream',
+    emoji: null,
+    tags_json: '[]',
+    prompt_id: null,
+    image_uri: null,
+    audio_uri: null,
+    created_at: '2026-01-01T10:00:00.000Z',
+    updated_at: '2026-01-01T10:00:00.000Z',
+  },
+  {
+    id: 2,
+    jar_id: 1,
+    date_key: '2026-01-02',
+    text: 'World',
+    color: 'honey',
+    emoji: null,
+    tags_json: '[]',
+    prompt_id: null,
+    image_uri: null,
+    audio_uri: null,
+    created_at: '2026-01-02T10:00:00.000Z',
+    updated_at: '2026-01-02T10:00:00.000Z',
+  },
 ];
 
 beforeEach(() => {
@@ -70,7 +96,20 @@ describe('useJarScreen', () => {
 
   it('todayNote is set when a note exists for today', async () => {
     const todayKey = new Date().toISOString().slice(0, 10);
-    const todayNote = { id: 99, jar_id: 1, date_key: todayKey, text: 'Today!', color: 'rose', emoji: null, tags_json: '[]', prompt_id: null, image_uri: null, audio_uri: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    const todayNote = {
+      id: 99,
+      jar_id: 1,
+      date_key: todayKey,
+      text: 'Today!',
+      color: 'rose',
+      emoji: null,
+      tags_json: '[]',
+      prompt_id: null,
+      image_uri: null,
+      audio_uri: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
 
     mockDb.execute.mockImplementation((sql: string) => {
       if (sql.includes('FROM jars WHERE year')) return { rows: [mockJar] };
@@ -97,9 +136,6 @@ describe('useJarScreen', () => {
 
     renderHook(() => useJarScreen());
 
-    expect(mockDb.run).toHaveBeenCalledWith(
-      expect.stringContaining('INSERT INTO jars'),
-      expect.any(Array),
-    );
+    expect(mockDb.run).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO jars'), expect.any(Array));
   });
 });

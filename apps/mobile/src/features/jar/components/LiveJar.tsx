@@ -1,18 +1,30 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { playSound } from '../../../services/sound';
 import { fitJar } from '../layout';
-import { BEATS } from '../scene/ritual';
+import { clamp01 } from '../scene/math';
 import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
 import { NamePicture } from './NamePicture';
 import { JarStill } from './JarStill';
+import { PhoneLean } from './PhoneLean';
 
 const RADIANS_PER_POINT = 0.0085;
 const MAX_TILT = 0.2;
 /** Share of the spin that is left after one second of coasting. */
 const FRICTION = 0.06;
+/** The lid and its thread take up this much of the jar's height. */
+const LID = 0.2;
+/** Finger travel that takes the lid all the way off, and how much of it is enough. */
+const LID_REACH = 150;
+const ENOUGH = 0.3;
+/** The light crosses the glass once when the jar comes into view. */
+const SWEEP_SECONDS = 1.8;
+
+const nothing = () => {};
+const nearestTurn = (angle: number) => Math.round(angle / (Math.PI * 2)) * Math.PI * 2;
 
 interface LiveJarProps {
   notes: JarNote[];
@@ -20,77 +32,149 @@ interface LiveJarProps {
   /** The name on the tag. */
   owner?: string | null;
   onPress?: () => void;
+  /** The lid was pulled off. It goes back on when the screen is shown again. */
+  onOpen?: () => void;
   accessibilityHint?: string;
-  /** Reports the canvas's place on screen whenever it changes. */
+  /** Reports the jar's place on screen whenever it changes. */
   onPlaced?: (rect: { x: number; y: number; width: number; height: number }) => void;
-  /** Share of the height kept clear above the jar, for the lid to lift into. */
-  headroom?: number;
-  /** Play the newest note falling in. */
-  drop?: boolean;
+  /** Points above this view that the lid may be lifted into. */
+  overhead?: number;
 }
 
 /**
- * The glass jar, filling its parent. Drag to turn it. It is only redrawn when something
- * changes, so a jar left on screen costs no battery.
+ * The glass jar, filling its parent. Drag to turn it, or pull its lid. The light and the notes
+ * shift a little when the phone is tilted. It is only redrawn when something moves, so a jar
+ * on a still phone costs no battery.
  */
-export function LiveJar({
-  notes,
-  year,
-  owner = null,
-  onPress,
-  accessibilityHint,
-  onPlaced,
-  headroom = 0,
-  drop = false,
-}: LiveJarProps) {
+export function LiveJar(props: LiveJarProps) {
+  const { notes, year, owner = null, onPress, onOpen, accessibilityHint, onPlaced, overhead = 0 } = props;
   const reducedMotion = useReducedMotion();
   const root = useRef<View>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [painter, setPainter] = useState<JarPainter | null>(null);
   const [name, setName] = useState<TexImageSource | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const motion = useRef({ spin: 0, tilt: 0, velocity: 0, frame: 0, last: 0 });
+  const [inView, setInView] = useState(false);
   const opacity = useSharedValue(0);
+  const opened = useRef<() => void>(nothing);
+  opened.current = onOpen ?? nothing;
 
+  const motion = useRef({
+    spin: 0,
+    tilt: 0,
+    velocity: 0,
+    lean: 0,
+    leanTo: 0,
+    lid: 0,
+    lidTo: 0,
+    /** Seconds since the light began to cross. */
+    sweep: SWEEP_SECONDS,
+    held: false,
+    /** Turning back to the front while another screen is over it, where a new note's jar will end. */
+    facing: false,
+    frame: 0,
+    last: 0,
+  });
+
+  /** Kept outside the gesture, which is made anew whenever the screen is drawn again. */
+  const drag = useRef({
+    from: { spin: 0, tilt: 0 },
+    beganOnLid: false,
+    /** A drag that begins on the lid and goes sideways still turns the jar. */
+    moves: null as 'lid' | 'jar' | null,
+    pulled: false,
+  });
+
+  const jar = useMemo(() => size && fitJar(size.width, size.height), [size]);
   const paint = useCallback(() => {
-    if (!painter || !size) return;
-    const { spin, tilt } = motion.current;
-    const above = size.height * headroom;
-    const fit = fitJar(size.width, size.height - above);
-    painter.paint({ ...size, layout: { ...fit, bottom: fit.bottom + above }, spin, tilt });
-  }, [painter, size, headroom]);
+    if (!painter || !size || !jar) return;
+    const { spin, tilt, lean, lid, sweep } = motion.current;
+    const crossing = clamp01(sweep / SWEEP_SECONDS);
+    painter.paint({
+      width: size.width,
+      height: size.height + overhead,
+      layout: { ...jar, bottom: jar.bottom + overhead },
+      spin,
+      tilt,
+      lean,
+      lid,
+      gleam: lean - Math.sin(crossing * Math.PI) * 1.1,
+    });
+  }, [painter, size, jar, overhead]);
+
+  /** Moves everything on until it has come to rest. */
+  const run = useCallback(() => {
+    const m = motion.current;
+    const step = (now: number) => {
+      const elapsed = Math.min(0.05, Math.max(0, now - m.last) / 1000);
+      m.last = now;
+      if (!m.held) {
+        m.spin += m.velocity * elapsed;
+        m.velocity *= FRICTION ** elapsed;
+        if (m.facing) m.spin += (nearestTurn(m.spin) - m.spin) * (1 - Math.exp(-elapsed * 8));
+        m.tilt *= 0.02 ** elapsed;
+        const before = m.lid;
+        m.lid += (m.lidTo - m.lid) * (1 - Math.exp(-elapsed * 9));
+        if (Math.abs(m.lidTo - m.lid) < 0.004) m.lid = m.lidTo;
+        if (before > 0.62 !== m.lid > 0.62 && m.lidTo === 1) opened.current();
+      }
+      m.lean += (m.leanTo - m.lean) * (1 - Math.exp(-elapsed * 7));
+      m.sweep = Math.min(SWEEP_SECONDS, m.sweep + elapsed);
+      paint();
+      const moving =
+        Math.abs(m.velocity) > 0.03 ||
+        (m.facing && Math.abs(nearestTurn(m.spin) - m.spin) > 0.002) ||
+        Math.abs(m.tilt) > 0.002 ||
+        m.lid !== m.lidTo ||
+        Math.abs(m.leanTo - m.lean) > 0.004 ||
+        m.sweep < SWEEP_SECONDS;
+      m.frame = moving && !m.held ? requestAnimationFrame(step) : 0;
+    };
+    if (m.frame) return;
+    m.last = performance.now();
+    m.frame = requestAnimationFrame(step);
+  }, [paint]);
+
+  const stop = useCallback(() => {
+    cancelAnimationFrame(motion.current.frame);
+    motion.current.frame = 0;
+  }, []);
 
   useEffect(() => {
     if (!painter) return;
     painter.scene.setYear(year);
     painter.scene.setName(name);
-    const looks = noteLooks(notes);
+    painter.scene.setNotes(noteLooks(notes));
     opacity.value = withTiming(1, { duration: 200 });
-    if (!drop || reducedMotion || !size || notes.length === 0) {
-      painter.scene.setNotes(looks);
-      paint();
-      return;
+    paint();
+  }, [painter, notes, year, name, paint, opacity]);
+
+  // A frame that is already on its way would draw with the old size or scene.
+  useEffect(() => {
+    if (motion.current.frame) {
+      stop();
+      run();
     }
-    const newest = notes.length - 1;
-    const from = { x: size.width * 0.14, y: -size.height, width: size.width * 0.72, height: size.width * 0.38 };
-    painter.scene.setNotes(looks, newest);
-    painter.scene.startRitual({ index: newest, look: looks[newest], from, inPlace: true });
-    let time: number = BEATS.lidOff;
-    let last = performance.now();
-    let frame = 0;
-    const tick = (now: number) => {
-      time += Math.min(1 / 20, Math.max(0, now - last) / 1000);
-      last = now;
-      painter.scene.setRitualTime(time);
-      paint();
-      if (time < BEATS.end) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      painter.scene.endRitual();
-    };
-  }, [painter, notes, year, name, paint, opacity, drop, reducedMotion, size]);
+    return stop;
+  }, [run, stop]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const m = motion.current;
+      setInView(true);
+      m.facing = false;
+      if (m.lid > 0.4) playSound('lidOn');
+      m.lidTo = 0;
+      if (!reducedMotion) m.sweep = 0;
+      run();
+      return () => {
+        setInView(false);
+        m.facing = true;
+        m.velocity = 0;
+        run();
+      };
+    }, [reducedMotion, run]),
+  );
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
@@ -99,49 +183,81 @@ export function LiveJar({
     return () => subscription.remove();
   }, [paint]);
 
-  useEffect(() => () => cancelAnimationFrame(motion.current.frame), []);
+  const lean = useCallback(
+    (amount: number) => {
+      motion.current.leanTo = amount;
+      run();
+    },
+    [run],
+  );
 
+  const canOpen = Boolean(onOpen);
   const gesture = useMemo(() => {
     const m = motion.current;
-    const coast = (now: number) => {
-      const elapsed = Math.min(0.05, (now - m.last) / 1000);
-      m.last = now;
-      m.spin += m.velocity * elapsed;
-      m.velocity *= FRICTION ** elapsed;
-      m.tilt *= 0.02 ** elapsed;
-      paint();
-      if (Math.abs(m.velocity) > 0.03 || Math.abs(m.tilt) > 0.002) m.frame = requestAnimationFrame(coast);
+    const d = drag.current;
+    const lidEnds = jar ? jar.bottom - jar.height * (1 - LID) : 0;
+    const paintSoon = () => {
+      stop();
+      m.frame = requestAnimationFrame(() => {
+        m.frame = 0;
+        paint();
+      });
     };
-    let from = { spin: 0, tilt: 0 };
     const pan = Gesture.Pan()
       .runOnJS(true)
       .minDistance(6)
+      .onBegin((event) => {
+        d.beganOnLid = canOpen && event.y < lidEnds;
+        d.moves = null;
+        d.pulled = false;
+      })
       .onStart(() => {
-        cancelAnimationFrame(m.frame);
-        from = { spin: m.spin, tilt: m.tilt };
+        stop();
+        m.held = true;
+        d.from = { spin: m.spin, tilt: m.tilt };
       })
       .onUpdate((event) => {
-        m.spin = from.spin + event.translationX * RADIANS_PER_POINT;
-        m.tilt = Math.max(-MAX_TILT / 2, Math.min(MAX_TILT, from.tilt + event.translationY * 0.0015));
-        cancelAnimationFrame(m.frame);
-        m.frame = requestAnimationFrame(paint);
+        if (!d.moves) {
+          const up = -event.translationY;
+          if (Math.hypot(up, event.translationX) < 3) return;
+          d.moves = d.beganOnLid && up > Math.abs(event.translationX) ? 'lid' : 'jar';
+          if (d.moves === 'lid') playSound('lidOff');
+        }
+        if (d.moves === 'lid') {
+          m.lid = Math.min(0.6, clamp01(-event.translationY / LID_REACH));
+          d.pulled = m.lid > ENOUGH || event.velocityY < -600;
+        } else {
+          m.spin = d.from.spin + event.translationX * RADIANS_PER_POINT;
+          m.tilt = Math.max(-MAX_TILT / 2, Math.min(MAX_TILT, d.from.tilt + event.translationY * 0.0015));
+        }
+        paintSoon();
       })
       .onFinalize((event) => {
-        cancelAnimationFrame(m.frame);
-        m.velocity = reducedMotion ? 0 : event.velocityX * RADIANS_PER_POINT;
-        m.last = performance.now();
-        m.frame = requestAnimationFrame(coast);
+        if (!m.held) return;
+        m.held = false;
+        stop();
+        if (d.moves === 'lid') {
+          m.lidTo = d.pulled ? 1 : 0;
+          if (!d.pulled) playSound('lidOn');
+        } else m.velocity = reducedMotion ? 0 : event.velocityX * RADIANS_PER_POINT;
+        run();
       });
     const tap = Gesture.Tap()
       .runOnJS(true)
       .enabled(Boolean(onPress))
-      .onEnd((_event, success) => {
+      .onEnd((event, success) => {
         if (!success) return;
+        if (canOpen && event.y < lidEnds) {
+          playSound('lidOff');
+          m.lidTo = 1;
+          run();
+          return;
+        }
         playSound('tap');
         onPress?.();
       });
     return Gesture.Exclusive(pan, tap);
-  }, [paint, onPress, reducedMotion]);
+  }, [jar, paint, run, stop, onPress, canOpen, reducedMotion]);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
@@ -166,9 +282,10 @@ export function LiveJar({
         onAccessibilityTap={onPress}
       >
         <NamePicture name={owner} onReady={setName} />
+        {inView && painter && !reducedMotion && <PhoneLean onChange={lean} />}
         {unavailable && size && <JarStill count={notes.length} height={size.height} />}
         {!unavailable && size && (
-          <Animated.View style={[StyleSheet.absoluteFill, fade]}>
+          <Animated.View style={[styles.canvas, { top: -overhead }, fade]} pointerEvents="none">
             <JarCanvas onReady={setPainter} onUnavailable={() => setUnavailable(true)} />
           </Animated.View>
         )}
@@ -179,4 +296,5 @@ export function LiveJar({
 
 const styles = StyleSheet.create({
   root: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  canvas: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });

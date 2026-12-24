@@ -81,7 +81,12 @@ export function MemoriesScreen() {
               <Text variant="body" color={colors.inkMuted}>
                 Your jar can share a few moments before the year is done.
               </Text>
-              <Button label="Open a little of my jar" onPress={() => router.push('/peek')} style={styles.peekButton} />
+              <Button
+                variant="secondary"
+                label="Open a little of my jar"
+                onPress={() => router.push('/peek')}
+                style={styles.peekButton}
+              />
             </View>
           ) : null
         }

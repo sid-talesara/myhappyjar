@@ -17,8 +17,8 @@ interface WindowRect {
 }
 
 /** Home's title above the jar, and its count, button and tabs below, while the jar is young. */
-const HEADER = 128;
-const BELOW_JAR = 162;
+export const HEADER_HEIGHT = 128;
+const BELOW_JAR = 214;
 
 let homeRect: WindowRect | null = null;
 
@@ -35,9 +35,9 @@ export function homeJarLayout(
 ): JarLayout {
   const rect = homeRect ?? {
     x: 0,
-    y: insets.top + HEADER,
+    y: insets.top + HEADER_HEIGHT,
     width: windowWidth,
-    height: windowHeight - insets.top - insets.bottom - HEADER - BELOW_JAR,
+    height: windowHeight - insets.top - insets.bottom - HEADER_HEIGHT - BELOW_JAR,
   };
   const fit = fitJar(rect.width, rect.height);
   return { centerX: rect.x + fit.centerX, bottom: rect.y + fit.bottom, height: fit.height };

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
@@ -47,7 +48,7 @@ export function PeekScreen() {
 
   const open = () => {
     if (!reason) return;
-    playSound('lidOff');
+    playSound('unfold');
     setOpened(reveals.reveal(jar.id, reason, words.trim() || null));
     notifyDataChanged();
   };
@@ -64,8 +65,10 @@ export function PeekScreen() {
             spoken
           />
           <View style={styles.cards}>
-            {opened.map((note) => (
-              <MemoryCard key={note.id} note={note} heading={describeAge(note.date_key, todayKey)} />
+            {opened.map((note, i) => (
+              <Animated.View key={note.id} entering={FadeInDown.delay(120 + i * 190).duration(420)}>
+                <MemoryCard note={note} heading={describeAge(note.date_key, todayKey)} />
+              </Animated.View>
             ))}
           </View>
           <Text variant="caption" color={colors.inkMuted} style={styles.footnote}>

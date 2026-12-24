@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Button, Sketch, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
+import { Sketch, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
 import { PreferencesRepository } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
 import { notifyDataChanged } from '../../../db/changes';
 import { useJarScreen } from '../hooks/useJarScreen';
-import { reportHomeJar } from '../layout';
+import { HEADER_HEIGHT, reportHomeJar } from '../layout';
 import { LiveJar } from './LiveJar';
+import { TodaysPaper } from './TodaysPaper';
 
 function dayOfYear(date: Date): number {
   const start = Date.UTC(date.getFullYear(), 0, 1);
@@ -24,13 +25,17 @@ export function JarScreen() {
   const { colors, spacing } = useTheme();
   const { jar, notes, todayNote, streak, owner, newlyOpenedJar } = useJarScreen();
 
+  const canOpen = notes.length >= EARLY_OPENING_FROM;
+  const openEarly = useCallback(() => router.push('/peek'), [router]);
+  const write = useCallback(() => router.push('/add-note'), [router]);
+
   const explainJar = () =>
     Alert.alert(
       'Your jar is still filling',
       `It opens in full on January 1, ${jar.year + 1}. Until then you can open a little of it, whenever you need to.`,
       [
         { text: 'Keep it closed', style: 'cancel' },
-        { text: 'Open a little', onPress: () => router.push('/peek') },
+        { text: 'Open a little', onPress: openEarly },
       ],
     );
 
@@ -69,16 +74,31 @@ export function JarScreen() {
           year={jar.year}
           owner={owner}
           onPress={explainJar}
+          onOpen={canOpen ? openEarly : undefined}
+          overhead={HEADER_HEIGHT}
           accessibilityHint="Explains when the jar opens"
           onPlaced={reportHomeJar}
         />
       </View>
 
-      <Text variant="caption" color={colors.inkMuted} style={styles.progress}>
-        {notes.length === 0
-          ? 'Your jar is ready for its first note.'
-          : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
-      </Text>
+      <Pressable
+        onPress={openEarly}
+        disabled={!canOpen}
+        style={styles.progress}
+        accessibilityRole={canOpen ? 'button' : 'text'}
+        accessibilityHint={canOpen ? 'Opens a little of your jar' : undefined}
+      >
+        <Text variant="caption" color={colors.inkMuted} style={styles.center}>
+          {notes.length === 0
+            ? 'Your jar is ready for its first note.'
+            : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
+        </Text>
+        {canOpen && (
+          <Text variant="caption" style={styles.center}>
+            Pull the lid to open a little
+          </Text>
+        )}
+      </Pressable>
 
       <View style={[styles.actions, { paddingHorizontal: spacing.xl }]}>
         {newlyOpenedJar && (
@@ -91,15 +111,7 @@ export function JarScreen() {
             </SketchSheet>
           </Pressable>
         )}
-        <Button
-          size="lg"
-          variant={todayNote ? 'secondary' : 'primary'}
-          label={todayNote ? 'Edit today’s note' : 'Add today’s note'}
-          onPress={() => router.push('/add-note')}
-        />
-        {notes.length >= EARLY_OPENING_FROM && (
-          <Button variant="ghost" label="Open a little of my jar" onPress={() => router.push('/peek')} />
-        )}
+        <TodaysPaper note={todayNote} onPress={write} />
       </View>
     </SafeAreaView>
   );
@@ -108,12 +120,13 @@ export function JarScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   // Room for two lines either way, so the jar does not move when the title changes.
-  header: { paddingTop: 12, gap: 4, minHeight: 128 },
+  header: { paddingTop: 12, gap: 4, minHeight: HEADER_HEIGHT, zIndex: 1, pointerEvents: 'none' },
   question: { fontSize: 32, lineHeight: 44 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 24 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   jarArea: { flex: 1 },
-  progress: { textAlign: 'center', marginTop: 4, marginBottom: 14 },
-  actions: { gap: 4, paddingBottom: 10 },
+  progress: { marginTop: 4, marginBottom: 12, minHeight: 44, justifyContent: 'center' },
+  center: { textAlign: 'center' },
+  actions: { gap: 4, paddingBottom: 14 },
   opened: { padding: 18, marginBottom: 8 },
 });

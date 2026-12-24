@@ -97,7 +97,7 @@ function bezier(a: Vec3, b: Vec3, c: Vec3, t: number): Vec3 {
   return lerp3(lerp3(a, b, t), lerp3(b, c, t), t);
 }
 
-function lidPose(off: number): Pose {
+export function lidPose(off: number): Pose {
   // Two easy turns, up, then aside. On is the same path backwards.
   const unscrew = easeInOut(span(off, 0, 0.5));
   const away = easeInOut(span(off, 0.36, 1));

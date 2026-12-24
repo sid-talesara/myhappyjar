@@ -9,6 +9,7 @@ import { NOTE_RADIUS, PILE } from './pile';
 import {
   lerpLayout,
   momentAt,
+  lidPose,
   ritualFrame,
   type JarLayout,
   type Pose,
@@ -74,6 +75,10 @@ export interface SceneView {
   redraw?: number;
   /** Where the light falls on the glass, from -1 to 1. */
   gleam?: number;
+  /** How far the phone leans to one side, from -1 to 1. The notes and the tag follow. */
+  lean?: number;
+  /** How far the lid is off, from 0 to 1, when no note is going in. */
+  lid?: number;
   /** The next crease to press on the held page, glowing. `time` in seconds moves it. */
   guide?: { crease: 0 | 1 | 2; strength: number; time: number };
 }
@@ -357,18 +362,18 @@ export class JarScene {
     // The pen has no depth, so things are drawn from the back of the scene to the front.
     drawBehind(drawing, transparent ? 1.25 : 1.7);
     const tagInFront = rotate(spin, TAG_PLACE)[2] >= 0;
-    if (!tagInFront) this.drawTag(begin(programs.label), spin);
+    if (!tagInFront) this.drawTag(begin(programs.label), spin, view.lean ?? 0);
 
     const page = frame?.page;
     const held = this.ritual?.moment;
     const open = held ? held.shaped : 0;
     const inside = held?.falling != null;
-    this.drawNotes(begin(programs.notes), turned, frame, inside);
+    this.drawNotes(begin(programs.notes), turned, frame, inside, view.lean ?? 0);
 
     drawFront(drawing, view.gleam ?? 0);
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    if (tagInFront) this.drawTag(begin(programs.label), spin);
-    drawLid(drawing, frame?.lid ?? CLOSED);
+    if (tagInFront) this.drawTag(begin(programs.label), spin, view.lean ?? 0);
+    drawLid(drawing, frame?.lid ?? (view.lid ? lidPose(view.lid) : CLOSED));
     if (page && held && !inside) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       if (open < 0.6) this.drawPage(begin(programs.page), frame!, this.ritual!.request, held, view, 1 - open);
@@ -385,7 +390,7 @@ export class JarScene {
     if (frame?.sparks != null && frame.sparks < 1) drawSparks(drawing, frame.sparks, camera.pointsPerUnit);
   }
 
-  private drawTag(label: Program, spin: Quat) {
+  private drawTag(label: Program, spin: Quat, lean: number) {
     if (!this.showTag) return;
     label.texture('uAtlas', this.atlas, 0);
     label.texture('uName', this.name, 1);
@@ -393,13 +398,13 @@ export class JarScene {
     label.set('uDigits', ...this.digits);
     label.set('uSize', TAG.width, TAG.height);
     const hang = multiply(spin, multiply(axisAngle([0, 1, 0], TAG_TURN), axisAngle([1, 0, 0], -0.34)));
-    label.set('uTurn', ...multiply(hang, axisAngle([0, 0, 1], -0.07)));
+    label.set('uTurn', ...multiply(hang, axisAngle([0, 0, 1], -0.07 + lean * 0.3)));
     label.set('uOffset', ...rotate(spin, TAG_PLACE));
     this.shapes.label.draw();
   }
 
   /** Notes have no depth either: they are sorted, and stamped from the back of the jar to the front. */
-  private drawNotes(program: Program, turned: number, frame: RitualFrame | undefined, inside: boolean) {
+  private drawNotes(program: Program, turned: number, frame: RitualFrame | undefined, inside: boolean, lean: number) {
     const spin = axisAngle([0, 1, 0], turned);
     const radius = NOTE_RADIUS * this.noteScale;
     const newest = this.notes.length - 1;
@@ -413,12 +418,15 @@ export class JarScene {
         at[0] += Math.sign(at[0] - landing[0]) * push * 0.5;
         at[1] -= push;
       }
+      // Notes on top slide further than the ones they rest on.
+      const slide = lean * (0.02 + 0.05 * chance(index, 5) + 0.02 * at[1]);
+      at[0] += slide * (1 - Math.min(1, Math.abs(at[0] + slide) / 0.95) ** 3);
       const isNewest = i === newest && !this.ritual;
       return {
         at,
         radius: isNewest ? radius * 1.1 : radius,
         shape,
-        roll: restingRoll(index, shape),
+        roll: restingRoll(index, shape) - lean * (0.1 + 0.25 * chance(index, 6)),
         near: isNewest ? 0.9 : 0,
       };
     });
