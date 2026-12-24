@@ -102,7 +102,7 @@ export function SettingsScreen() {
           />
           <Toggle
             label="Sounds"
-            detail="Paper folding, a note touching glass"
+            detail="Only three, all quiet: a fold, a landing, a seal"
             value={Boolean(preferences?.sound_enabled)}
             onChange={(on) => update({ sound_enabled: on ? 1 : 0 })}
           />

@@ -8,7 +8,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { showSlip } from '../../../components/Slip';
-import { playSound, setAudioUse } from '../../../services/sound';
+import { setAudioUse } from '../../../services/sound';
 
 export const MAX_SECONDS = 60;
 
@@ -47,7 +47,6 @@ export function useAttaching({ onImage, onAudio }: AttachingOptions) {
           : await ImagePicker.launchImageLibraryAsync(options);
       if (result.canceled) return false;
       onImage(result.assets[0].uri);
-      playSound('slide');
       return true;
     } catch {
       showSlip('That photo could not be added', 'Try another one, or save your note without it.');

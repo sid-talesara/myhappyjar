@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { KEEPSAKE_KINDS, type Keepsake, type KeepsakeKind } from '@myhappyjar/core';
 import { Sketch, Text, colors, penStroke } from '@myhappyjar/ui';
-import { playSound } from '../../services/sound';
+import { touch } from '../../services/haptics';
 import { formatDate } from '../../services/dates';
 import { KEEPSAKES } from './keepsakes';
 
@@ -71,7 +71,7 @@ function Slot({ kind, earned, top }: { kind: KeepsakeKind; earned?: Keepsake; to
   const swing = useSharedValue(0);
   const hanging = useAnimatedStyle(() => ({ transform: [{ rotate: `${swing.value}deg` }] }));
   const push = () => {
-    playSound('glass');
+    touch();
     if (reducedMotion) return;
     swing.value = withSequence(
       withTiming(15, { duration: 130 }),

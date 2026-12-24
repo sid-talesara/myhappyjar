@@ -34,13 +34,11 @@ import { formatDate } from '../../../services/dates';
 import { hapticsImpact } from '../../../services/haptics';
 import { deleteTemporary } from '../../../services/media';
 import { photographPage } from '../../../services/photograph';
-import { playSound } from '../../../services/sound';
 import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
 import { JarCanvas, NamePicture, homeJarLayout, noteLooks, type JarNote, type JarPainter } from '../../jar';
 import { JarOpening, mouthOf, pouring, type OpeningEvent, type OpeningStep } from '../opening';
 import { RolledNote } from './RolledNote';
 
-const CREASES = ['crease3', 'crease2', 'crease1'] as const;
 const NUMBERS = ['', 'One', 'Two', 'Three'];
 
 /** Where the notes come to rest, as shares of the width and points up or down. */
@@ -110,13 +108,11 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
     // A phone that cannot draw the scene shows the notes without it.
     [unavailable],
   );
-  const creases = useRef(0);
 
   respond.current = (event) => {
     const { Light, Soft } = ExpoHaptics.ImpactFeedbackStyle;
     switch (event) {
       case 'poured':
-        playSound('pile');
         feel(Soft);
         setPoured(true);
         // They land one after another.
@@ -127,10 +123,9 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
         setStep('choosing');
         break;
       case 'grabbed':
-        playSound('bend');
+        feel(Soft);
         break;
       case 'crease-opened':
-        playSound(CREASES[creases.current++ % 3], 0.8);
         feel(Light);
         break;
       case 'unfolded':
@@ -188,7 +183,6 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
   useEffect(() => {
     if (!picked || !painter) return;
     let current = true;
-    creases.current = 0;
     const prepare = async () => {
       const [from, photo] = await Promise.all([
         new Promise<{ x: number; y: number; width: number; height: number }>((resolve) =>
@@ -228,7 +222,6 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
   }, [picked, painter]);
 
   const pick = (note: Note) => {
-    playSound('slide');
     feel(ExpoHaptics.ImpactFeedbackStyle.Light);
     setPicked(note);
     setStep('unfolding');
@@ -245,7 +238,6 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
     setFlat(false);
     setPicked(null);
     painter?.scene.endRitual();
-    playSound('slide');
     if (left.length > 0) {
       show.chooseAgain();
       setStep('choosing');
@@ -258,7 +250,6 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
   };
 
   const done = () => {
-    playSound('home');
     onDone();
   };
 

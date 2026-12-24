@@ -4,7 +4,6 @@ import { Controller, type Control } from 'react-hook-form';
 import { SketchSheet, colors, fontFamilies, useTheme } from '@myhappyjar/ui';
 import type { NoteColorEnum } from '@myhappyjar/core';
 import { LINES, LINE_HEIGHT, RuledPaper, pageStyle } from '../../../components/NotePage';
-import { playWriting } from '../../../services/sound';
 import type { AddNoteFormValues } from '../hooks/useAddNoteForm';
 
 const CHAR_LIMIT = 150;
@@ -36,10 +35,7 @@ export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteCom
                 multiline
                 maxLength={CHAR_LIMIT}
                 value={value}
-                onChangeText={(text) => {
-                  if (text.length > (value ?? '').length) playWriting();
-                  onChange(text);
-                }}
+                onChangeText={onChange}
                 onBlur={onBlur}
                 placeholder="A small good thing from today"
                 placeholderTextColor={colors.inkMuted}

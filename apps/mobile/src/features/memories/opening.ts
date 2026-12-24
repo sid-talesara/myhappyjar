@@ -34,7 +34,7 @@ const CREASES: [from: number, to: number][] = [
 /** The jar on its side, held up over the table. */
 export const pouring = ({ width, height }: { width: number; height: number }): JarLayout => {
   const size = Math.min(height * 0.31, width * 0.64);
-  return { centerX: width * 0.43, bottom: height * 0.5, height: size };
+  return { centerX: width / 2, bottom: height * 0.5, height: size };
 };
 
 /** The middle of the tipped jar's mouth, in points. */

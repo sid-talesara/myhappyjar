@@ -10,7 +10,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { playSound } from '../../services/sound';
+import { touch } from '../../services/haptics';
 import type { KeepsakeKind } from '@myhappyjar/core';
 import { JarStill } from '../jar';
 
@@ -33,7 +33,7 @@ export function ShelvedJar({ year, count, height, keepsakes, open, onPress, styl
   const rock = useSharedValue(0);
 
   const press = () => {
-    playSound('tap');
+    touch();
     if (reducedMotion) {
       onPress();
       return;

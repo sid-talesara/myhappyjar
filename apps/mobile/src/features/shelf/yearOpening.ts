@@ -34,8 +34,8 @@ export const sealedLayout = ({ width, height }: { width: number; height: number 
   height: Math.min(height * 0.5, width * 0.94),
 });
 
-const pouringLayout = ({ width, height }: { width: number; height: number }): JarLayout => ({
-  centerX: width * 0.43,
+export const pouringLayout = ({ width, height }: { width: number; height: number }): JarLayout => ({
+  centerX: width / 2,
   bottom: height * 0.44,
   height: Math.min(height * 0.31, width * 0.64),
 });

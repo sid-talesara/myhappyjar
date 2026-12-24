@@ -5,7 +5,6 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import type { KeepsakeKind } from '@myhappyjar/core';
 import { touch } from '../../../services/haptics';
-import { playSound } from '../../../services/sound';
 import { fitJar } from '../layout';
 import type { SceneView } from '../scene/JarScene';
 import { clamp01 } from '../scene/math';
@@ -188,7 +187,6 @@ export function LiveJar(props: LiveJarProps) {
       setInView(true);
       m.facing = false;
       if (m.lid > 0.4) {
-        playSound('lidOn');
         touch();
       }
       m.lidTo = 0;
@@ -249,7 +247,6 @@ export function LiveJar(props: LiveJarProps) {
           if (Math.hypot(up, event.translationX) < 3) return;
           d.moves = d.beganOnLid && up > Math.abs(event.translationX) ? 'lid' : 'jar';
           if (d.moves === 'lid') {
-            playSound('lidOff');
             touch();
           }
         }
@@ -269,7 +266,6 @@ export function LiveJar(props: LiveJarProps) {
         if (d.moves === 'lid') {
           m.lidTo = d.pulled ? 1 : 0;
           if (!d.pulled) {
-            playSound('lidOn');
             touch();
           }
         } else m.velocity = reducedMotion ? 0 : event.velocityX * RADIANS_PER_POINT;
@@ -281,7 +277,6 @@ export function LiveJar(props: LiveJarProps) {
       .onEnd((event, success) => {
         if (!success) return;
         if (canOpen && event.y < lidEnds) {
-          playSound('lidOff');
           touch();
           m.lidTo = 1;
           run();
@@ -289,7 +284,7 @@ export function LiveJar(props: LiveJarProps) {
         }
         const now = view();
         if (now && onKeepsake && painter?.scene.keepsakeAt(now, event.x, event.y + overhead)) {
-          playSound('glass');
+          touch();
           onKeepsake();
           return;
         }
@@ -297,7 +292,7 @@ export function LiveJar(props: LiveJarProps) {
           onTag();
           return;
         }
-        playSound('tap');
+        touch();
         onPress?.();
       });
     return Gesture.Exclusive(pan, tap);

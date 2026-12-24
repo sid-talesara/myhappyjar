@@ -4,7 +4,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import type { Note } from '@myhappyjar/core';
 import { Sketch, SketchLine, SketchSheet, Text, colors } from '@myhappyjar/ui';
-import { playSound } from '../../../services/sound';
+import { touch } from '../../../services/haptics';
 
 const PULL = 34;
 
@@ -22,7 +22,7 @@ export function TodaysPaper({ note, onPress }: TodaysPaperProps) {
 
   const gesture = useMemo(() => {
     const open = () => {
-      playSound('slide');
+      touch();
       onPress();
     };
     const settle = () => (raised.value = withSpring(0, { damping: 14, stiffness: 170 }));

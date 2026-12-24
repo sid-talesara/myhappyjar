@@ -14,7 +14,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
-import { playSound, playWriting } from '../../../services/sound';
+import { touch } from '../../../services/haptics';
 import { CHALK } from '../../../theme/lamp';
 import { Circle, pathThrough, steadyCircle, type Point } from '../circle';
 
@@ -71,7 +71,7 @@ export function JarCircle({ middle, across, down, onDrawn }: JarCircleProps) {
     setTouched(true);
     setLine(pathThrough(points, true));
     setDrawn(true);
-    playSound('crease3', 0.6);
+    touch();
     bright.value = withSequence(withTiming(1, { duration: 200 }), withTiming(0.25, { duration: 900 }));
     if (!reducedMotion) {
       cloud.value = withDelay(
@@ -83,8 +83,8 @@ export function JarCircle({ middle, across, down, onDrawn }: JarCircleProps) {
           withTiming(-0.1, { duration: 1700, easing: Easing.inOut(Easing.quad) }),
         ),
       );
-      setTimeout(() => playSound('tap', 0.8), 2740);
-      setTimeout(() => playSound('tap', 0.5), 3400);
+      setTimeout(() => touch(), 2740);
+      setTimeout(() => touch(), 3400);
     }
     onDrawn();
   };
@@ -103,7 +103,6 @@ export function JarCircle({ middle, across, down, onDrawn }: JarCircleProps) {
         setTouched(true);
         const round = circle.add({ x, y });
         setLine(pathThrough(circle.points));
-        playWriting();
         if (round) finishing.current(circle.points);
       })
       .onFinalize(() => {

@@ -8,5 +8,5 @@ export function noteLanded(db: DatabaseClient, notesInJar: number): void {
   if (preferences?.haptics_enabled) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
   }
-  playSound(notesInJar > 1 ? 'pile' : 'glass');
+  playSound('land');
 }

@@ -19,7 +19,7 @@ import { Button, Sketch, Text, colors, penStroke } from '@myhappyjar/ui';
 import { Written } from '../../components/Written';
 import { notifyDataChanged } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
-import { playSound } from '../../services/sound';
+import { touch } from '../../services/haptics';
 import { Twine } from './KeepsakeString';
 import { KEEPSAKES } from './keepsakes';
 
@@ -59,7 +59,7 @@ export function KeepsakeArrival({ year, kind }: { year: number; kind: KeepsakeKi
 
   const push = useCallback(
     (degrees: number) => {
-      playSound('glass');
+      touch();
       if (reducedMotion) return;
       swing.value = withSequence(
         withTiming(degrees, { duration: 160 }),
@@ -71,7 +71,6 @@ export function KeepsakeArrival({ year, kind }: { year: number; kind: KeepsakeKi
 
   useEffect(() => {
     if (!reducedMotion) {
-      playSound('slide');
       fall.value = withSpring(0, { damping: 13, stiffness: 95, overshootClamping: true });
       glow.value = withDelay(LANDS_AFTER, withSpring(1, { damping: 9, stiffness: 120 }));
     }

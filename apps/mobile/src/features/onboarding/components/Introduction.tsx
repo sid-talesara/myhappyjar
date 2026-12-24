@@ -63,7 +63,6 @@ const LINES: Partial<Record<Step, string>> = {
   keep: 'I’ll keep it safe\nuntil the year ends.',
   seal: 'Press the seal.',
 };
-const CREASES = ['crease1', 'crease2', 'crease3'] as const;
 const FOLD_LINES = ['Fold it along the line.', 'Now in from the side.', 'And once more.'];
 
 /** What a tap does, for someone using a screen reader. */
@@ -148,25 +147,24 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         setTimeout(() => {
           const place = painter?.scene.tagPlace(show.view());
           go('name');
-          playSound('slide');
           setTagPlace(place ?? { x: stage.width / 2, y: stage.height / 2, unit: 120 });
           painter?.scene.setYear(null);
         }, 650);
         break;
       }
       case 'fold-started':
-        playSound('bend');
+        feel(Soft);
         break;
       case 'crease-pressed':
         feel(Light);
-        playSound(CREASES[Math.min(creases, 2)]);
+        if (creases === 2) playSound('fold');
         setCreases((count) => count + 1);
         break;
       case 'folded':
         go('lid');
         break;
       case 'lid-moved':
-        playSound('lidOff');
+        feel(Soft);
         break;
       case 'lid-off':
         feel(Soft);
@@ -178,7 +176,6 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         break;
       case 'closed':
         feel(Medium);
-        playSound('lidOn');
         setTimeout(() => go('seal'), 1300);
         break;
     }
@@ -206,7 +203,6 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
   const dark = useAnimatedStyle(() => ({ opacity: darkness.value }));
   const lightUp = useCallback(() => {
     feel(ExpoHaptics.ImpactFeedbackStyle.Light);
-    playSound('cord');
     // An old bulb: it catches, fails, and then comes on.
     darkness.value = reducedMotion
       ? withTiming(0, { duration: 500 })
@@ -230,12 +226,10 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     Keyboard.dismiss();
     setTiedName(words || null);
     setReturning(true);
-    playSound('slide');
   };
   const tagTied = useCallback(() => {
     painter?.scene.setYear(jar.year);
     feel(ExpoHaptics.ImpactFeedbackStyle.Medium);
-    playSound('tap');
     setTagPlace(null);
     go('write');
   }, [feel, go, jar.year, painter]);
@@ -284,7 +278,6 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
   });
 
   const leave = useCallback(() => {
-    playSound('home');
     go('home');
   }, [go]);
   useEffect(() => {
@@ -449,7 +442,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         >
           <WaxSeal
             size={SEAL}
-            onPress={() => playSound('seal')}
+            onPress={() => feel(ExpoHaptics.ImpactFeedbackStyle.Soft)}
             onPressed={() => {
               feel(ExpoHaptics.ImpactFeedbackStyle.Heavy);
               setSealed(true);

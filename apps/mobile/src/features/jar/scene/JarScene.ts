@@ -133,11 +133,11 @@ interface PlacedNote {
 }
 
 /**
- * The layout used while a note goes in: a lower, smaller jar with air above it, set left
- * of centre so that the lid has somewhere to go.
+ * The layout used while a note goes in: a lower, smaller jar with air above it. It stays in
+ * the middle, and is small enough that the lid fits beside its mouth.
  */
 export const stageLayout = ({ width, height }: { width: number; height: number }): JarLayout => ({
-  centerX: width * 0.41,
+  centerX: width / 2,
   bottom: height * 0.9,
   height: Math.min(height * 0.47, width * 0.88),
 });

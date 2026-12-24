@@ -16,7 +16,6 @@ const FADE_MS = 240;
 /** Once the user has seen it this many times, it gets out of their way sooner. */
 const KNOWS_IT = 7;
 const BRISK = 1.5;
-const CREASES = ['crease1', 'crease2', 'crease3'] as const;
 
 export interface RitualNote {
   /** Position of the note in `notes`. */
@@ -122,12 +121,13 @@ export function JarRitual(props: JarRitualProps) {
       ...BEATS.creases.map((at, i) => ({
         at: at - 0.03,
         run: () => {
-          playSound(CREASES[i]);
+          // Three soft presses under the finger, and one quiet sound as the last one closes the note.
+          if (i === BEATS.creases.length - 1) playSound('fold');
           callbacks.current.onCrease();
         },
       })),
       { at: BEATS.lidOff, run: () => touch() },
-      { at: BEATS.lidClosed - 0.04, run: () => playSound('lidOn') },
+      { at: BEATS.lidClosed - 0.04, run: () => touch() },
       {
         at: BEATS.land,
         run: () => {

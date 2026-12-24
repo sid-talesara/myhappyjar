@@ -24,7 +24,7 @@ import { CHALK, QUIET_CHALK } from '../../theme/lamp';
 import { MOODS } from '../add-note/moods';
 import { FoldedNote, JarCanvas, NamePicture, noteLooks, type JarPainter } from '../jar';
 import { BreakingSeal } from './BreakingSeal';
-import { poured, sealedLayout, tally, YEAR_BEATS, yearView } from './yearOpening';
+import { pouringLayout, poured, sealedLayout, tally, YEAR_BEATS, yearView } from './yearOpening';
 
 const SHAPE = 46;
 const SEAL = 116;
@@ -98,22 +98,18 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
     setBroken(true);
     brokenAt.current = -1;
     onBroken();
-    playSound('crease3');
+    playSound('seal');
     feel(ExpoHaptics.ImpactFeedbackStyle.Heavy);
     if (still) {
       setSorted(true);
       return;
     }
     const at = (seconds: number, run: () => void) => timers.current.push(setTimeout(run, seconds * 1000));
-    at(YEAR_BEATS.lid, () => playSound('lidOff'));
+    at(YEAR_BEATS.lid, () => feel(ExpoHaptics.ImpactFeedbackStyle.Soft));
     for (let t = YEAR_BEATS.pour + 0.25; t < YEAR_BEATS.empty; t += 0.24) {
-      const heard = Math.round((t - YEAR_BEATS.pour) / 0.24) % 2 === 1;
-      at(t, () => {
-        if (heard) playSound('pile', 0.7);
-        feel(ExpoHaptics.ImpactFeedbackStyle.Light);
-      });
+      at(t, () => feel(ExpoHaptics.ImpactFeedbackStyle.Light));
     }
-    at(YEAR_BEATS.sort, () => playSound('slide'));
+    at(YEAR_BEATS.sort, () => feel(ExpoHaptics.ImpactFeedbackStyle.Soft));
     at(YEAR_BEATS.sorted, () => setSorted(true));
   };
 
@@ -210,7 +206,6 @@ export function YearCeremony({ jar, notes, onRead, onBroken }: YearCeremonyProps
               label="Put it on the shelf"
               textStyle={styles.quiet}
               onPress={() => {
-                playSound('glass');
                 // Back to the shelf that is already there, or on to it.
                 router.dismissTo('/shelf');
               }}
@@ -270,7 +265,8 @@ function PouredNote({ mood, order, seed, stage, column, still }: PouredNoteProps
     x: stage.width * (0.12 + 0.76 * chance(seed, 1)),
     y: stage.height * (0.6 + 0.2 * chance(seed, 2)),
   };
-  const mouth = { x: stage.width * 0.7, y: stage.height * 0.31 };
+  const jar = pouringLayout(stage);
+  const mouth = { x: jar.centerX + jar.height * 0.42, y: stage.height * 0.31 };
   const turn = (chance(seed, 3) - 0.5) * 70;
   const lean = (chance(seed, 5) - 0.5) * 16;
   const style = useAnimatedStyle(() => {

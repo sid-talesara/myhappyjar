@@ -11,7 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import type { Note } from '@myhappyjar/core';
-import { playSound } from '../../../services/sound';
+import { touch } from '../../../services/haptics';
 import { FoldedNote } from './FoldedNote';
 
 const SIZE = 66;
@@ -49,7 +49,7 @@ export function SlippedNote({ note, onPress }: { note: Note; onPress: () => void
     <Animated.View style={[styles.root, rolling]}>
       <Pressable
         onPress={() => {
-          playSound('slide');
+          touch();
           onPress();
         }}
         hitSlop={8}

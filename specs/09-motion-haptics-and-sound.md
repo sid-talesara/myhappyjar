@@ -38,16 +38,11 @@ These systems are not polish-only. They are part of the product identity and sho
 
 ## Sound Rules
 - Sounds are optional and user-controllable
-- Preferred sound vocabulary:
-  - soft paper fold
-  - subtle pencil or writing texture
-  - restrained glass contact
-- Avoid cartoon sounds or loud reward cues
-- Very quiet: no sound peaks above about 6% of full volume, starts with a click, or keeps bright high tones. If someone notices the sounds as sounds, they are too loud
-- Vibration carries the moment. Sound only sits under it
-- Only one sound is heard at a time. A new one lets the last one fade, and small ones wait for quiet
-- Words that write themselves are silent. Only the user's own writing has the pencil
-- One small set for the whole app, listed in `apps/mobile/src/services/sound.ts`. Every sound was synthesised for this app, so none needs a license
+- The app has three sounds: a note folding (once, as the last crease closes it), a note landing, and the seal of a finished year giving way
+- Everything else is silent and is felt as a small vibration. Typing has neither
+- The sounds are low, muffled and barely there at a normal phone volume. No ringing, no hiss, no sharp starts, and almost nothing above 2 kHz
+- What repeats has three takes, and never plays the same one twice in a row
+- They are listed in `apps/mobile/src/services/sound.ts`. Every sound was synthesised for this app, so none needs a license
 - Follow the phone's silent switch, and stay silent while a recording is made or played
 
 ## Settings Integration
@@ -70,4 +65,4 @@ These systems are not polish-only. They are part of the product identity and sho
 - The app never uses the phone's own alerts. Questions appear on a taped slip of paper.
 - When something would be lost for good, the safe choice is the one that stands out.
 - The phone's own permission prompts stay as they are.
-- Buttons, tabs and switches make no sound. Only things do: paper, glass, wax, a lid.
+- Pop-ups, buttons, tabs and switches make no sound.

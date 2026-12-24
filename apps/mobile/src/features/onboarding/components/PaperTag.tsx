@@ -12,7 +12,6 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Text, colors, penStroke, useTheme } from '@myhappyjar/ui';
-import { playWriting } from '../../../services/sound';
 
 const WIDTH = 234;
 const HEIGHT = 258;
@@ -158,10 +157,7 @@ export function PaperTag(props: PaperTagProps) {
       <TextInput
         style={[styles.name, { fontFamily, fontSize: fontSize * 1.18 }]}
         value={name}
-        onChangeText={(text) => {
-          if (text.length > name.length) playWriting();
-          onChange(text);
-        }}
+        onChangeText={onChange}
         onSubmitEditing={onSubmit}
         editable={!returning}
         placeholder="your name"
