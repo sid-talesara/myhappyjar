@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
-import { Sketch, Text } from '@myhappyjar/ui';
+import { View, StyleSheet } from 'react-native';
+import { Sketch, Text, Press } from '@myhappyjar/ui';
 import { useTheme } from '@myhappyjar/ui';
 import * as ExpoHaptics from 'expo-haptics';
 
@@ -71,7 +71,7 @@ export function MonthNavigator({
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
+      <Press
         onPress={handlePrev}
         disabled={disablePrev}
         style={styles.arrow}
@@ -80,7 +80,7 @@ export function MonthNavigator({
         accessibilityState={{ disabled: disablePrev }}
       >
         <Sketch name="previous" size={22} color={prevColor} />
-      </TouchableOpacity>
+      </Press>
 
       <Text
         variant="display"
@@ -91,7 +91,7 @@ export function MonthNavigator({
         {MONTH_NAMES[month - 1]} {year}
       </Text>
 
-      <TouchableOpacity
+      <Press
         onPress={handleNext}
         disabled={disableNext}
         style={styles.arrow}
@@ -100,7 +100,7 @@ export function MonthNavigator({
         accessibilityState={{ disabled: disableNext }}
       >
         <Sketch name="next" size={22} color={nextColor} />
-      </TouchableOpacity>
+      </Press>
     </View>
   );
 }

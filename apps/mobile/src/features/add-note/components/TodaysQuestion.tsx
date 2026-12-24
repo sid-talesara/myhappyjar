@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Text, colors } from '@myhappyjar/ui';
+import { Text, colors, Press } from '@myhappyjar/ui';
 
 /** What the jar asks when there is no prompt. */
 export const PLAIN_QUESTION = 'What made you smile today?';
@@ -41,11 +41,11 @@ export function TodaysQuestion({ prompt, canSwap, gentle, onSwap, onRoughDay, on
 
 function Choice({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {
   return (
-    <Pressable style={styles.choice} onPress={onPress} accessibilityRole="button" accessibilityHint={hint}>
+    <Press style={styles.choice} onPress={onPress} accessibilityRole="button" accessibilityHint={hint}>
       <Text variant="caption" color={colors.inkMuted} style={styles.label}>
         {label}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 

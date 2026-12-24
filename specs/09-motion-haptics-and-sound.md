@@ -10,6 +10,16 @@ These systems are not polish-only. They are part of the product identity and sho
 - Motion must degrade gracefully on lower-end devices.
 - Reduced-motion mode must remain fully usable.
 
+## One Feel For The Whole App
+- Everything uses the same easing and the few durations in `packages/ui/src/tokens/motion.ts`: quick at first, then coming to rest like paper on a table
+- Presses give a little under the finger (`Press`). Tabs and months fade across. Things that arrive on a screen settle into place once, one after another (`Settle`), and never while scrolling
+- Chosen tabs are colored in and underlined by a pen stroke
+- Nothing loops for attention. Home's jar stirs once every fourteen seconds, and only while it is seen
+
+## Loading
+- The app takes over the splash screen with the same picture in the same place, and the drawn jar grows into the real one as soon as Home can show it
+- The animation never delays anything. Home can be used from the moment it is ready, and nobody waits more than 1.5 seconds for a picture
+
 ## Signature Sequences
 ### Onboarding
 - Short cinematic reveals

@@ -1,7 +1,15 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Tabs } from 'expo-router';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Sketch, SketchLine, useTheme, type DrawingName } from '@myhappyjar/ui';
+import { SOFT, SWAP_MS } from '../../src/theme/motion';
 
 const TABS: { name: string; title: string; drawing: DrawingName }[] = [
   { name: 'jar', title: 'Jar', drawing: 'jar' },
@@ -13,11 +21,15 @@ const TABS: { name: string; title: string; drawing: DrawingName }[] = [
 export default function TabsLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const reducedMotion = useReducedMotion();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        animation: reducedMotion ? 'none' : 'fade',
+        transitionSpec: { animation: 'timing', config: { duration: SWAP_MS } },
+        sceneStyle: { backgroundColor: theme.colors.bg },
         tabBarActiveTintColor: theme.colors.accentWarm,
         tabBarInactiveTintColor: theme.colors.inkMuted,
         tabBarStyle: {
@@ -42,17 +54,35 @@ export default function TabsLayout() {
           name={name}
           options={{
             title,
-            tabBarIcon: ({ color, focused }) => (
-              <Sketch
-                name={drawing}
-                size={27}
-                color={focused ? theme.colors.ink : color}
-                wash={focused ? theme.colors.accentSoft : undefined}
-              />
-            ),
+            tabBarIcon: ({ color, focused }) => <TabDrawing name={drawing} color={color} focused={focused} />,
           }}
         />
       ))}
     </Tabs>
+  );
+}
+
+/** Dips as it is chosen, like a stamp, and is colored in. */
+function TabDrawing({ name, color, focused }: { name: DrawingName; color: string; focused: boolean }) {
+  const { colors } = useTheme();
+  const reducedMotion = useReducedMotion();
+  const size = useSharedValue(1);
+  useEffect(() => {
+    if (!focused || reducedMotion) return;
+    size.value = withSequence(
+      withTiming(0.88, { duration: 80, easing: SOFT }),
+      withTiming(1, { duration: 240, easing: SOFT }),
+    );
+  }, [focused, reducedMotion, size]);
+  const dipping = useAnimatedStyle(() => ({ transform: [{ scale: size.value }] }));
+  return (
+    <Animated.View style={dipping}>
+      <Sketch
+        name={name}
+        size={27}
+        color={focused ? colors.ink : color}
+        wash={focused ? colors.accentSoft : undefined}
+      />
+    </Animated.View>
   );
 }

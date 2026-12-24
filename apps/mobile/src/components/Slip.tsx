@@ -82,7 +82,7 @@ function Slip({ words, onGone }: { words: SlipWords; onGone: (action?: SlipActio
 
   useEffect(() => {
     Keyboard.dismiss();
-    drop.value = reducedMotion ? 1 : withSpring(1, { damping: 15, stiffness: 150 });
+    drop.value = reducedMotion ? 1 : withSpring(1, { damping: 19, stiffness: 170 });
   }, [drop, reducedMotion]);
 
   const leave = (action?: SlipAction) => {

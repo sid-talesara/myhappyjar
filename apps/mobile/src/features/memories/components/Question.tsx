@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -10,9 +9,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { RevealReasonKey } from '@myhappyjar/core';
-import { Button, Sketch, Text, type DrawingName } from '@myhappyjar/ui';
+import { Button, Sketch, Text, type DrawingName, Press } from '@myhappyjar/ui';
 import { Written } from '../../../components/Written';
 import { CHALK, QUIET_CHALK } from '../../../theme/lamp';
+import { SOFT } from '../../../theme/motion';
 
 interface Need {
   reason: RevealReasonKey;
@@ -58,7 +58,6 @@ const NEEDS: Need[] = [
 const WRITTEN_AFTER = 1300;
 /** The chosen drawing lifts for a moment before the jar tips. */
 const LIFT_MS = 340;
-const SOFT = Easing.out(Easing.cubic);
 
 /** The open jar asks one thing before it tips. The answer decides what rolls out. */
 export function Question({ onAnswer }: { onAnswer: (reason: RevealReasonKey, greeting: string | null) => void }) {
@@ -92,18 +91,18 @@ export function Question({ onAnswer }: { onAnswer: (reason: RevealReasonKey, gre
               state={chosen === null ? 'waiting' : chosen === reason ? 'chosen' : 'left'}
               style={styles.need}
             >
-              <Pressable
+              <Press
                 onPress={() => answer(reason, greeting)}
                 accessibilityRole="button"
                 accessibilityLabel={label}
                 accessibilityHint="Tips the jar"
-                style={({ pressed }) => [styles.press, pressed && styles.pressed]}
+                style={styles.press}
               >
                 <Sketch name={drawing} size={46} color={CHALK} wash={tint} />
                 <Text variant="note" color={CHALK} style={styles.label}>
                   {label}
                 </Text>
-              </Pressable>
+              </Press>
             </Settling>
           ))}
         </View>
@@ -152,7 +151,6 @@ const styles = StyleSheet.create({
   needs: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 420 },
   need: { width: '50%' },
   press: { alignItems: 'center', gap: 2, paddingVertical: 8, minHeight: 92 },
-  pressed: { opacity: 0.6 },
   label: { textAlign: 'center' },
   quiet: { color: QUIET_CHALK, fontSize: 15 },
 });

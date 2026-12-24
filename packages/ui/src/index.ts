@@ -23,13 +23,14 @@ export { ThemeProvider, useTheme, HANDWRITINGS, handwritingFor, withHandwriting 
 export type { ThemeProviderProps, Handwriting } from './theme';
 
 // Primitives
-export { Text, Button, Card, Input, Tag, IconButton, Stack, Divider } from './primitives';
+export { Text, Button, Press, Card, Input, Tag, IconButton, Stack, Divider } from './primitives';
 export type {
   TextProps,
   TextVariant,
   ButtonProps,
   ButtonVariant,
   ButtonSize,
+  PressProps,
   CardProps,
   InputProps,
   TagProps,

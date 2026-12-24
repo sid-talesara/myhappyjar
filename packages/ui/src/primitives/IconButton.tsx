@@ -1,9 +1,10 @@
 import React from 'react';
-import { TouchableOpacity, ViewStyle, TouchableOpacityProps } from 'react-native';
+import { View, type PressableProps, type ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { Sketch, type DrawingName } from '../sketch';
+import { Press } from './Press';
 
-export interface IconButtonProps extends Omit<TouchableOpacityProps, 'style'> {
+export interface IconButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   icon: DrawingName;
   /** Icon size — default 24 */
   size?: number;
@@ -13,15 +14,7 @@ export interface IconButtonProps extends Omit<TouchableOpacityProps, 'style'> {
 }
 
 /** One of the pen drawings in a 44pt tap target. */
-export function IconButton({
-  icon,
-  size = 24,
-  color,
-  style,
-  disabled,
-  onPress,
-  ...props
-}: IconButtonProps) {
+export function IconButton({ icon, size = 24, color, style, disabled, onPress, ...props }: IconButtonProps) {
   const { colors } = useTheme();
   const iconColor = color ?? colors.ink;
 
@@ -30,20 +23,21 @@ export function IconButton({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    opacity: disabled ? 0.4 : 1,
     ...style,
   };
 
   return (
-    <TouchableOpacity
+    <Press
       hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-      activeOpacity={0.6}
+      give={0.9}
       disabled={disabled}
       style={containerStyle}
       {...props}
       onPress={onPress}
     >
-      <Sketch name={icon} size={size} color={iconColor} />
-    </TouchableOpacity>
+      <View style={disabled && { opacity: 0.4 }}>
+        <Sketch name={icon} size={size} color={iconColor} />
+      </View>
+    </Press>
   );
 }

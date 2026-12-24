@@ -1,11 +1,11 @@
 import React from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { PreferencesRepository, type UpdatePreferencesInput } from '@myhappyjar/core';
-import { Sketch, SketchLine, SketchSwitch, Text, colors, seedFrom } from '@myhappyjar/ui';
+import { Sketch, SketchLine, SketchSwitch, Text, colors, seedFrom, Press } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { showSlip } from '../../components/Slip';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
@@ -136,9 +136,9 @@ export function SettingsScreen() {
           <Action label="Delete everything" detail="Erase this app’s data and start over" onPress={confirmErase} />
         </Section>
 
-        <Pressable
+        <Press
           onPress={() => void Linking.openURL(MAKER)}
-          style={({ pressed }) => [styles.maker, pressed && styles.pressed]}
+          style={styles.maker}
           accessibilityRole="link"
           accessibilityHint="Opens hustlemonkey.in in your browser"
         >
@@ -148,7 +148,7 @@ export function SettingsScreen() {
           <Text variant="caption" color={colors.inkMuted}>
             hustlemonkey.in
           </Text>
-        </Pressable>
+        </Press>
         <Text variant="caption" color={colors.inkMuted} style={styles.version}>
           My Happy Jar {Constants.expoConfig?.version}
         </Text>
@@ -198,16 +198,11 @@ function Toggle({ label, detail, value, onChange }: ToggleProps) {
 
 function Action({ label, detail, onPress }: { label: string; detail: string; onPress: () => void }) {
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      accessibilityRole="button"
-      accessibilityHint={detail}
-    >
+    <Press onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityHint={detail}>
       <RowText label={label} detail={detail} />
       <Sketch name="next" size={20} color={colors.inkMuted} />
       <SketchLine color={colors.paperAlt} seed={seedFrom(label)} style={styles.rule} />
-    </Pressable>
+    </Press>
   );
 }
 
@@ -224,7 +219,6 @@ const styles = StyleSheet.create({
   },
   rule: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   rowText: { flex: 1 },
-  pressed: { opacity: 0.6 },
   maker: { alignItems: 'center', minHeight: 56, justifyContent: 'center' },
   makerName: { fontSize: 19, lineHeight: 28 },
   version: { textAlign: 'center', marginTop: 6 },

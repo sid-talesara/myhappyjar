@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { HANDWRITINGS, SketchSheet, Text, colors, handwritingFor, seedFrom } from '@myhappyjar/ui';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { HANDWRITINGS, SketchSheet, Text, colors, handwritingFor, seedFrom, Press } from '@myhappyjar/ui';
 
 const PAPERS = Object.values(colors.noteColors);
 const PENCILS = Object.values(colors.notePencils);
@@ -26,7 +26,7 @@ export function HandwritingPicker({ value, onChange }: HandwritingPickerProps) {
       {HANDWRITINGS.map(({ key, name, fontFamily, scale }, index) => {
         const selected = key === chosen;
         return (
-          <Pressable
+          <Press
             key={key}
             onPress={() => onChange(key)}
             accessibilityRole="radio"
@@ -55,7 +55,7 @@ export function HandwritingPicker({ value, onChange }: HandwritingPickerProps) {
             <Text variant="caption" color={selected ? colors.ink : colors.inkMuted}>
               {name}
             </Text>
-          </Pressable>
+          </Press>
         );
       })}
     </ScrollView>

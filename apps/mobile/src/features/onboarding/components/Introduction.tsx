@@ -26,6 +26,7 @@ import { showSlip } from '../../../components/Slip';
 import { Written } from '../../../components/Written';
 import { notifyDataChanged } from '../../../db/changes';
 import { useDb } from '../../../providers/DbProvider';
+import { arrived } from '../../../services/arrival';
 import { noteLanded } from '../../../services/feedback';
 import { deleteTemporary } from '../../../services/media';
 import { photographPage } from '../../../services/photograph';
@@ -180,6 +181,10 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
         break;
     }
   };
+
+  useEffect(() => {
+    if (painter) arrived();
+  }, [painter]);
 
   // The scene is alive for as long as the introduction runs.
   useEffect(() => {

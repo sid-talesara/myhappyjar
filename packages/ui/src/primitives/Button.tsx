@@ -1,18 +1,14 @@
 import React from 'react';
-import {
-  TouchableOpacity,
-  ViewStyle,
-  TextStyle,
-  TouchableOpacityProps,
-} from 'react-native';
+import type { PressableProps, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
 import { SketchBox, seedFrom } from '../sketch';
+import { Press } from './Press';
 import { Text } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-export interface ButtonProps extends Omit<TouchableOpacityProps, 'style'> {
+export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   label: string;
@@ -79,10 +75,9 @@ export function Button({
   };
 
   return (
-    <TouchableOpacity
+    <Press
       hitSlop={size === 'sm' ? { top: 8, bottom: 8, left: 8, right: 8 } : undefined}
       disabled={disabled}
-      activeOpacity={0.75}
       accessibilityRole="button"
       {...props}
       onPress={onPress}
@@ -98,14 +93,11 @@ export function Button({
           {label}
         </Text>
       </SketchBox>
-    </TouchableOpacity>
+    </Press>
   );
 }
 
-function getVariantTextStyle(
-  variant: ButtonVariant,
-  colors: ReturnType<typeof useTheme>['colors'],
-): TextStyle {
+function getVariantTextStyle(variant: ButtonVariant, colors: ReturnType<typeof useTheme>['colors']): TextStyle {
   switch (variant) {
     case 'primary':
       return { color: colors.paper }; // cream text on terracotta
