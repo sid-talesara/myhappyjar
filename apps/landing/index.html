@@ -2,200 +2,162 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Happy Jar — Write One Happy Note a Day, Fill Your Jar</title>
-  <meta name="description" content="My Happy Jar is a daily gratitude app where you write one happy sticky note, fold it, and drop it into your jar. Watch your happiness collect over a year." />
-  <meta name="keywords" content="gratitude app, happy jar, daily journal, positivity, sticky notes, mindfulness, wellbeing" />
-  <meta name="author" content="My Happy Jar" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Happy Jar: one good thing a day, kept in a jar</title>
+  <meta name="description" content="Write down one good thing a day, fold it, and let it fall into your jar. On January 1, open the whole year. Coming soon for iPhone and Android." />
   <link rel="canonical" href="https://myhappyjar.com" />
 
-  <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://myhappyjar.com" />
-  <meta property="og:title" content="My Happy Jar — Write One Happy Note a Day, Fill Your Jar" />
-  <meta property="og:description" content="My Happy Jar is a daily gratitude app where you write one happy sticky note, fold it, and drop it into your jar. Watch your happiness collect over a year." />
-  <meta property="og:image" content="https://myhappyjar.vercel.app/og-image.png" />
+  <meta property="og:title" content="My Happy Jar: one good thing a day, kept in a jar" />
+  <meta property="og:description" content="Write down one good thing a day, fold it, and let it fall into your jar. On January 1, open the whole year. Coming soon for iPhone and Android." />
+  <meta property="og:image" content="https://www.myhappyjar.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A hand-drawn glass jar full of small folded paper shapes" />
   <meta property="og:site_name" content="My Happy Jar" />
   <meta property="og:locale" content="en_US" />
-
-  <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:url" content="https://myhappyjar.com" />
-  <meta name="twitter:title" content="My Happy Jar — Write One Happy Note a Day, Fill Your Jar" />
-  <meta name="twitter:description" content="My Happy Jar is a daily gratitude app where you write one happy sticky note, fold it, and drop it into your jar. Watch your happiness collect over a year." />
-  <meta name="twitter:image" content="https://myhappyjar.vercel.app/og-image.png" />
 
-  <!-- PWA / Mobile -->
-  <meta name="theme-color" content="#FFFBF4" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="My Happy Jar" />
+  <meta name="theme-color" content="#F5E6A3" />
+  <link rel="icon" type="image/png" href="./images/icon.png" />
+  <link rel="apple-touch-icon" href="./images/icon.png" />
 
-  <!-- Robots -->
-  <meta name="robots" content="index, follow" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="preload" href="./fonts/hand.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./landing-page/styles.css" />
+  <script>document.documentElement.classList.add('js')</script>
   <script async src="https://tally.so/widgets/embed.js"></script>
   <script>
     (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","w9z76z95us");
   </script>
 </head>
 <body>
+  <main>
+    <!-- Write a note and fold it in -->
+    <section class="today">
+      <header>
+        <a class="logo" href="./"><img src="./images/logo.webp" alt="" width="31" height="40" /><span>My Happy Jar</span></a>
+        <a class="button small" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>
+      </header>
+      <canvas aria-hidden="true"></canvas>
 
-  <!-- NAV -->
-  <nav>
-    <div class="nav-logo"><span>🫙</span> My Happy Jar</div>
-    <button class="nav-cta"
-      data-tally-open="ODJ8W8"
-      data-tally-layout="modal"
-      data-tally-emoji-text="👋"
-      data-tally-emoji-animation="wave">
-      Join Waitlist
-    </button>
-  </nav>
+      <div class="pitch">
+        <h1>One good thing a day, kept in a jar.</h1>
+        <p>Write it down, fold it up, let it fall in. On January 1, open the whole year.</p>
+        <p class="soon">Coming soon for iPhone and Android.</p>
+      </div>
 
-  <!-- HERO -->
-  <section class="hero">
-    <div class="hero-pill">✨ Coming soon</div>
-    <h1>A tiny jar of <em>happy</em>,<br/>filled by you, daily.</h1>
-    <p>Write one little note about something good today. Fold it. Drop it in your jar. Watch your happiness collect over a year.</p>
-    <div class="hero-btns">
-      <button class="hero-cta"
-        data-tally-open="ODJ8W8"
-        data-tally-layout="modal"
-        data-tally-emoji-text="👋"
-        data-tally-emoji-animation="wave">
-        Join the Waitlist
-      </button>
-      <a class="share-btn" href="https://wa.me/?text=Check%20out%20My%20Happy%20Jar%20%E2%80%94%20a%20tiny%20app%20to%20collect%20your%20happy%20moments%20every%20day%20%F0%9F%AB%99%20https%3A%2F%2Fmyhappyjar.com" target="_blank" rel="noopener">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Share on WhatsApp
-      </a>
-    </div>
-    <div class="hero-social">
-      <div class="avatars">
-        <img class="av" src="https://i.pravatar.cc/40?img=47" alt="user" />
-        <img class="av" src="https://i.pravatar.cc/40?img=12" alt="user" />
-        <img class="av" src="https://i.pravatar.cc/40?img=32" alt="user" />
-        <img class="av" src="https://i.pravatar.cc/40?img=9"  alt="user" />
+      <div class="slot">
+        <img class="jar" src="./images/jar.webp" width="900" height="900" fetchpriority="high" alt="A glass jar, drawn in ink, half full of small folded paper stars, houses, hearts, leaves, boats and moons" />
       </div>
-      <div class="hero-sub">
-        <div><strong>583+ people</strong> already on the waitlist</div>
-        <div class="hero-sub-meta">No credit card &nbsp;·&nbsp; No spam</div>
-      </div>
-    </div>
-  </section>
 
-  <!-- JAR SCENE -->
-  <div class="jar-scene">
-    <div class="jar-img-wrap">
-      <img src="./images/generated-1775732250922.png" alt="A glass jar full of happy sticky notes" class="jar-img" />
-    </div>
-  </div>
-
-  <!-- FEATURES -->
-  <section class="features">
-    <h2>Small moments.<br/><span>Big collection.</span></h2>
-    <div class="cards">
-      <div class="card">
-        <div class="card-icon" style="background: var(--peach);">📝</div>
-        <h3>Sticky Note Magic</h3>
-        <p>Write up to 150 characters — just like a real sticky note. Pick your color or let the app surprise you each day.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon" style="background: var(--sage);">🫙</div>
-        <h3>Your Living Jar</h3>
-        <p>Watch your glass jar fill with folded notes throughout the year. Each one a tiny proof that good things happened.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon" style="background: var(--lavender);">🎙️</div>
-        <h3>More Than Words</h3>
-        <p>Attach a photo or a quick voice note. Because some moments deserve a little more than text.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon" style="background: var(--sky);">📅</div>
-        <h3>Yearly Jars</h3>
-        <p>Every year gets its own jar. Name it, keep it, revisit it. A shelf of years, each full of good days.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- HOW IT WORKS -->
-  <section class="how">
-    <div class="how-inner">
-      <h2>How it works</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num" style="background: var(--peach);">1</div>
-          <div class="step-content">
-            <h4>Open the app each day</h4>
-            <p>A fresh sticky note is waiting for you. One per day — no pressure, no streak anxiety.</p>
+      <div class="note">
+        <form data-clarity-mask="true">
+          <label class="question" for="moment">What made you smile today?</label>
+          <div class="paper" data-sketch="sheet" data-seed="3">
+            <textarea id="moment" rows="3" maxlength="150" placeholder="The dog next door remembered me."></textarea>
           </div>
-        </div>
-        <div class="step">
-          <div class="step-num" style="background: var(--butter);">2</div>
-          <div class="step-content">
-            <h4>Write something good</h4>
-            <p>One sentence. A smell. A moment. Something that made you smile. 150 characters is plenty.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num" style="background: var(--sage);">3</div>
-          <div class="step-content">
-            <h4>Fold it, drop it in</h4>
-            <p>Watch the note fold and drift into your jar. That satisfying little animation? That's intentional.</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num" style="background: var(--lavender);">4</div>
-          <div class="step-content">
-            <h4>Open old notes anytime</h4>
-            <p>Reach into your jar and unfold a memory. On hard days, this is the best thing you can do for yourself.</p>
-          </div>
+          <fieldset class="moods">
+            <legend>How did it feel?</legend>
+            <label><input type="radio" name="mood" value="cream" checked /><span>Joyful</span></label>
+            <label><input type="radio" name="mood" value="ecru" /><span>Cozy</span></label>
+            <label><input type="radio" name="mood" value="terracotta" /><span>Loved</span></label>
+            <label><input type="radio" name="mood" value="honey" /><span>Calm</span></label>
+            <label><input type="radio" name="mood" value="dusk" /><span>Hopeful</span></label>
+            <label><input type="radio" name="mood" value="rose" /><span>Dreamy</span></label>
+          </fieldset>
+          <button class="button" type="submit" data-sketch="box" data-fill="#AE5229"><span>Fold it into the jar</span></button>
+          <p class="small">Only a try. What you write isn’t sent or saved.</p>
+        </form>
+        <div class="kept" hidden>
+          <h2 tabindex="-1">There. That one’s in.</h2>
+          <p>This jar forgets when you close the page. Yours will keep one for every day of the year.</p>
+          <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>
+          <button class="another" type="button">Fold another</button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- QUOTE -->
-  <section class="quote-section">
-    <div class="quote-card">
-      <blockquote>"We tend to forget that happiness doesn't come as a result of getting something we don't have, but rather of recognizing and appreciating what we do have."</blockquote>
-      <cite>— Frederick Keonig</cite>
-    </div>
-  </section>
+    <!-- A year, filled by scrolling -->
+    <section class="year">
+      <div class="edge" data-sketch="edge" data-fill="#F5F0E8" data-seed="2"></div>
+      <div class="stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="slot"><img class="jar" src="./images/jar.webp" width="900" height="900" loading="lazy" alt="" /></div>
+        <p class="count" aria-hidden="true"></p>
+        <div class="part now"><h2>It starts empty.</h2><p>One jar, and a tag with the year on it.</p></div>
+        <div class="part"><h2>Most days, it’s something small.</h2><p>A good mango. The window seat. One line is plenty.</p></div>
+        <div class="part"><h2>Things turn up on the string.</h2><p>An acorn for your first note, a bell for fifty, a lantern for a hundred. Miss a day and nothing is lost.</p></div>
+        <div class="part"><h2>Then there’s a bad Tuesday.</h2><p>Lift the lid. The jar hands you a few good days to read, and takes them back after.</p></div>
+        <div class="part"><h2>On December&nbsp;31, it’s sealed.</h2><p>The wax is yours to break in the morning.</p></div>
+        <div class="slipped" aria-hidden="true"><div class="paper" data-sketch="sheet" data-seed="5" data-fill="#F2C4C4" data-scribbled="#DE9090"><p>Didi and I danced in the kitchen while the dal burned.</p></div></div>
+      </div>
+    </section>
 
-  <!-- FOOTER CTA -->
-  <section class="footer-cta">
-    <h2>Start filling your jar.</h2>
-    <p>Join the waitlist — be the first to know when it's ready.</p>
-    <div class="footer-actions">
-      <button class="hero-cta"
-        data-tally-open="ODJ8W8"
-        data-tally-layout="modal"
-        data-tally-emoji-text="👋"
-        data-tally-emoji-animation="wave">
-        Join the Waitlist
-      </button>
-      <a class="share-btn" href="https://wa.me/?text=Check%20out%20My%20Happy%20Jar%20%E2%80%94%20a%20tiny%20app%20to%20collect%20your%20happy%20moments%20every%20day%20%F0%9F%AB%99%20https%3A%2F%2Fmyhappyjar.com" target="_blank" rel="noopener">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-        Share on WhatsApp
-      </a>
-    </div>
-    <p class="share-hint" id="shareHint"></p>
-  </section>
+    <!-- The year, sorted by mood -->
+    <section class="felt">
+      <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="4"></div>
+      <h2 data-arrives><span>Break the seal, and see how your year felt.</span></h2>
+      <p>This made-up year was mostly joyful, and often cozy. Tap a mood to unfold one.</p>
+      <div class="unfolded" aria-live="polite"><div class="paper" data-sketch="sheet" data-seed="7" data-tidy><p>We got the last table.</p></div></div>
+      <div class="columns" data-arrives></div>
+    </section>
 
-  <!-- FOOTER -->
+    <!-- The app -->
+    <section class="app" aria-label="The app">
+      <figure class="pink">
+        <div class="edge" data-sketch="edge" data-fill="#F2C4C4" data-seed="11"></div>
+        <figcaption><h2>Write one small moment.</h2><p>Add a photo or your voice if you like. There’s a question each day if you’re stuck.</p></figcaption>
+        <img src="./images/app-write.webp" width="760" height="1250" loading="lazy" alt="Writing a note in the app: a sheet of pink paper, six moods to choose from, and a button that says Fold into my jar" />
+      </figure>
+      <figure class="blue">
+        <div class="edge" data-sketch="edge" data-fill="#C4D9F2" data-seed="12"></div>
+        <figcaption><h2>Open a few when you need them.</h2><p>Now and then an old one slips out by itself.</p></figcaption>
+        <img src="./images/app-open.webp" width="760" height="1250" loading="lazy" alt="An old note, unfolded in the app, with a photo of two cups of chai taped below it" />
+      </figure>
+      <figure class="green">
+        <div class="edge" data-sketch="edge" data-fill="#C4E8D0" data-seed="13"></div>
+        <figcaption><h2>A new jar for every year.</h2><p>The old ones stay on the shelf, open to read.</p></figcaption>
+        <img src="./images/app-shelf.webp" width="760" height="1250" loading="lazy" alt="The shelf in the app, with a jar for each year" />
+      </figure>
+    </section>
+
+    <!-- Privacy: about the app, not this website -->
+    <section class="private">
+      <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="6"></div>
+      <div class="circle" data-arrives>
+        <img src="./images/jar-night.webp" width="700" height="700" loading="lazy" alt="" />
+        <svg viewBox="0 0 400 420" aria-hidden="true"></svg>
+      </div>
+      <div class="words">
+        <h2 data-arrives><span>Your notes stay on your phone.</span></h2>
+        <p>The app has no account, no cloud and no tracking. Your notes, photos and recordings leave only when you share one or save a backup yourself.</p>
+      </div>
+    </section>
+
+    <!-- Waitlist -->
+    <section class="soon-now">
+      <div class="edge" data-sketch="edge" data-fill="var(--paper)" data-seed="8"></div>
+      <h2 data-arrives><span>Your first jar is nearly ready.</span></h2>
+      <p>Coming soon for iPhone and Android. Leave your email and you’ll hear when it’s out.</p>
+      <!-- When the app is in the stores, the App Store and Google Play buttons go here, in place of the waitlist. -->
+      <div class="actions">
+        <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>
+        <a class="another" href="https://wa.me/?text=Check%20out%20My%20Happy%20Jar%2C%20a%20small%20app%20that%20keeps%20one%20good%20thing%20a%20day%20in%20a%20jar.%20https%3A%2F%2Fmyhappyjar.com" target="_blank" rel="noopener">Tell a friend on WhatsApp</a>
+      </div>
+      <div class="shelf">
+        <img src="./images/jar-full.webp" width="700" height="700" loading="lazy" alt="" />
+        <img src="./images/jar-half.webp" width="700" height="700" loading="lazy" alt="" />
+        <img src="./images/jar-empty.webp" width="700" height="700" loading="lazy" alt="" />
+      </div>
+    </section>
+  </main>
+
   <footer>
-    <div class="nav-logo"><span>🫙</span> My Happy Jar</div>
-    <p>Made with warmth. © 2026</p>
+    <p>Made by <a href="https://hustlemonkey.in" rel="noopener">Hustle Monkey</a></p>
+    <p>This website uses Microsoft Clarity to see how the page is used, and Tally for the waitlist. The app uses neither.</p>
   </footer>
 
-  <script src="./landing-page/index.js"></script>
+  <script src="./landing-page/page.js" defer></script>
 </body>
 </html>
