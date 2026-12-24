@@ -24,6 +24,8 @@ const LID_REACH = 150;
 const ENOUGH = 0.3;
 /** The light crosses the glass once when the jar comes into view. */
 const SWEEP_SECONDS = 1.8;
+/** Now and then the light crosses the glass and the string stirs, so that a resting jar is not a picture. */
+const STIRS_EVERY_MS = 14_000;
 
 const nothing = () => {};
 const NONE: KeepsakeKind[] = [];
@@ -43,6 +45,8 @@ interface LiveJarProps {
   onOpen?: () => void;
   accessibilityHint?: string;
   /** Reports the jar's place on screen whenever it changes. */
+  /** The jar, or the picture that stands in for it, can be seen. */
+  onShown?: () => void;
   onPlaced?: (rect: { x: number; y: number; width: number; height: number }) => void;
   /** Points above this view that the lid may be lifted into. */
   overhead?: number;
@@ -55,7 +59,7 @@ interface LiveJarProps {
  */
 export function LiveJar(props: LiveJarProps) {
   const { keepsakes = NONE, onKeepsake, onTag } = props;
-  const { notes, year, owner = null, onPress, onOpen, accessibilityHint, onPlaced, overhead = 0 } = props;
+  const { notes, year, owner = null, onPress, onOpen, accessibilityHint, onPlaced, onShown, overhead = 0 } = props;
   const reducedMotion = useReducedMotion();
   const root = useRef<View>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -66,6 +70,8 @@ export function LiveJar(props: LiveJarProps) {
   const opacity = useSharedValue(0);
   const opened = useRef<() => void>(nothing);
   opened.current = onOpen ?? nothing;
+  const shown = useRef<() => void>(nothing);
+  shown.current = onShown ?? nothing;
 
   const motion = useRef({
     spin: 0,
@@ -160,7 +166,24 @@ export function LiveJar(props: LiveJarProps) {
     painter.scene.setKeepsakes(keepsakes);
     opacity.value = withTiming(1, { duration: 200 });
     paint();
-  }, [painter, notes, year, name, keepsakes, paint, opacity]);
+    if (jar) shown.current();
+  }, [painter, notes, year, name, keepsakes, paint, opacity, jar]);
+
+  useEffect(() => {
+    if (unavailable) shown.current();
+  }, [unavailable]);
+
+  useEffect(() => {
+    if (!inView || !painter || reducedMotion) return;
+    const timer = setInterval(() => {
+      const m = motion.current;
+      if (m.held || m.frame || m.lidTo !== 0) return;
+      m.sweep = 0;
+      m.lean += 0.16;
+      run();
+    }, STIRS_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [inView, painter, reducedMotion, run]);
 
   // Something new on the string swings until it hangs still.
   const hung = useRef(keepsakes.length);

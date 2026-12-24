@@ -1,11 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { IconButton, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
+import { IconButton, Press, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
+import { Settle } from '../../../components/Settle';
 import { Written } from '../../../components/Written';
+import { arrived } from '../../../services/arrival';
 import { useJarScreen } from '../hooks/useJarScreen';
-import { HEADER_HEIGHT, reportHomeJar } from '../layout';
+import { HEADER_HEIGHT, homeJarLayout, reportHomeJar } from '../layout';
 import { useKeepsakeArrival } from '../../keepsakes';
 import { LiveJar } from './LiveJar';
 import { SlippedNote } from './SlippedNote';
@@ -21,6 +23,8 @@ const EARLY_OPENING_FROM = 5;
 
 export function JarScreen() {
   const router = useRouter();
+  const window = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { colors, spacing } = useTheme();
   const { jar, notes, todayNote, owner, keepsakes, newKeepsake, fullJar, slipped } = useJarScreen();
   useKeepsakeArrival(jar.year, newKeepsake);
@@ -66,9 +70,11 @@ export function JarScreen() {
             style={styles.share}
           />
         )}
-        <Text variant="voice" style={styles.question} accessibilityRole="header">
-          {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
-        </Text>
+        <Settle key={todayNote ? 'kept' : 'asking'}>
+          <Text variant="voice" style={styles.question} accessibilityRole="header">
+            {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
+          </Text>
+        </Settle>
       </View>
 
       <View style={styles.jarArea}>
@@ -80,15 +86,16 @@ export function JarScreen() {
           onKeepsake={openKeepsakes}
           onTag={openSettings}
           onPress={() => setAsked((times) => times + 1)}
-          onOpen={canOpen ? openEarly : undefined}
+          onOpen={openEarly}
           overhead={HEADER_HEIGHT}
           accessibilityHint="Says when the jar opens"
           onPlaced={reportHomeJar}
+          onShown={() => arrived(homeJarLayout(window.width, window.height, insets))}
         />
         {slipped && <SlippedNote key={slipped.id} note={slipped} onPress={openMemory} />}
       </View>
 
-      <Pressable
+      <Press
         onPress={slipped ? openMemory : openEarly}
         disabled={!slipped && !canOpen}
         style={styles.progress}
@@ -109,18 +116,18 @@ export function JarScreen() {
             {slipped ? 'An old one slipped out' : 'Pull the lid to open a little'}
           </Text>
         )}
-      </Pressable>
+      </Press>
 
       <View style={[styles.actions, { paddingHorizontal: spacing.xl }]}>
         {fullJar && (
-          <Pressable onPress={openFullJar} accessibilityRole="button">
+          <Press onPress={openFullJar} accessibilityRole="button">
             <SketchSheet fill={colors.paper} pencil={colors.paperAlt} seed={5} style={styles.opened}>
               <Text variant="body">Your {fullJar.year} jar is full.</Text>
               <Text variant="caption" color={colors.accentWarm}>
                 Break the seal
               </Text>
             </SketchSheet>
-          </Pressable>
+          </Press>
         )}
         <TodaysPaper note={todayNote} onPress={write} />
       </View>

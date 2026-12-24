@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import {
@@ -10,7 +10,8 @@ import {
   type KeepsakeKind,
   type Note,
 } from '@myhappyjar/core';
-import { IconButton, Sketch, SketchBox, SketchSheet, Text, colors } from '@myhappyjar/ui';
+import { IconButton, Sketch, SketchBox, SketchSheet, Text, colors, Press } from '@myhappyjar/ui';
+import { Settle } from '../../components/Settle';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
@@ -73,7 +74,7 @@ export function ShelfScreen() {
           }
         />
         {rowsOf(jars).map((row, index) => (
-          <View key={index} style={styles.row}>
+          <Settle key={index} order={index} style={styles.row}>
             <View style={styles.jars}>
               {row.map(({ jar, notes, keepsakes }) =>
                 jar === null ? (
@@ -120,7 +121,7 @@ export function ShelfScreen() {
                 </View>
               ))}
             </View>
-          </View>
+          </Settle>
         ))}
         <KeepsakesLink onPress={() => router.push('/keepsakes')} />
       </ScrollView>
@@ -130,7 +131,7 @@ export function ShelfScreen() {
 
 function KeepsakesLink({ onPress }: { onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Keepsakes">
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel="Keepsakes">
       <SketchSheet fill={colors.paper} pencil={colors.paperAlt} seed={9} style={styles.keepsakes}>
         <View style={styles.keepsakeWords}>
           <Text variant="body">Keepsakes</Text>
@@ -142,7 +143,7 @@ function KeepsakesLink({ onPress }: { onPress: () => void }) {
           <Sketch key={kind} name={KEEPSAKES[kind].drawing} size={32} wash={KEEPSAKES[kind].tint} />
         ))}
       </SketchSheet>
-    </Pressable>
+    </Press>
   );
 }
 

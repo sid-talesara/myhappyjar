@@ -1,6 +1,6 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { Sketch, SketchBox, colors, seedFrom } from '@myhappyjar/ui';
+import { ScrollView, StyleSheet, Text } from 'react-native';
+import { Sketch, SketchBox, colors, seedFrom, Press } from '@myhappyjar/ui';
 import { STICKERS, stickerFor } from '../../../components/stickers';
 
 interface StickerPickerProps {
@@ -23,7 +23,7 @@ export function StickerPicker({ value, onChange }: StickerPickerProps) {
       {[...unknown, ...STICKERS].map(({ emoji, name, drawing, tint }) => {
         const selected = emoji === value;
         return (
-          <Pressable
+          <Press
             key={emoji}
             onPress={() => {
               onChange(selected ? null : emoji);
@@ -42,7 +42,7 @@ export function StickerPicker({ value, onChange }: StickerPickerProps) {
             >
               {drawing ? <Sketch name={drawing} size={32} wash={tint} /> : <Text style={styles.emoji}>{emoji}</Text>}
             </SketchBox>
-          </Pressable>
+          </Press>
         );
       })}
     </ScrollView>

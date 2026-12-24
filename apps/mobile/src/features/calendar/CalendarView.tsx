@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { NoteRepository, toDateKey, type NoteColor } from '@myhappyjar/core';
 import { Text, colors } from '@myhappyjar/ui';
 import { useDataVersion } from '../../db/changes';
+import { Settle } from '../../components/Settle';
 import { useDb } from '../../providers/DbProvider';
 import { MonthCalendar } from './MonthCalendar';
 import { MonthNavigator } from './MonthNavigator';
@@ -36,12 +37,14 @@ export function CalendarView() {
         onNext={() => turn(1)}
         disableNext={month >= todayKey.slice(0, 7)}
       />
-      <MonthCalendar year={year} month={number} dateKeyColorMap={ofMonth} todayKey={todayKey} />
-      <Text variant="handwritten" color={colors.inkMuted} style={styles.count}>
-        {count === 0
-          ? 'Nothing written here yet.'
-          : `${count} ${count === 1 ? 'good thing' : 'good things'} this month.`}
-      </Text>
+      <Settle key={month}>
+        <MonthCalendar year={year} month={number} dateKeyColorMap={ofMonth} todayKey={todayKey} />
+        <Text variant="handwritten" color={colors.inkMuted} style={styles.count}>
+          {count === 0
+            ? 'Nothing written here yet.'
+            : `${count} ${count === 1 ? 'good thing' : 'good things'} this month.`}
+        </Text>
+      </Settle>
     </View>
   );
 }

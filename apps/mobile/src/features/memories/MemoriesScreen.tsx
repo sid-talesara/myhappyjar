@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Pressable, SectionList, StyleSheet, View } from 'react-native';
+import { SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { describeAge, type Note } from '@myhappyjar/core';
-import { Button, SketchLine, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Button, SketchLine, Text, colors, fontFamilies, Press } from '@myhappyjar/ui';
 import { EmptyDrawing } from '../../components/EmptyDrawing';
 import { MemoryCard } from '../../components/MemoryCard';
+import { Settle } from '../../components/Settle';
+import { Underline } from '../../components/Underline';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { formatMonth } from '../../services/dates';
 import { CalendarView } from '../calendar';
@@ -50,9 +52,13 @@ export function MemoriesScreen() {
               <ModeTab label="Archive" selected={mode === 'archive'} onPress={() => setMode('archive')} />
               <ModeTab label="Calendar" selected={mode === 'calendar'} onPress={() => setMode('calendar')} />
             </View>
-            {mode === 'calendar' && <CalendarView />}
+            {mode === 'calendar' && (
+              <Settle>
+                <CalendarView />
+              </Settle>
+            )}
             {mode === 'today' && today && !today.opened && (
-              <Pressable
+              <Press
                 onPress={() => router.push('/memory')}
                 style={styles.slipped}
                 accessibilityRole="button"
@@ -60,12 +66,12 @@ export function MemoriesScreen() {
               >
                 <FoldedNote mood={today.note.color} size={132} />
                 <Text variant="voice">One slipped out today.</Text>
-              </Pressable>
+              </Press>
             )}
             {mode === 'today' && today?.opened && (
-              <View style={styles.opened}>
+              <Settle style={styles.opened}>
                 <MemoryCard note={today.note} heading={describeAge(today.note.date_key, todayKey)} />
-              </View>
+              </Settle>
             )}
           </>
         }
@@ -74,20 +80,22 @@ export function MemoriesScreen() {
             {section.title}
           </Text>
         )}
-        renderItem={({ item }) => (
-          <View style={styles.item}>
+        renderItem={({ item, index, section }) => (
+          <Settle order={section === sections[0] ? index : Infinity} style={styles.item}>
             <MemoryCard note={item} heading={mode === 'today' ? describeAge(item.date_key, todayKey) : undefined} />
-          </View>
+          </Settle>
         )}
         ListEmptyComponent={
           mode === 'calendar' || (mode === 'today' && today) ? null : (
             <>
               <EmptyDrawing name="openNote" />
-              <Text variant="body" color={colors.inkMuted} style={styles.empty}>
-                {mode === 'archive'
-                  ? 'Notes you open, and every jar you finish, will be kept here by date.'
-                  : 'Moments you open from your jar will gather here, and now and then an old one slips out by itself.'}
-              </Text>
+              <Settle order={2}>
+                <Text variant="body" color={colors.inkMuted} style={styles.empty}>
+                  {mode === 'archive'
+                    ? 'Notes you open, and every jar you finish, will be kept here by date.'
+                    : 'Moments you open from your jar will gather here, and now and then an old one slips out by itself.'}
+                </Text>
+              </Settle>
             </>
           )
         }
@@ -115,15 +123,15 @@ export function MemoriesScreen() {
 
 function ModeTab({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected }}>
+    <Press onPress={onPress} style={styles.tab} accessibilityRole="tab" accessibilityState={{ selected }}>
       <Text
         style={{ fontSize: 15, fontFamily: selected ? fontFamilies.sansMedium : fontFamilies.sans }}
         color={selected ? colors.ink : colors.inkMuted}
       >
         {label}
       </Text>
-      {selected && <SketchLine color={colors.ink} lineWidth={2.4} seed={label.length} style={styles.underline} />}
-    </Pressable>
+      {selected && <Underline seed={label.length} style={styles.underline} />}
+    </Press>
   );
 }
 

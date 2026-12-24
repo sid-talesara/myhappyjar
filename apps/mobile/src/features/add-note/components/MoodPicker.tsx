@@ -1,7 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { NOTE_COLORS, type NoteColorEnum } from '@myhappyjar/core';
-import { Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { Text, colors, fontFamilies, Press } from '@myhappyjar/ui';
 import { FoldedNote } from '../../jar/components/FoldedNote';
 import { MOODS } from '../moods';
 
@@ -25,7 +25,7 @@ export function MoodPicker({ value, onChange, onDark }: MoodPickerProps) {
           const { name } = MOODS[color];
           const selected = color === value;
           return (
-            <Pressable
+            <Press
               key={color}
               onPress={() => {
                 onChange(color);
@@ -47,7 +47,7 @@ export function MoodPicker({ value, onChange, onDark }: MoodPickerProps) {
               >
                 {name}
               </Text>
-            </Pressable>
+            </Press>
           );
         })}
       </View>

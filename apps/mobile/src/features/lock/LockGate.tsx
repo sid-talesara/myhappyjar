@@ -8,6 +8,7 @@ import { Button, Sketch, Text, colors } from '@myhappyjar/ui';
 import { showSlip } from '../../components/Slip';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
+import { arrived } from '../../services/arrival';
 import { eraseEverything } from '../../services/erase';
 import { checkPin, clearPin, PIN_LENGTH } from './pin';
 import { PinPad } from './PinPad';
@@ -47,6 +48,9 @@ export function LockGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   const showLock = enabled && locked;
+  useEffect(() => {
+    if (showLock) arrived();
+  }, [showLock]);
   return (
     <View style={styles.flex}>
       <View

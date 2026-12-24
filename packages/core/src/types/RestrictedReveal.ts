@@ -1,4 +1,4 @@
-/** Why a note was opened early. Earlier versions asked; now nobody has to say. */
+/** What the user needed when they opened a note early. `unasked` when they just opened the jar. */
 export type RevealReasonKey =
   | 'unasked'
   | 'need_comfort'

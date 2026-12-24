@@ -1,13 +1,13 @@
 /**
- * Taking notes out of the jar. The jar tips over, a few folded notes roll out, and the user pulls
- * one open. Like the introduction's `JarPerformance`, it knows nothing about React: it is moved on
+ * Taking notes out of the jar. The jar waits for an answer, tips over, a few folded notes roll out,
+ * and the user pulls one open. Like the introduction's `JarPerformance`, it knows nothing about React: it is moved on
  * by time and by a finger, and answers with what the scene should show.
  */
 import type { SceneView } from '../jar/scene/JarScene';
 import { clamp01, easeInOut, lerp, span } from '../jar/scene/math';
 import { lerpLayout, type JarLayout, type RitualMoment } from '../jar/scene/ritual';
 
-export type OpeningStep = 'tipping' | 'choosing' | 'unfolding' | 'reading';
+export type OpeningStep = 'asking' | 'tipping' | 'choosing' | 'unfolding' | 'reading';
 
 export type OpeningEvent = 'poured' | 'settled' | 'grabbed' | 'crease-opened' | 'unfolded' | 'flat';
 
@@ -36,6 +36,13 @@ export const pouring = ({ width, height }: { width: number; height: number }): J
   const size = Math.min(height * 0.31, width * 0.64);
   return { centerX: width / 2, bottom: height * 0.5, height: size };
 };
+
+/** The open jar, small enough to leave room for a question above it and the answers below. */
+const asking = ({ width, height }: { width: number; height: number }): JarLayout => ({
+  centerX: width / 2,
+  bottom: height * 0.535,
+  height: Math.min(height * 0.29, width * 0.62),
+});
 
 /** The middle of the tipped jar's mouth, in points. */
 export function mouthOf({ centerX, bottom, height }: JarLayout) {
@@ -67,12 +74,11 @@ export class JarOpening {
     private how: { alone?: boolean; still?: boolean } = {},
   ) {
     const { alone, still } = how;
-    this.step = alone ? 'unfolding' : still ? 'choosing' : 'tipping';
-    this.layout = alone ? this.away : still ? pouring(stage) : stage.home;
+    this.step = alone ? 'unfolding' : 'asking';
+    this.layout = alone ? this.away : still ? asking(stage) : stage.home;
     this.from = this.layout;
     this.dusk = still ? 1 : 0;
     this.lid = alone || still ? 2 : 0.62;
-    this.poured = Boolean(still);
   }
 
   private get away(): JarLayout {
@@ -85,8 +91,8 @@ export class JarOpening {
     this.from = this.layout;
   }
 
-  /** Tips the jar once more. */
-  tipAgain() {
+  /** Tips the jar, the first time and every time after. */
+  tip() {
     if (this.how.still) {
       this.go('choosing');
       return;
@@ -162,7 +168,8 @@ export class JarOpening {
 
     const onPage = this.step === 'unfolding' || this.step === 'reading';
     this.lamp = clamp01(this.lamp + (onPage ? elapsed : -elapsed) / 0.8);
-    this.layout = lerpLayout(this.from, onPage ? this.away : pouring(this.stage), easeInOut(clamp01(here / 0.9)));
+    const place = onPage ? this.away : this.step === 'asking' ? asking(this.stage) : pouring(this.stage);
+    this.layout = lerpLayout(this.from, place, easeInOut(clamp01(here / 0.9)));
 
     if (this.step === 'tipping') {
       if (!this.poured && here >= BEATS.pour) {

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { IconButton, Sketch, SketchSheet, Text, colors, fontFamilies } from '@myhappyjar/ui';
+import { IconButton, Press, Sketch, SketchSheet, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { promptById, type Note } from '@myhappyjar/core';
 import { useDb } from '../providers/DbProvider';
 import { formatDate } from '../services/dates';
 import { PhotoPrint } from './PhotoPrint';
+import { Settle } from './Settle';
 import { stickerFor } from './stickers';
 import { takeNoteOut } from './takeNoteOut';
 import { VoicePlayer } from './VoicePlayer';
@@ -69,14 +70,12 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
           />
         </View>
         {held && (
-          <Pressable
-            onPress={() => takeNoteOut(db, note)}
-            style={({ pressed }) => [styles.takeOut, pressed && styles.pressed]}
-            accessibilityRole="button"
-          >
-            <Sketch name="trash" size={22} />
-            <Text variant="caption">Take it out of the jar</Text>
-          </Pressable>
+          <Settle>
+            <Press onPress={() => takeNoteOut(db, note)} style={styles.takeOut} accessibilityRole="button">
+              <Sketch name="trash" size={22} />
+              <Text variant="caption">Take it out of the jar</Text>
+            </Press>
+          </Settle>
         )}
       </SketchSheet>
     </Pressable>
@@ -89,7 +88,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   takeOut: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
-  pressed: { opacity: 0.6 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   dates: { flex: 1 },
   heading: { fontFamily: fontFamilies.sansMedium },

@@ -3,6 +3,7 @@ import { BackHandler, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Sketch, SketchBox, Text, colors } from '@myhappyjar/ui';
+import { SOFT } from '../../../theme/motion';
 
 /** Shown once, when the first note is in the jar and there is something to keep private. */
 export function PrivacySheet({ onDone }: { onDone: () => void }) {
@@ -20,7 +21,7 @@ export function PrivacySheet({ onDone }: { onDone: () => void }) {
   return (
     <View style={styles.root} accessibilityViewIsModal>
       <Animated.View entering={FadeIn.duration(200)} style={styles.scrim} />
-      <Animated.View entering={reducedMotion ? FadeIn : SlideInDown.duration(320)}>
+      <Animated.View entering={reducedMotion ? FadeIn : SlideInDown.duration(320).easing(SOFT)}>
         <SketchBox
           fill={colors.paper}
           radius={22}

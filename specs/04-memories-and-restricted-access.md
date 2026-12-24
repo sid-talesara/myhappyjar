@@ -16,7 +16,7 @@ This feature provides controlled reconnection with past memories before year end
 
 ## Restricted Access Rule
 - Users cannot browse the full current-year jar freely before year end.
-- Users can open a little of it whenever they need to, without giving a reason.
+- Users can open a little of it whenever they need to. The jar asks what for, once, and an answer is never required.
 - Access is limited to 20% of total notes in that jar.
 - The 20% limit is cumulative for the jar, not per session.
 
@@ -24,12 +24,17 @@ This feature provides controlled reconnection with past memories before year end
 ### Step 1: Entry
 - User pulls the lid off the jar on Home
 
-### Step 2: The Jar Tips
-- The jar tips over and up to three folded notes roll out
-- The user is not asked for a reason, and nothing is explained first
-- When there is nothing to share yet, the jar says why in one line
+### Step 2: The Question
+- The open jar asks "What do you need right now?" in its own handwriting
+- Four drawn answers: some comfort, a hard day, to celebrate, some perspective. One tap is enough. "Just open it" skips
+- The answer chooses what rolls out first: loved and cozy notes for comfort, calm and hopeful for a hard day, joyful and hopeful to celebrate, and older ones for perspective. Other notes fill in when there are too few
+- The answer also sets the line that greets the notes, and is kept on the phone with each note that is opened
+- The lid can be pulled from the first day. When there is nothing to share yet, the jar says so kindly in the same scene, says when there will be, and offers to write today's note
 
-### Step 3: Unfolding
+### Step 3: The Jar Tips
+- The jar tips over and up to three folded notes roll out
+
+### Step 4: Unfolding
 - User picks one note and pulls it open by hand; a tap does the same
 - Only notes that are unfolded count toward the 20%; the others go back in
 - The system chooses which notes roll out, and the user chooses among them

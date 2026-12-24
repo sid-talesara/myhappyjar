@@ -78,10 +78,13 @@ describe('early opening', () => {
     const { reveals, jar } = jarWith(25);
     const opened = new Set<number>();
     for (let round = 0; round < 8; round++) {
-      reveals.offer(jar.id).slice(0, 2).forEach((note) => {
-        reveals.open(note);
-        opened.add(note.id);
-      });
+      reveals
+        .offer(jar.id)
+        .slice(0, 2)
+        .forEach((note) => {
+          reveals.open(note);
+          opened.add(note.id);
+        });
     }
     expect(opened.size).toBe(5);
     expect(reveals.allowance(jar.id)).toEqual({ used: 5, cap: 5 });
@@ -112,7 +115,30 @@ describe('early opening', () => {
     const small = jarWith(4);
     expect(small.reveals.offer(small.jar.id)).toEqual([]);
     const recent = jarWith(6, 0);
-    expect(recent.reveals.hasEligible(recent.jar.id)).toBe(false);
+    expect(recent.reveals.offer(recent.jar.id)).toEqual([]);
+    expect(recent.reveals.readyOn(recent.jar.id)).toBe(daysAgo(-2));
+  });
+
+  it('gives notes that suit the reason first, then any others, and remembers the reason', () => {
+    const { jars, notes, reveals } = setup();
+    const jar = jars.create({ year: 2026 });
+    const colors = ['terracotta', 'ecru', ...Array(18).fill('rose')] as const;
+    colors.forEach((color, i) => notes.create({ jar_id: jar.id, date_key: daysAgo(10 + i), text: `n${i}`, color }));
+
+    const comfort = reveals.offer(jar.id, 3, 'need_comfort');
+    expect(
+      comfort
+        .slice(0, 2)
+        .map(({ color }) => color)
+        .sort(),
+    ).toEqual(['ecru', 'terracotta']);
+    expect(comfort[2].color).toBe('rose');
+    reveals.offer(jar.id, 3, 'want_perspective').forEach(({ date_key }) => {
+      expect(date_key < daysAgo(21)).toBe(true);
+    });
+
+    reveals.open(comfort[0], 'need_comfort');
+    expect(reveals.listByJar(jar.id)[0].reason_key).toBe('need_comfort');
   });
 });
 
