@@ -2,7 +2,7 @@
 import { round } from '@scene/ink';
 import { SHAPES } from '@scene/shapes';
 import { NOTE_COLORS, type NoteColorEnum } from './core';
-import { boxPoints, colors, penStroke, scribble, seedFrom, sheetSides, washShape } from './ui';
+import { boxPoints, colors, drawings, penStroke, scribble, seedFrom, sheetSides, washShape, type Drawing, type DrawingName } from './ui';
 
 const INK = colors.ink;
 const path = (d: string, fill: string, more = '') => `<path d="${d}" fill="${fill}" ${more}/>`;
@@ -95,6 +95,18 @@ export function defineShapes() {
 }
 
 export const foldedShape = (mood: NoteColorEnum) => `<svg class="fold" aria-hidden="true"><use href="#fold-${mood}"/></svg>`;
+
+/** Fills an svg with one of the app's own drawings, colored in. */
+export function drawDoodle(svg: SVGElement, name: DrawingName, tint: string) {
+  const { grid, pen, ink, wash, accents = [] }: Drawing = drawings[name];
+  const seed = seedFrom(name);
+  svg.setAttribute('viewBox', `0 0 ${grid} ${grid}`);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML =
+    (wash ? path(washShape(wash, pen), tint, `transform="translate(${pen / 2} ${pen / 2})"`) : '') +
+    accents.map(({ area, fill }) => path(washShape(area, pen / 2), fill)).join('') +
+    path(ink.map((points, i) => penStroke(points, { width: pen, seed: seed + i })).join(''), INK);
+}
 
 /** The lamp's cord with its wooden bead, as in the app's introduction. */
 export function cordAndBead(cord: HTMLElement) {

@@ -78,12 +78,76 @@
         <!-- When the app is in the stores, the App Store and Google Play buttons go here, in place of the waitlist. -->
       </div>
       <button class="skip" type="button">Skip</button>
+      <a class="down" href="#highlights">Or see what’s inside</a>
+    </section>
+
+    <!-- Highlights. They hint at January 1 and don't show it. src/highlights.ts draws and runs them. -->
+    <section class="moods-shown" id="highlights">
+      <div class="edge" data-sketch="edge" data-fill="#F5F0E8" data-seed="4"></div>
+      <h2 data-arrives><span>How it felt decides how it folds.</span></h2>
+      <p>Six feelings, six shapes. Tap one to unfold it.</p>
+      <div class="feelings"></div>
+      <div class="slip" aria-live="polite"><div class="paper" data-sketch="sheet" data-seed="7" data-tidy><p>We got the last table.</p></div></div>
+    </section>
+
+    <section class="asks">
+      <div class="edge" data-sketch="edge" data-fill="#C4E8D0" data-seed="9"></div>
+      <div>
+        <h2 data-arrives><span>Nothing comes to mind? The jar asks.</span></h2>
+        <p>There’s a small question every day, for the days when nothing much seemed to happen.</p>
+        <button class="button pale" type="button" data-sketch="box" data-fill="#FFF8EC"><span>Ask me another</span></button>
+      </div>
+      <div class="slip" aria-live="polite">
+        <div class="paper under-slip" data-sketch="sheet" data-fill="#C4D9F2" data-scribbled="#9DBDE4" data-seed="12" data-tidy aria-hidden="true"></div>
+        <div class="paper" data-sketch="sheet" data-fill="#FFF8EC" data-scribbled="#F0DFC0" data-seed="5" data-tidy><p>What did you eat straight from the packet?</p></div>
+      </div>
+    </section>
+
+    <section class="panels" aria-label="More about the app">
+      <article class="pink">
+        <div class="edge" data-sketch="edge" data-fill="#F2C4C4" data-seed="11"></div>
+        <h2>Tuck in a photo, or your voice.</h2>
+        <div class="kept">
+          <figure><img src="./images/chai.webp" width="720" height="540" loading="lazy" alt="Two clay cups of chai on a black tray" /></figure>
+          <p class="voice" data-sketch="box" data-fill="#FFF8EC"><svg data-drawing="microphone" data-tint="#E58F8F"></svg><svg class="wave" viewBox="0 0 120 34" aria-hidden="true"></svg><span>0:07</span></p>
+        </div>
+      </article>
+      <article class="blue">
+        <div class="edge" data-sketch="edge" data-fill="#C4D9F2" data-seed="12"></div>
+        <h2>Little things turn up on the string.</h2>
+        <div class="string">
+          <svg class="twine" viewBox="0 0 330 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <button type="button" aria-label="The acorn. Push it."><svg data-drawing="acorn" data-tint="#DBA05F"></svg></button>
+          <span><i data-sketch="box" data-fill="#FFF8EC" data-seed="3"><b>?</b></i></span>
+          <span><i data-sketch="box" data-fill="#FFF8EC" data-seed="8"><b>?</b></i></span>
+        </div>
+        <p>The acorn is for your first note. The others, you’ll find out.</p>
+      </article>
+      <article class="yellow">
+        <div class="edge" data-sketch="edge" data-fill="#F5E6A3" data-seed="13"></div>
+        <h2>Sealed on the last night of the year.</h2>
+        <p>What happens when you break it is between you and the jar.</p>
+        <img class="sealed" src="./images/jar-sealed.webp" width="800" height="800" loading="lazy" alt="A jar tagged 2027, its lid closed with a red wax seal" />
+      </article>
+    </section>
+
+    <!-- Privacy: about the app, not this website -->
+    <section class="private">
+      <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="6"></div>
+      <div class="circle" data-arrives>
+        <img src="./images/jar-night.webp" width="800" height="800" loading="lazy" alt="" />
+        <svg viewBox="0 0 400 420" aria-hidden="true"></svg>
+      </div>
+      <div>
+        <h2 data-arrives><span>Your notes stay on your phone.</span></h2>
+        <p>No account, no cloud, no tracking. A note leaves only when you share it or save a backup yourself.</p>
+        <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" data-line="#F5EAD6"><span>Join the waitlist</span></a>
+      </div>
     </section>
 
   </main>
 
   <footer>
-    <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="6"></div>
     <p><a href="https://wa.me/?text=Check%20out%20My%20Happy%20Jar%2C%20a%20small%20app%20that%20keeps%20one%20good%20thing%20a%20day%20in%20a%20jar.%20https%3A%2F%2Fmyhappyjar.com" target="_blank" rel="noopener">Tell a friend on WhatsApp</a></p>
     <p>Made by <a href="https://hustlemonkey.in" rel="noopener">Hustle Monkey</a></p>
     <p>This website uses Microsoft Clarity to see how the page is used, and Tally for the waitlist. The app uses neither.</p>
