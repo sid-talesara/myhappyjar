@@ -1,8 +1,8 @@
 /**
- * 60 warm, inquisitive prompts for the daily note composer.
- * These are seeded on install and shown as optional inspiration.
+ * The first 60 prompts. They are no longer asked, but notes written to them store their
+ * position here (from 1), so this list must never change.
  */
-export const DEFAULT_PROMPTS: string[] = [
+export const EARLIER_PROMPTS: string[] = [
   // Everyday joy
   'What small thing made you smile today?',
   'What moment today felt just right?',
@@ -79,18 +79,3 @@ export const DEFAULT_PROMPTS: string[] = [
   'What is something about your life right now that your younger self would be happy about?',
   'What is something simple that you have today that feels like enough?',
 ];
-
-/**
- * The prompt for a given day. Ids are 1-based positions in DEFAULT_PROMPTS and are
- * stored on notes, so only ever append to that list.
- */
-export function promptForDay(dateKey: string): { id: number; text: string } {
-  const dayNumber = Math.floor(Date.parse(`${dateKey}T00:00:00Z`) / 86_400_000);
-  // 7 is coprime with 60, so all prompts appear once before any repeats.
-  const index = (dayNumber * 7) % DEFAULT_PROMPTS.length;
-  return { id: index + 1, text: DEFAULT_PROMPTS[index] };
-}
-
-export function promptById(id: number | null): string | null {
-  return id === null ? null : (DEFAULT_PROMPTS[id - 1] ?? null);
-}

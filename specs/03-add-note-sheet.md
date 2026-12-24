@@ -53,7 +53,7 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 - The sheet should open with smooth layered motion.
 - The note should feel like a piece of paper, not a plain card.
 - The user should not need to fill every field to save.
-- Prompt can be ignored without friction.
+- Prompt can be ignored without friction, swapped for another, or made gentler on a rough day.
 - Text should remain the main input; attachments are secondary enrichments.
 
 ## Save Ritual Sequence
