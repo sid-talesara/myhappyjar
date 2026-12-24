@@ -1,7 +1,8 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
+import type { ExpoWebGLRenderingContext } from 'expo-gl';
+import { GLSurface } from '../../../components/GLSurface';
 import { easeOut, clamp01 } from '../../jar/scene/math';
 import { BLANK, Darkroom, loadPicture, type PrintView } from '../darkroom/Darkroom';
 import { FILMS, filmAt } from '../darkroom/films';
@@ -158,7 +159,7 @@ export const DevelopingPhoto = forwardRef<DevelopingHandle, DevelopingPhotoProps
         onAccessibilityAction={({ nativeEvent }) => change(nativeEvent.actionName === 'increment' ? 1 : -1)}
         testID="developing-photo"
       >
-        <GLView style={StyleSheet.absoluteFill} msaaSamples={0} onContextCreate={start} pointerEvents="none" />
+        <GLSurface style={StyleSheet.absoluteFill} msaaSamples={0} onContextCreate={start} pointerEvents="none" />
       </View>
     </GestureDetector>
   );

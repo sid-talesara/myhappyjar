@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { PixelRatio, Platform, StyleSheet, type LayoutChangeEvent } from 'react-native';
-import { GLView, type ExpoWebGLRenderingContext } from 'expo-gl';
+import type { ExpoWebGLRenderingContext } from 'expo-gl';
 import { colors } from '@myhappyjar/ui';
 import type { Note } from '@myhappyjar/core';
+import { GLSurface } from '../../../components/GLSurface';
 import { JarScene, parseColor, type NoteLook, type SceneView } from '../scene/JarScene';
 import { shapeIndex } from '../scene/shapes';
 
@@ -69,7 +70,7 @@ export function JarCanvas({ onReady, onUnavailable }: JarCanvasProps) {
   }, []);
 
   return (
-    <GLView
+    <GLSurface
       style={StyleSheet.absoluteFill}
       msaaSamples={4}
       onContextCreate={start}
