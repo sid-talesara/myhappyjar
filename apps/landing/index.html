@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>My Happy Jar: one good thing a day, kept in a jar</title>
-  <meta name="description" content="Write down one good thing a day, fold it, and let it fall into your jar. On January 1, open the whole year. Coming soon for iPhone and Android." />
+  <meta name="description" content="Write down one good thing a day, fold it, and let it fall into your jar. Then wait for January 1. Coming soon for iPhone and Android." />
   <link rel="canonical" href="https://myhappyjar.com" />
 
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://myhappyjar.com" />
   <meta property="og:title" content="My Happy Jar: one good thing a day, kept in a jar" />
-  <meta property="og:description" content="Write down one good thing a day, fold it, and let it fall into your jar. On January 1, open the whole year. Coming soon for iPhone and Android." />
+  <meta property="og:description" content="Write down one good thing a day, fold it, and let it fall into your jar. Then wait for January 1. Coming soon for iPhone and Android." />
   <meta property="og:image" content="https://www.myhappyjar.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -33,12 +33,10 @@
 </head>
 <body>
   <main>
-    <!-- One visit to the jar, from the lamp to the circle. src/visit.ts runs it, and data-part says where it is. -->
+    <!-- One note goes in, and the rest is left for the app. src/visit.ts runs it, and data-part says where it is. -->
     <section class="visit" data-part="light" data-clarity-mask="true" aria-label="Try the jar">
       <canvas aria-hidden="true"></canvas>
       <div class="dark"></div>
-      <div class="fallers" aria-hidden="true"></div>
-      <svg class="drawing" aria-hidden="true"><path class="chalk" /><g class="cloud"></g></svg>
       <button class="hand" type="button"></button>
 
       <header>
@@ -57,14 +55,6 @@
         <p class="under"></p>
       </div>
 
-      <form class="tag">
-        <div class="card" data-sketch="tag" data-seed="4">
-          <input id="owner" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="The name on the tag" />
-          <span class="year">2027</span>
-        </div>
-        <button class="button pale" type="submit" data-sketch="box" data-fill="#F5E8D1"><span>Tie it on</span></button>
-      </form>
-
       <form class="composer">
         <div class="paper" data-sketch="sheet" data-seed="3" data-tidy>
           <textarea id="moment" rows="3" maxlength="150" enterkeyhint="done" placeholder="The dog next door remembered me." aria-label="What made you smile today?"></textarea>
@@ -82,64 +72,19 @@
         <p class="aside">What you write here isn’t sent or saved.</p>
       </form>
 
-      <div class="passing-by">
-        <p class="count"></p>
-        <button class="button passing" type="button" data-sketch="box" data-fill="#AE5229"><span>Press and hold</span></button>
-      </div>
-
-      <button class="seal" type="button" aria-label="Break the seal"></button>
-      <div class="poured-notes"></div>
-      <div class="found">
-        <div class="paper" data-sketch="sheet" data-seed="5" data-tidy><p></p></div>
-        <button class="button pale" type="button" data-sketch="box" data-fill="#F5E8D1"><span>Put it back</span></button>
-      </div>
-
       <div class="ending">
-        <p class="whose">Your first jar is nearly ready.</p>
         <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229"><span>Join the waitlist</span></a>
-        <p class="aside">Coming soon for iPhone and Android.</p>
+        <p class="aside">Coming soon for iPhone and Android.<br />No account. Your notes stay on your phone.</p>
+        <!-- When the app is in the stores, the App Store and Google Play buttons go here, in place of the waitlist. -->
       </div>
-      <button class="skip" type="button">Skip to the end</button>
+      <button class="skip" type="button">Skip</button>
     </section>
 
-    <!-- The app -->
-    <section class="app" aria-label="The app">
-      <figure class="pink">
-        <div class="edge" data-sketch="edge" data-fill="#F2C4C4" data-seed="11"></div>
-        <figcaption><h2>Write one small moment.</h2><p>Add a photo or your voice if you like. There’s a question each day if you’re stuck.</p></figcaption>
-        <img src="./images/app-write.webp" width="760" height="1250" loading="lazy" alt="Writing a note in the app: a sheet of pink paper, six moods to choose from, and a button that says Fold into my jar" />
-      </figure>
-      <figure class="blue">
-        <div class="edge" data-sketch="edge" data-fill="#C4D9F2" data-seed="12"></div>
-        <figcaption><h2>Open a few when you need them.</h2><p>Now and then an old one slips out by itself.</p></figcaption>
-        <img src="./images/app-open.webp" width="760" height="1250" loading="lazy" alt="An old note, unfolded in the app, with a photo of two cups of chai taped below it" />
-      </figure>
-      <figure class="green">
-        <div class="edge" data-sketch="edge" data-fill="#C4E8D0" data-seed="13"></div>
-        <figcaption><h2>A new jar for every year.</h2><p>The old ones stay on the shelf, open to read.</p></figcaption>
-        <img src="./images/app-shelf.webp" width="760" height="1250" loading="lazy" alt="The shelf in the app, with a jar for each year" />
-      </figure>
-    </section>
-
-    <!-- Waitlist -->
-    <section class="soon-now">
-      <div class="edge" data-sketch="edge" data-fill="var(--paper)" data-seed="8"></div>
-      <h2>Start with one good thing.</h2>
-      <p>Coming soon for iPhone and Android. No account, and your notes stay on your phone.</p>
-      <!-- When the app is in the stores, the App Store and Google Play buttons go here, in place of the waitlist. -->
-      <div class="actions">
-        <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>
-        <a class="another" href="https://wa.me/?text=Check%20out%20My%20Happy%20Jar%2C%20a%20small%20app%20that%20keeps%20one%20good%20thing%20a%20day%20in%20a%20jar.%20https%3A%2F%2Fmyhappyjar.com" target="_blank" rel="noopener">Tell a friend on WhatsApp</a>
-      </div>
-      <div class="shelf">
-        <img src="./images/jar-full.webp" width="700" height="700" loading="lazy" alt="" />
-        <img src="./images/jar-half.webp" width="700" height="700" loading="lazy" alt="" />
-        <img src="./images/jar-empty.webp" width="700" height="700" loading="lazy" alt="" />
-      </div>
-    </section>
   </main>
 
   <footer>
+    <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="6"></div>
+    <p><a href="https://wa.me/?text=Check%20out%20My%20Happy%20Jar%2C%20a%20small%20app%20that%20keeps%20one%20good%20thing%20a%20day%20in%20a%20jar.%20https%3A%2F%2Fmyhappyjar.com" target="_blank" rel="noopener">Tell a friend on WhatsApp</a></p>
     <p>Made by <a href="https://hustlemonkey.in" rel="noopener">Hustle Monkey</a></p>
     <p>This website uses Microsoft Clarity to see how the page is used, and Tally for the waitlist. The app uses neither.</p>
   </footer>

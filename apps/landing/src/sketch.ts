@@ -40,29 +40,7 @@ function edge(w: number, _h: number, { fill, line }: DOMStringMap, seed: number)
   return path(`${area}L${w + 8} 24Z`, fill ?? 'currentColor') + path(top, line ?? INK);
 }
 
-/** The paper tag that hangs from the jar. */
-function tag(w: number, h: number, _wants: DOMStringMap, seed: number) {
-  const cut = w * 0.24;
-  const corners = [cut, 3, w - cut, 5, w - 3, cut, w - 7, h - 4, 8, h - 2, 3, cut + 6];
-  // Each corner twice, so that it stays sharp.
-  const points = [];
-  for (let i = 0; i <= corners.length; i += 2) {
-    const [x, y] = [corners[i % corners.length], corners[(i + 1) % corners.length]];
-    points.push(x, y, x, y);
-  }
-  const hole = Array.from({ length: 11 }, (_, i) => (i / 10) * Math.PI * 2).flatMap((a) => [
-    w / 2 + Math.cos(a) * 11,
-    30 + Math.sin(a) * 10.5,
-  ]);
-  return (
-    path(washShape(points, 4), '#FBF3E2') +
-    path(penStroke(points, { width: 1.8, seed }), INK) +
-    path(washShape(hole, 2), '#3A2F26') +
-    path(penStroke(hole, { width: 4, seed: 2, closed: true }), '#C4673A')
-  );
-}
-
-const KINDS = { box, sheet, edge, tag } as const;
+const KINDS = { box, sheet, edge } as const;
 
 /** What each element asked for. Taken off the element, because Tally sends a button's data attributes along with its form. */
 const asked = new WeakMap<HTMLElement, DOMStringMap>();

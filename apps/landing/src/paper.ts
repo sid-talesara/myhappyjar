@@ -1,22 +1,16 @@
-/** Pictures of the visitor's handwriting, for the jar's scene to put on its paper. */
-import { NAME_SHAPE } from '@scene/shaders';
+/** A picture of the visitor's note, for the jar's scene to put on the paper that folds. */
 import type { NoteColorEnum } from './core';
 import { colors, penStroke, scribble } from './ui';
 
 /** The page that folds, in points. Its shape is the app's. */
 const PAGE = { width: 440, height: 233, density: 2 };
 
-function surface(width: number, height: number) {
-  const canvas = document.createElement('canvas');
-  Object.assign(canvas, { width: width * PAGE.density, height: height * PAGE.density });
-  const pen = canvas.getContext('2d')!;
-  pen.scale(PAGE.density, PAGE.density);
-  return { canvas, pen };
-}
-
 export function drawPage(mood: NoteColorEnum, text: string): HTMLCanvasElement {
-  const { width, height } = PAGE;
-  const { canvas, pen } = surface(width, height);
+  const { width, height, density } = PAGE;
+  const canvas = document.createElement('canvas');
+  Object.assign(canvas, { width: width * density, height: height * density });
+  const pen = canvas.getContext('2d')!;
+  pen.scale(density, density);
   pen.fillStyle = colors.noteColors[mood];
   pen.fillRect(0, 0, width, height);
   pen.save();
@@ -46,21 +40,5 @@ export function drawPage(mood: NoteColorEnum, text: string): HTMLCanvasElement {
     pen.fillStyle = colors.ink;
     pen.fillText(lines[i] ?? '', 25, y - 9);
   }
-  return canvas;
-}
-
-export function drawName(name: string): HTMLCanvasElement {
-  const width = 260;
-  const height = width * NAME_SHAPE;
-  const { canvas, pen } = surface(width, height);
-  pen.fillStyle = '#fff';
-  pen.fillRect(0, 0, width, height);
-  pen.fillStyle = '#000';
-  pen.textAlign = 'center';
-  pen.textBaseline = 'middle';
-  let size = 84;
-  do pen.font = `${(size -= 4)}px Hand, cursive`;
-  while (pen.measureText(name).width > width - 24 && size > 20);
-  pen.fillText(name, width / 2, height / 2);
   return canvas;
 }
