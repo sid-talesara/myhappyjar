@@ -62,6 +62,12 @@ export function JarScreen() {
             {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </Text>
         </View>
+        <Settle key={todayNote ? 'kept' : 'asking'}>
+          <Text variant="voice" style={styles.question} accessibilityRole="header">
+            {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
+          </Text>
+        </Settle>
+        {/* After the title, whose text would otherwise lie over it on phones and take its touches. */}
         {notes.length > 0 && (
           <IconButton
             icon="share"
@@ -71,11 +77,6 @@ export function JarScreen() {
             style={styles.share}
           />
         )}
-        <Settle key={todayNote ? 'kept' : 'asking'}>
-          <Text variant="voice" style={styles.question} accessibilityRole="header">
-            {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
-          </Text>
-        </Settle>
       </View>
 
       <View style={styles.jarArea}>

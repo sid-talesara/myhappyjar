@@ -10,14 +10,18 @@ interface PhotoPrintProps {
   /** Turns the photo into place as it arrives. */
   landing?: boolean;
   onRemove?: () => void;
+  /** The photo is showing at its own shape, or turned out to be gone. */
+  onReady?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
 /** A photo as a small print, taped down a little crooked. Each keeps its own angle. */
-export function PhotoPrint({ source, accessibilityLabel, landing = false, onRemove, style }: PhotoPrintProps) {
+export function PhotoPrint({ source, accessibilityLabel, landing = false, onRemove, onReady, style }: PhotoPrintProps) {
   const uri = mediaUri(source);
   const [ratio, setRatio] = useState(4 / 3);
   const [missing, setMissing] = useState(false);
+  const [measured, setMeasured] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const seed = seedFrom(source);
   const lean = Math.round(seed * 10) % 2 === 0 ? 1 : -1;
   const tilt = lean * (1.6 + (seed % 1.4));
@@ -39,15 +43,27 @@ export function PhotoPrint({ source, accessibilityLabel, landing = false, onRemo
   useEffect(() => {
     let current = true;
     setMissing(false);
+    setMeasured(false);
+    setLoaded(false);
     Image.getSize(
       uri,
-      (width, height) => current && setRatio(Math.min(1.8, Math.max(0.8, width / height))),
+      (width, height) => {
+        if (!current) return;
+        setRatio(Math.min(1.8, Math.max(0.8, width / height)));
+        setMeasured(true);
+      },
       () => current && setMissing(true),
     );
     return () => {
       current = false;
     };
   }, [uri]);
+
+  const ready = missing || (measured && loaded);
+  useEffect(() => {
+    if (ready) onReady?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   if (missing && !onRemove) {
     return (
@@ -58,7 +74,14 @@ export function PhotoPrint({ source, accessibilityLabel, landing = false, onRemo
   }
   return (
     <Animated.View style={[styles.print, ratio === 1 && styles.instant, style, printStyle]}>
-      <Image source={{ uri }} style={[styles.photo, { aspectRatio: ratio }]} accessibilityLabel={accessibilityLabel} />
+      <Image
+        source={{ uri }}
+        style={[styles.photo, { aspectRatio: ratio }]}
+        onLoad={() => setLoaded(true)}
+        // Android fades photos in after they load, which a picture taken right away would catch halfway.
+        fadeDuration={onReady ? 0 : undefined}
+        accessibilityLabel={accessibilityLabel}
+      />
       <View style={[styles.tapeSpot, { transform: [{ rotate: `${-lean * 5}deg` }] }]} pointerEvents="none">
         <SketchBox fill="rgba(226, 203, 160, 0.82)" radius={2} seed={seed} style={styles.tape} />
       </View>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import {
   RecordingPresets,
@@ -81,6 +81,15 @@ export function useAttaching({ onImage, onAudio }: AttachingOptions) {
   useEffect(() => {
     if (recording && seconds >= MAX_SECONDS) void stopRecording();
   }, [recording, seconds, stopRecording]);
+
+  // Phones turn the microphone off for an app that is not on screen, which would record silence.
+  useEffect(() => {
+    if (!recording) return;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void stopRecording();
+    });
+    return () => subscription.remove();
+  }, [recording, stopRecording]);
 
   return { recording, seconds, pickImage, startRecording, stopRecording };
 }

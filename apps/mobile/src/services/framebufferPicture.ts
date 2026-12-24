@@ -21,7 +21,9 @@ export async function framebufferPicture(
   // this, the framebuffer does not exist yet and the snapshot is taken of the screen instead.
   gl.flushEXP();
   const rect = { x: 0, y: 0, width, height };
-  const { localUri } = await GLView.takeSnapshotAsync(gl, { framebuffer, rect, format, compress });
+  // An option that is there but undefined closes the whole app on Android, so it has to be left out.
+  const options = compress === undefined ? { framebuffer, rect, format } : { framebuffer, rect, format, compress };
+  const { localUri } = await GLView.takeSnapshotAsync(gl, options);
   return localUri.startsWith('file://') ? localUri : `file://${localUri}`;
 }
 

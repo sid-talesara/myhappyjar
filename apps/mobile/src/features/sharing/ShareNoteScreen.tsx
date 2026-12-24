@@ -34,14 +34,32 @@ export function ShareNoteScreen({ noteId }: { noteId: number }) {
   const note = useMemo(() => findOpenNote(db, noteId), [db, noteId]);
   const [withDate, setWithDate] = useState(true);
   const [withPhoto, setWithPhoto] = useState(true);
+  const [photoReady, setPhotoReady] = useState(false);
   if (!note) return <Redirect href="/memories" />;
 
+  const showPhoto = (on: boolean) => {
+    setPhotoReady(false);
+    setWithPhoto(on);
+  };
   const choices: ShareChoice[] = [{ label: 'Show the date', value: withDate, onChange: setWithDate }];
-  if (note.image_uri) choices.push({ label: 'Show the photo', value: withPhoto, onChange: setWithPhoto });
+  if (note.image_uri) choices.push({ label: 'Show the photo', value: withPhoto, onChange: showPhoto });
 
   return (
-    <ShareScreen title="Share this note" fileName="note" choices={choices}>
-      {(width) => <NoteCard note={note} width={width} withDate={withDate} withPhoto={withPhoto} />}
+    <ShareScreen
+      title="Share this note"
+      fileName="note"
+      choices={choices}
+      ready={!note.image_uri || !withPhoto || photoReady}
+    >
+      {(width) => (
+        <NoteCard
+          note={note}
+          width={width}
+          withDate={withDate}
+          withPhoto={withPhoto}
+          onPhoto={() => setPhotoReady(true)}
+        />
+      )}
     </ShareScreen>
   );
 }
@@ -51,9 +69,10 @@ interface NoteCardProps {
   width: number;
   withDate: boolean;
   withPhoto: boolean;
+  onPhoto: () => void;
 }
 
-function NoteCard({ note, width, withDate, withPhoto }: NoteCardProps) {
+function NoteCard({ note, width, withDate, withPhoto, onPhoto }: NoteCardProps) {
   const { typeScale } = useTheme();
   const sticker = note.emoji ? stickerFor(note.emoji) : undefined;
   const photo = withPhoto ? note.image_uri : null;
@@ -70,7 +89,14 @@ function NoteCard({ note, width, withDate, withPhoto }: NoteCardProps) {
           seed={note.id}
           style={[styles.note, { minHeight: width * 0.66 }]}
         >
-          {photo && <PhotoPrint source={photo} accessibilityLabel="Photo from this day" style={styles.photo} />}
+          {photo && (
+            <PhotoPrint
+              source={photo}
+              accessibilityLabel="Photo from this day"
+              onReady={onPhoto}
+              style={styles.photo}
+            />
+          )}
           <Text
             variant="note"
             style={{

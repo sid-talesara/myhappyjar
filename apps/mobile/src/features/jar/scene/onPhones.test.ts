@@ -77,5 +77,7 @@ it('draws the picture of a jar that is shared', async () => {
   jest.mocked(GLView.takeSnapshotAsync).mockResolvedValue({ localUri: 'file:///cache/jar.png' } as never);
   const request = { looks: [look], year: 2026, name: null, keepsakes: [], width: 300, height: 290, scale: 3 };
   await expect(drawPortrait(request)).resolves.toBe('file:///cache/jar.png');
+  // Android closes the app when it meets an option without a value.
+  expect(Object.values(jest.mocked(GLView.takeSnapshotAsync).mock.calls[0][1]!)).not.toContain(undefined);
   expect(jest.mocked(gl.blitFramebuffer).mock.calls[0].slice(0, 8)).toEqual([0, 0, 1800, 1740, 0, 0, 900, 870]);
 });
