@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
@@ -8,6 +7,7 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { showSlip } from '../../../components/Slip';
+import { pickPhoto } from '../../../services/pickPhoto';
 import { setAudioUse } from '../../../services/sound';
 
 export const MAX_SECONDS = 60;
@@ -36,9 +36,9 @@ export function useAttaching({ onImage, onAudio }: AttachingOptions) {
 
   const pickImage = async (): Promise<boolean> => {
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
-      if (result.canceled) return false;
-      onImage(result.assets[0].uri);
+      const photo = await pickPhoto(0.7);
+      if (!photo) return false;
+      onImage(photo);
       return true;
     } catch {
       showSlip('That photo could not be added', 'Try another one, or save your note without it.');

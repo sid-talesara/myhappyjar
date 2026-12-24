@@ -61,6 +61,8 @@ export function JarCanvas({ onReady, onUnavailable }: JarCanvasProps) {
       };
       callbacks.current.onReady({ scene, paint });
     } catch (error) {
+      // The screen was left while the scene was being made. Coming back starts a new one.
+      if (gl.isContextLost() !== false) return;
       console.warn('The 3D jar is unavailable', error);
       callbacks.current.onUnavailable();
     }

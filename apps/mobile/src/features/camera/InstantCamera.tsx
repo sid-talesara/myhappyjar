@@ -22,12 +22,12 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as ImagePicker from 'expo-image-picker';
 import { Button, IconButton, SketchBox, Text, colors } from '@myhappyjar/ui';
 import { useScreenSize } from '../../hooks/useScreenSize';
 import { showSlip } from '../../components/Slip';
 import { ExpoHaptics, touch } from '../../services/haptics';
 import { deleteTemporary } from '../../services/media';
+import { pickPhoto } from '../../services/pickPhoto';
 import { CHALK, QUIET_CHALK } from '../../theme/lamp';
 import { SETTLE_MS, SOFT, SWAP_MS } from '../../theme/motion';
 import { CameraBody } from './components/CameraBody';
@@ -157,9 +157,10 @@ export function InstantCamera({ onKeep, onClose }: InstantCameraProps) {
   const choose = async () => {
     if (stage !== 'aiming') return;
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
-      if (result.canceled || !mounted.current) return;
-      void develop('library', async () => result.assets[0].uri);
+      const photo = await pickPhoto(1);
+      if (!photo) return;
+      if (mounted.current) void develop('library', async () => photo);
+      else deleteTemporary(photo);
     } catch {
       showSlip('That photo could not be opened', 'Try another one.');
     }
