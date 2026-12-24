@@ -40,7 +40,29 @@ function edge(w: number, _h: number, { fill, line }: DOMStringMap, seed: number)
   return path(`${area}L${w + 8} 24Z`, fill ?? 'currentColor') + path(top, line ?? INK);
 }
 
-const KINDS = { box, sheet, edge } as const;
+/** The paper tag that hangs from the jar. */
+function tag(w: number, h: number, _wants: DOMStringMap, seed: number) {
+  const cut = w * 0.24;
+  const corners = [cut, 3, w - cut, 5, w - 3, cut, w - 7, h - 4, 8, h - 2, 3, cut + 6];
+  // Each corner twice, so that it stays sharp.
+  const points = [];
+  for (let i = 0; i <= corners.length; i += 2) {
+    const [x, y] = [corners[i % corners.length], corners[(i + 1) % corners.length]];
+    points.push(x, y, x, y);
+  }
+  const hole = Array.from({ length: 11 }, (_, i) => (i / 10) * Math.PI * 2).flatMap((a) => [
+    w / 2 + Math.cos(a) * 11,
+    30 + Math.sin(a) * 10.5,
+  ]);
+  return (
+    path(washShape(points, 4), '#FBF3E2') +
+    path(penStroke(points, { width: 1.8, seed }), INK) +
+    path(washShape(hole, 2), '#3A2F26') +
+    path(penStroke(hole, { width: 4, seed: 2, closed: true }), '#C4673A')
+  );
+}
+
+const KINDS = { box, sheet, edge, tag } as const;
 
 /** What each element asked for. Taken off the element, because Tally sends a button's data attributes along with its form. */
 const asked = new WeakMap<HTMLElement, DOMStringMap>();
@@ -95,3 +117,17 @@ export function defineShapes() {
 }
 
 export const foldedShape = (mood: NoteColorEnum) => `<svg class="fold" aria-hidden="true"><use href="#fold-${mood}"/></svg>`;
+
+/** The lamp's cord with its wooden bead, as in the app's introduction. */
+export function cordAndBead(cord: HTMLElement) {
+  const length = 420;
+  const x = 30;
+  const bead = boxPoints(26, 32, 13, 1, 4).map((v, i) => (i % 2 ? v + length : v + x - 13));
+  cord.innerHTML =
+    `<svg width="60" height="${length + 40}" viewBox="0 0 60 ${length + 40}" aria-hidden="true">` +
+    path(penStroke([x, 0, x - 1.5, length * 0.4, x + 1, length * 0.8, x, length + 1], { width: 1.8, seed: 3 }), '#CDB795') +
+    path(washShape(bead, 3), '#E0A85B') +
+    path(penStroke(bead, { width: 2, seed: 5, closed: true }), '#F5E8D1') +
+    path(penStroke([x - 7, length + 12, x, length + 15, x + 7, length + 12], { width: 1.2, seed: 6 }), '#7A4E1E') +
+    '</svg>';
+}

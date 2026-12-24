@@ -1,16 +1,35 @@
 {
   "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "types": [],
     "noEmit": true,
     "paths": {
-      "@myhappyjar/core": ["./core.ts"],
-      "@myhappyjar/ui": ["./ui.ts"],
-      "@scene/*": ["../../mobile/src/features/jar/scene/*"],
-      "@sketch/*": ["../../../packages/ui/src/sketch/*"],
-      "@tokens/*": ["../../../packages/ui/src/tokens/*"]
+      "@myhappyjar/core": [
+        "./core.ts"
+      ],
+      "@myhappyjar/ui": [
+        "./ui.ts"
+      ],
+      "@scene/*": [
+        "../../mobile/src/features/jar/scene/*"
+      ],
+      "@sketch/*": [
+        "../../../packages/ui/src/sketch/*"
+      ],
+      "@tokens/*": [
+        "../../../packages/ui/src/tokens/*"
+      ],
+      "@features/*": [
+        "../../mobile/src/features/*"
+      ]
     }
   },
-  "include": ["."]
+  "include": [
+    "."
+  ]
 }

@@ -19,7 +19,7 @@
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary_large_image" />
 
-  <meta name="theme-color" content="#F5E6A3" />
+  <meta name="theme-color" content="#2A2019" />
   <link rel="icon" type="image/png" href="./images/icon.png" />
   <link rel="apple-touch-icon" href="./images/icon.png" />
 
@@ -33,74 +33,73 @@
 </head>
 <body>
   <main>
-    <!-- Write a note and fold it in -->
-    <section class="today">
+    <!-- One visit to the jar, from the lamp to the circle. src/visit.ts runs it, and data-part says where it is. -->
+    <section class="visit" data-part="light" data-clarity-mask="true" aria-label="Try the jar">
+      <canvas aria-hidden="true"></canvas>
+      <div class="dark"></div>
+      <div class="fallers" aria-hidden="true"></div>
+      <svg class="drawing" aria-hidden="true"><path class="chalk" /><g class="cloud"></g></svg>
+      <button class="hand" type="button"></button>
+
       <header>
         <a class="logo" href="./"><img src="./images/logo.webp" alt="" width="31" height="40" /><span>My Happy Jar</span></a>
-        <a class="button small" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>
+        <a class="button small" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229"><span>Join the waitlist</span></a>
       </header>
-      <canvas aria-hidden="true"></canvas>
 
-      <div class="pitch">
+      <div class="opening">
         <h1>One good thing a day, kept in a jar.</h1>
-        <p>Write it down, fold it up, let it fall in. On January 1, open the whole year.</p>
-        <p class="soon">Coming soon for iPhone and Android.</p>
+        <p class="hint">It’s dark in here. Pull the cord.</p>
+      </div>
+      <button class="cord" type="button" aria-label="Pull the lamp’s cord"></button>
+
+      <div class="words" aria-live="polite">
+        <p class="line"></p>
+        <p class="under"></p>
       </div>
 
-      <div class="slot">
-        <img class="jar" src="./images/jar.webp" width="900" height="900" fetchpriority="high" alt="A glass jar, drawn in ink, half full of small folded paper stars, houses, hearts, leaves, boats and moons" />
-      </div>
-
-      <div class="note">
-        <form data-clarity-mask="true">
-          <label class="question" for="moment">What made you smile today?</label>
-          <div class="paper" data-sketch="sheet" data-seed="3">
-            <textarea id="moment" rows="3" maxlength="150" placeholder="The dog next door remembered me."></textarea>
-          </div>
-          <fieldset class="moods">
-            <legend>How did it feel?</legend>
-            <label><input type="radio" name="mood" value="cream" checked /><span>Joyful</span></label>
-            <label><input type="radio" name="mood" value="ecru" /><span>Cozy</span></label>
-            <label><input type="radio" name="mood" value="terracotta" /><span>Loved</span></label>
-            <label><input type="radio" name="mood" value="honey" /><span>Calm</span></label>
-            <label><input type="radio" name="mood" value="dusk" /><span>Hopeful</span></label>
-            <label><input type="radio" name="mood" value="rose" /><span>Dreamy</span></label>
-          </fieldset>
-          <button class="button" type="submit" data-sketch="box" data-fill="#AE5229"><span>Fold it into the jar</span></button>
-          <p class="small">Only a try. What you write isn’t sent or saved.</p>
-        </form>
-        <div class="kept" hidden>
-          <h2 tabindex="-1">There. That one’s in.</h2>
-          <p>This jar forgets when you close the page. Yours will keep one for every day of the year.</p>
-          <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>
-          <button class="another" type="button">Fold another</button>
+      <form class="tag">
+        <div class="card" data-sketch="tag" data-seed="4">
+          <input id="owner" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" aria-label="The name on the tag" />
+          <span class="year">2027</span>
         </div>
-      </div>
-    </section>
+        <button class="button pale" type="submit" data-sketch="box" data-fill="#F5E8D1"><span>Tie it on</span></button>
+      </form>
 
-    <!-- A year, filled by scrolling -->
-    <section class="year">
-      <div class="edge" data-sketch="edge" data-fill="#F5F0E8" data-seed="2"></div>
-      <div class="stage">
-        <canvas aria-hidden="true"></canvas>
-        <div class="slot"><img class="jar" src="./images/jar.webp" width="900" height="900" loading="lazy" alt="" /></div>
-        <p class="count" aria-hidden="true"></p>
-        <div class="part now"><h2>It starts empty.</h2><p>One jar, and a tag with the year on it.</p></div>
-        <div class="part"><h2>Most days, it’s something small.</h2><p>A good mango. The window seat. One line is plenty.</p></div>
-        <div class="part"><h2>Things turn up on the string.</h2><p>An acorn for your first note, a bell for fifty, a lantern for a hundred. Miss a day and nothing is lost.</p></div>
-        <div class="part"><h2>Then there’s a bad Tuesday.</h2><p>Lift the lid. The jar hands you a few good days to read, and takes them back after.</p></div>
-        <div class="part"><h2>On December&nbsp;31, it’s sealed.</h2><p>The wax is yours to break in the morning.</p></div>
-        <div class="slipped" aria-hidden="true"><div class="paper" data-sketch="sheet" data-seed="5" data-fill="#F2C4C4" data-scribbled="#DE9090"><p>Didi and I danced in the kitchen while the dal burned.</p></div></div>
-      </div>
-    </section>
+      <form class="composer">
+        <div class="paper" data-sketch="sheet" data-seed="3" data-tidy>
+          <textarea id="moment" rows="3" maxlength="150" enterkeyhint="done" placeholder="The dog next door remembered me." aria-label="What made you smile today?"></textarea>
+        </div>
+        <fieldset class="moods">
+          <legend>How did it feel?</legend>
+            <label class="mood"><input type="radio" name="mood" value="cream" checked /><span>Joyful</span></label>
+            <label class="mood"><input type="radio" name="mood" value="ecru" /><span>Cozy</span></label>
+            <label class="mood"><input type="radio" name="mood" value="terracotta" /><span>Loved</span></label>
+            <label class="mood"><input type="radio" name="mood" value="honey" /><span>Calm</span></label>
+            <label class="mood"><input type="radio" name="mood" value="dusk" /><span>Hopeful</span></label>
+            <label class="mood"><input type="radio" name="mood" value="rose" /><span>Dreamy</span></label>
+        </fieldset>
+        <button class="button pale" type="submit" data-sketch="box" data-fill="#F5E8D1"><span>Fold it up</span></button>
+        <p class="aside">What you write here isn’t sent or saved.</p>
+      </form>
 
-    <!-- The year, sorted by mood -->
-    <section class="felt">
-      <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="4"></div>
-      <h2 data-arrives><span>Break the seal, and see how your year felt.</span></h2>
-      <p>This made-up year was mostly joyful, and often cozy. Tap a mood to unfold one.</p>
-      <div class="unfolded" aria-live="polite"><div class="paper" data-sketch="sheet" data-seed="7" data-tidy><p>We got the last table.</p></div></div>
-      <div class="columns" data-arrives></div>
+      <div class="passing-by">
+        <p class="count"></p>
+        <button class="button passing" type="button" data-sketch="box" data-fill="#AE5229"><span>Press and hold</span></button>
+      </div>
+
+      <button class="seal" type="button" aria-label="Break the seal"></button>
+      <div class="poured-notes"></div>
+      <div class="found">
+        <div class="paper" data-sketch="sheet" data-seed="5" data-tidy><p></p></div>
+        <button class="button pale" type="button" data-sketch="box" data-fill="#F5E8D1"><span>Put it back</span></button>
+      </div>
+
+      <div class="ending">
+        <p class="whose">Your first jar is nearly ready.</p>
+        <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229"><span>Join the waitlist</span></a>
+        <p class="aside">Coming soon for iPhone and Android.</p>
+      </div>
+      <button class="skip" type="button">Skip to the end</button>
     </section>
 
     <!-- The app -->
@@ -122,24 +121,11 @@
       </figure>
     </section>
 
-    <!-- Privacy: about the app, not this website -->
-    <section class="private">
-      <div class="edge" data-sketch="edge" data-fill="#2A2019" data-seed="6"></div>
-      <div class="circle" data-arrives>
-        <img src="./images/jar-night.webp" width="700" height="700" loading="lazy" alt="" />
-        <svg viewBox="0 0 400 420" aria-hidden="true"></svg>
-      </div>
-      <div class="words">
-        <h2 data-arrives><span>Your notes stay on your phone.</span></h2>
-        <p>The app has no account, no cloud and no tracking. Your notes, photos and recordings leave only when you share one or save a backup yourself.</p>
-      </div>
-    </section>
-
     <!-- Waitlist -->
     <section class="soon-now">
       <div class="edge" data-sketch="edge" data-fill="var(--paper)" data-seed="8"></div>
-      <h2 data-arrives><span>Your first jar is nearly ready.</span></h2>
-      <p>Coming soon for iPhone and Android. Leave your email and you’ll hear when it’s out.</p>
+      <h2>Start with one good thing.</h2>
+      <p>Coming soon for iPhone and Android. No account, and your notes stay on your phone.</p>
       <!-- When the app is in the stores, the App Store and Google Play buttons go here, in place of the waitlist. -->
       <div class="actions">
         <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229" ><span>Join the waitlist</span></a>

@@ -24,6 +24,7 @@ await build({
     '@myhappyjar/core': path.join(here, 'src/core.ts'),
     '@myhappyjar/ui': path.join(here, 'src/ui.ts'),
     '@scene': path.join(repo, 'apps/mobile/src/features/jar/scene'),
+    '@features': path.join(repo, 'apps/mobile/src/features'),
     '@sketch': path.join(repo, 'packages/ui/src/sketch'),
     '@tokens': path.join(repo, 'packages/ui/src/tokens'),
   },
