@@ -14,7 +14,7 @@ export * from './domain/restrictedAccess';
 
 export * from './domain/memories';
 export * from './services/deleteAllData';
-export * from './services/exportData';
+export * from './services/backup';
 
 // Validators
 export * from './validators';

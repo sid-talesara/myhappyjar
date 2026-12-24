@@ -89,7 +89,7 @@ function lidPose(time: number): Pose {
   const unscrew = easeInOut(span(off, 0, 0.5));
   const away = easeInOut(span(off, 0.36, 1));
   return {
-    position: [away * 1.16, unscrew * 0.16 + Math.sin(away * Math.PI * 0.5) * 0.7, away * -0.7],
+    position: [away * 1.08, unscrew * 0.16 + Math.sin(away * Math.PI * 0.5) * 0.7, away * -0.7],
     turn: multiply(axisAngle([0, 0, 1], away * -0.42), axisAngle([0, 1, 0], unscrew * Math.PI * 1.6)),
   };
 }

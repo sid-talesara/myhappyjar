@@ -3,6 +3,7 @@ import { View, StyleSheet, AccessibilityInfo } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useDb } from '../src/providers/DbProvider';
 import { useOnboarding, ONBOARDING_STEPS } from '../src/features/onboarding';
+import { useBackup } from '../src/features/backup/useBackup';
 import { OnboardingScreen } from '../src/features/onboarding/components/OnboardingScreen';
 
 /**
@@ -34,6 +35,7 @@ export default function OnboardingRoute() {
       },
     });
 
+  const { restore } = useBackup();
   const step = ONBOARDING_STEPS[currentStep];
 
   return (
@@ -47,6 +49,9 @@ export default function OnboardingRoute() {
         onAdvance={advance}
         onSkip={skip}
         onComplete={complete}
+        onRestore={async () => {
+          if (await restore()) skip();
+        }}
       />
     </View>
   );

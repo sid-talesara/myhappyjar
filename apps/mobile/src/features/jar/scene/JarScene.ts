@@ -210,9 +210,12 @@ export class JarScene {
     this.ritual = null;
   }
 
-  /** The layout used while a note goes in: a lower, slightly smaller jar with air above it. */
+  /**
+   * The layout used while a note goes in: a lower, smaller jar with air above it, set left
+   * of centre so that the lid has somewhere to go.
+   */
   private stageLayout({ width, height }: SceneView): JarLayout {
-    return { centerX: width / 2, bottom: height * 0.9, height: Math.min(height * 0.47, width * 1.05) };
+    return { centerX: width * 0.41, bottom: height * 0.9, height: Math.min(height * 0.47, width * 0.88) };
   }
 
   private camera(view: SceneView, layout: JarLayout) {

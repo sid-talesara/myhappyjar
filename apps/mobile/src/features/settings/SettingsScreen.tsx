@@ -11,13 +11,14 @@ import { ScreenHeader } from '../../components/ScreenHeader';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { eraseEverything } from '../../services/erase';
-import { shareExport } from '../../services/exportFile';
+import { useBackup } from '../backup/useBackup';
 import { clearPin } from '../lock/pin';
 
 export function SettingsScreen() {
   const db = useDb();
   const router = useRouter();
   useDataVersion();
+  const { busy, save, restore } = useBackup();
   const repo = new PreferencesRepository(db);
   const preferences = repo.get();
   const locked = Boolean(preferences?.app_lock_enabled);
@@ -44,18 +45,10 @@ export function SettingsScreen() {
     update({ biometric_enabled: on ? 1 : 0 });
   };
 
-  const exportNotes = async () => {
-    try {
-      await shareExport(db);
-    } catch {
-      Alert.alert('Your notes were not exported', 'Nothing was changed. Please try again.');
-    }
-  };
-
   const confirmErase = () =>
     Alert.alert(
       'Delete everything?',
-      'This removes every jar, note, photo, recording and streak from this phone. There is no copy anywhere else.',
+      'This removes every jar, note, photo, recording and streak from this phone. Only a backup you saved yourself can bring them back.',
       [
         { text: 'Keep my jar', style: 'cancel' },
         {
@@ -109,9 +102,22 @@ export function SettingsScreen() {
 
         <Section title="Your notes">
           <Action
-            label="Export notes"
-            detail="A file with every note. Photos and recordings are not included."
-            onPress={exportNotes}
+            label="Save a backup"
+            detail={
+              busy === 'saving'
+                ? 'Gathering your notes, photos and recordings…'
+                : 'One file with everything, kept where you choose. Anyone with the file can open it.'
+            }
+            onPress={save}
+          />
+          <Action
+            label="Restore a backup"
+            detail={
+              busy === 'restoring'
+                ? 'Putting your notes back…'
+                : 'Adds the notes from a backup. Days you have already written stay as they are.'
+            }
+            onPress={() => void restore()}
           />
           <Action label="Delete everything" detail="Erase this app’s data and start over" onPress={confirmErase} />
         </Section>

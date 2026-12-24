@@ -7,7 +7,7 @@ import { PreferencesRepository } from '../repositories/PreferencesRepository';
 import { DEFAULT_PROMPTS, promptForDay } from '../prompts/defaultPrompts';
 import { describeAge, groupByMonth, pickDailyMemories } from '../domain/memories';
 import { deleteAllData } from './deleteAllData';
-import { buildExport } from './exportData';
+import { buildBackup } from './backup';
 import { toDateKey } from '../domain/dateKey';
 
 function setup() {
@@ -143,7 +143,7 @@ describe('export and delete', () => {
     const { db, jars, notes } = setup();
     const jar = jars.openYear(2026);
     notes.create({ jar_id: jar.id, date_key: '2026-03-02', text: 'Hi', color: 'rose', tags: ['x'], prompt_id: 1 });
-    const data = buildExport(db);
+    const data = buildBackup(db);
     expect(data.jars[0].notes[0]).toMatchObject({ date: '2026-03-02', tags: ['x'], prompt: DEFAULT_PROMPTS[0] });
 
     new PreferencesRepository(db).update({ onboarding_completed: 1, app_lock_enabled: 1 });

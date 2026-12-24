@@ -4,7 +4,8 @@ const mockDeleted: string[] = [];
 jest.mock('expo-file-system', () => ({
   Paths: { document: 'file:///data/files' },
   Directory: jest.fn(() => ({ exists: true })),
-  File: jest.fn((uri: string) => ({
+  File: jest.fn((uri: string, name?: string) => ({
+    name,
     exists: true,
     extension: '.jpg',
     copy: jest.fn(),

@@ -259,7 +259,15 @@ void main() {
     float ink = texture(uAtlas, vec2((digit + fract(cell.x)) / 10.0, 1.0 - cell.y)).r;
     paper = mix(paper, vec3(0.17, 0.14, 0.10), ink * 0.9);
   }
-  float facing = gl_FrontFacing ? 1.0 : 0.72;
+  if (!gl_FrontFacing) {
+    /* The back is stamped with a small heart. */
+    vec2 p = vec2(abs(vPlace.x), vPlace.y + 0.125) / 0.115;
+    float heart = p.x + p.y > 1.0
+      ? length(p - vec2(0.25, 0.75)) - 0.35355
+      : sqrt(min(dot(p - vec2(0.0, 1.0), p - vec2(0.0, 1.0)), dot(p - 0.5 * max(p.x + p.y, 0.0), p - 0.5 * max(p.x + p.y, 0.0)))) * sign(p.x - p.y);
+    paper = mix(paper, vec3(0.77, 0.40, 0.23), ramp(0.02, -0.02, heart) * 0.85);
+  }
+  float facing = gl_FrontFacing ? 1.0 : 0.86;
   color = vec4(paper * facing * mix(0.98, 0.72, uDusk), 1.0);
 }`,
 };

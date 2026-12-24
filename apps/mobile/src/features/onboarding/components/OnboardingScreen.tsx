@@ -48,6 +48,8 @@ interface OnboardingScreenProps {
   onAdvance: () => void;
   onSkip: () => void;
   onComplete: () => void;
+  /** Offered on the first step, for someone moving from another phone. */
+  onRestore: () => void;
 }
 
 /**
@@ -64,6 +66,7 @@ export function OnboardingScreen({
   onAdvance,
   onSkip,
   onComplete,
+  onRestore,
 }: OnboardingScreenProps) {
   const contentOpacity = useSharedValue(0);
   const contentTranslateY = useSharedValue(16);
@@ -171,6 +174,7 @@ export function OnboardingScreen({
             accessibilityLabel={step.cta}
             accessibilityRole="button"
           />
+          {currentIndex === 0 && <Button variant="ghost" label="I have a backup" onPress={onRestore} />}
         </Animated.View>
       </View>
     </SafeAreaView>

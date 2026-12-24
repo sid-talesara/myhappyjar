@@ -10,7 +10,16 @@ const isStoredName = (value: string) => !value.includes('/') && !value.includes(
 
 /** Resolves a note's media value (stored name or freshly picked URI) for display. */
 export function mediaUri(value: string): string {
-  return isStoredName(value) ? new File(mediaDirectory(), value).uri : value;
+  return isStoredName(value) ? storedMediaFile(value).uri : value;
+}
+
+export const storedMediaFile = (name: string) => new File(mediaDirectory(), name);
+
+/** A file with a new, unused name in the media folder. It is not created yet. */
+export function newMediaFile(extension: string): File {
+  const directory = mediaDirectory();
+  if (!directory.exists) directory.create({ intermediates: true });
+  return storedMediaFile(`${Date.now()}-${Math.random().toString(36).slice(2, 8)}${extension}`);
 }
 
 /** Copies a freshly picked file into permanent storage and returns its stored name. */
@@ -18,12 +27,10 @@ export function persistMedia(value: string | null | undefined): string | null {
   if (!value) return null;
   if (isStoredName(value)) return value;
 
-  const directory = mediaDirectory();
-  if (!directory.exists) directory.create({ intermediates: true });
   const source = new File(value);
-  const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${source.extension}`;
-  source.copy(new File(directory, name));
-  return name;
+  const target = newMediaFile(source.extension);
+  source.copy(target);
+  return target.name;
 }
 
 /** Removes the working copy that the camera, recorder or page capture left in the cache. */
@@ -40,7 +47,7 @@ export function deleteTemporary(uri: string | null | undefined): void {
 export function deleteMedia(value: string | null | undefined): void {
   if (!value || !isStoredName(value)) return;
   try {
-    const file = new File(mediaDirectory(), value);
+    const file = storedMediaFile(value);
     if (file.exists) file.delete();
   } catch {
     // A missing or locked file must never block the note change itself.
