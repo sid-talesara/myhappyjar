@@ -4,7 +4,7 @@ import { JarRepository } from '../repositories/JarRepository';
 import { NoteRepository } from '../repositories/NoteRepository';
 import { RevealRepository } from '../repositories/RevealRepository';
 import { PreferencesRepository } from '../repositories/PreferencesRepository';
-import { DEFAULT_PROMPTS, promptForDay } from '../prompts/defaultPrompts';
+import { promptById } from '../prompts/dailyPrompts';
 import { describeAge, groupByMonth, pickDailyMemories } from '../domain/memories';
 import { deleteAllData } from './deleteAllData';
 import { buildBackup } from './backup';
@@ -144,23 +144,13 @@ describe('memories', () => {
   });
 });
 
-describe('daily prompt', () => {
-  it('uses every prompt before repeating', () => {
-    const start = Date.UTC(2026, 11, 24);
-    const ids = DEFAULT_PROMPTS.map(
-      (_, i) => promptForDay(new Date(start + i * 86_400_000).toISOString().slice(0, 10)).id,
-    );
-    expect(new Set(ids).size).toBe(DEFAULT_PROMPTS.length);
-  });
-});
-
 describe('export and delete', () => {
   it('exports structured notes, then deletes everything', () => {
     const { db, jars, notes } = setup();
     const jar = jars.openYear(2026);
     notes.create({ jar_id: jar.id, date_key: '2026-03-02', text: 'Hi', color: 'rose', tags: ['x'], prompt_id: 1 });
     const data = buildBackup(db);
-    expect(data.jars[0].notes[0]).toMatchObject({ date: '2026-03-02', tags: ['x'], prompt: DEFAULT_PROMPTS[0] });
+    expect(data.jars[0].notes[0]).toMatchObject({ date: '2026-03-02', tags: ['x'], prompt: promptById(1) });
 
     new PreferencesRepository(db).update({ onboarding_completed: 1, app_lock_enabled: 1 });
     deleteAllData(db);

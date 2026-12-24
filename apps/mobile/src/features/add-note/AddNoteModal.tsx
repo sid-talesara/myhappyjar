@@ -2,7 +2,7 @@
  * The composer: a partial sheet over the jar. Creates today's note, or edits it until
  * local midnight. The note is written to SQLite before any animation starts.
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
@@ -19,6 +19,7 @@ import {
   promptForDay,
   toDateKey,
   type NoteColorEnum,
+  type PromptChoice,
 } from '@myhappyjar/core';
 
 import { useDb } from '../../providers/DbProvider';
@@ -80,7 +81,8 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
 
   const [promptDismissed, setPromptDismissed] = useState(false);
   const [recording, setRecording] = useState(false);
-  const todaysPrompt = promptForDay(todayKey);
+  const [promptChoice, setPromptChoice] = useState<Required<PromptChoice>>({ swaps: 0, gentle: false });
+  const offeredPrompt = useMemo(() => promptForDay(todayKey, promptChoice), [todayKey, promptChoice]);
   const showPrompt = promptId !== null || (Boolean(preferences?.prompt_enabled) && !promptDismissed && !existing);
 
   const paperRef = useRef<View>(null);
@@ -240,12 +242,15 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           >
             {showPrompt && (
               <PromptChip
-                prompt={promptById(promptId) ?? todaysPrompt.text}
+                prompt={promptById(promptId) ?? offeredPrompt.text}
                 active={promptId !== null}
+                gentle={promptChoice.gentle}
                 onUse={() => {
-                  setValue('prompt_id', todaysPrompt.id, { shouldDirty: true });
+                  setValue('prompt_id', offeredPrompt.id, { shouldDirty: true });
                   void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled);
                 }}
+                onSwap={() => setPromptChoice(({ swaps, gentle }) => ({ swaps: swaps + 1, gentle }))}
+                onRoughDay={() => setPromptChoice({ swaps: 0, gentle: true })}
                 onDismiss={() => {
                   if (promptId !== null) setValue('prompt_id', null, { shouldDirty: true });
                   setPromptDismissed(true);

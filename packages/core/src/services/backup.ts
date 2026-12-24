@@ -5,7 +5,7 @@ import { NoteRepository } from '../repositories/NoteRepository';
 import { PreferencesRepository } from '../repositories/PreferencesRepository';
 import { RevealRepository } from '../repositories/RevealRepository';
 import { NOTE_COLORS } from '../validators';
-import { promptById } from '../prompts/defaultPrompts';
+import { promptById } from '../prompts/dailyPrompts';
 
 export const BACKUP_FORMAT_VERSION = 1;
 

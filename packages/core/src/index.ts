@@ -26,4 +26,4 @@ export { RevealRepository } from './repositories/RevealRepository';
 export { PreferencesRepository } from './repositories/PreferencesRepository';
 
 // Prompts
-export { DEFAULT_PROMPTS, promptForDay, promptById } from './prompts/defaultPrompts';
+export { promptForDay, promptById, type PromptChoice } from './prompts/dailyPrompts';
