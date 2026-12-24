@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Text, type TextVariant } from '@myhappyjar/ui';
-import { playPen } from '../services/sound';
+import { playWriting } from '../services/sound';
 
 /** How fast the pen moves, in points a millisecond, and how long it lifts between words. */
 const PEN_SPEED = 0.42;
@@ -100,7 +100,7 @@ function Word({ width, delay, duration, children }: WordProps) {
     }
     // The last letters lean past the end of the word, so it uncovers a little more than its width.
     shown.value = withDelay(delay, withTiming(width + 14, { duration, easing: Easing.linear }));
-    const pen = setTimeout(playPen, delay);
+    const pen = setTimeout(() => playWriting('jar'), delay);
     return () => clearTimeout(pen);
     // Each word is written once. New words come with a new component.
   }, []);

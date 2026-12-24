@@ -31,10 +31,13 @@ const SOURCES = {
   home: require('../../assets/sounds/home.wav'),
   /** Buttons and switches. */
   press: require('../../assets/sounds/press.wav'),
-  pen1: require('../../assets/sounds/pen-1.wav'),
-  pen2: require('../../assets/sounds/pen-2.wav'),
-  pen3: require('../../assets/sounds/pen-3.wav'),
-  pen4: require('../../assets/sounds/pen-4.wav'),
+  /** A few words written with a soft pencil. */
+  pencil1: require('../../assets/sounds/pencil-1.wav'),
+  pencil2: require('../../assets/sounds/pencil-2.wav'),
+  pencil3: require('../../assets/sounds/pencil-3.wav'),
+  pencil4: require('../../assets/sounds/pencil-4.wav'),
+  pencil5: require('../../assets/sounds/pencil-5.wav'),
+  pencil6: require('../../assets/sounds/pencil-6.wav'),
 };
 
 export type SoundName = keyof typeof SOURCES;
@@ -50,15 +53,20 @@ const MODES: Record<AudioUse, Partial<AudioMode>> = {
   recording: { allowsRecording: true, playsInSilentMode: true, interruptionMode: 'doNotMix' },
 };
 
-const PEN_STROKES: SoundName[] = ['pen1', 'pen2', 'pen3', 'pen4'];
-/** Fast typing sounds like steady writing, not like one stroke for every key. */
-const PEN_EVERY_MS = 110;
+const PENCIL: SoundName[] = ['pencil1', 'pencil2', 'pencil3', 'pencil4', 'pencil5', 'pencil6'];
+/**
+ * Each sound is several joined strokes, and the next begins as it fades. Typing then sounds like
+ * a hand moving over paper. One sound for every key sounds like scratching.
+ */
+const PENCIL_EVERY_MS = 400;
+/** Words that write themselves are quieter than the user's own. */
+const ITS_OWN_HAND = 0.45;
 
 const players: Partial<Record<SoundName, AudioPlayer>> = {};
 let on = false;
 let use: AudioUse = 'sounds';
-let lastPen = 0;
-let lastStroke = 0;
+let lastWriting = 0;
+let lastPencil = 0;
 
 const playerFor = (name: SoundName) => (players[name] ??= createAudioPlayer(SOURCES[name]));
 
@@ -80,10 +88,11 @@ export function setSoundOn(next: boolean): void {
   }
 }
 
-export function playSound(name: SoundName): void {
+export function playSound(name: SoundName, volume = 1): void {
   if (!on || use !== 'sounds') return;
   try {
     const player = playerFor(name);
+    player.volume = volume;
     player.seekTo(0).catch(() => {});
     player.play();
   } catch {
@@ -91,12 +100,12 @@ export function playSound(name: SoundName): void {
   }
 }
 
-/** One stroke of the pen, for typing and for words that write themselves. */
-export function playPen(): void {
+/** The sound of writing, for typing and for words that write themselves. */
+export function playWriting(by: 'user' | 'jar' = 'user'): void {
   const now = Date.now();
-  if (now - lastPen < PEN_EVERY_MS) return;
-  lastPen = now;
-  // Never the same stroke twice in a row.
-  lastStroke = (lastStroke + 1 + Math.floor(Math.random() * (PEN_STROKES.length - 1))) % PEN_STROKES.length;
-  playSound(PEN_STROKES[lastStroke]);
+  if (now - lastWriting < PENCIL_EVERY_MS) return;
+  lastWriting = now;
+  // Never the same one twice in a row.
+  lastPencil = (lastPencil + 1 + Math.floor(Math.random() * (PENCIL.length - 1))) % PENCIL.length;
+  playSound(PENCIL[lastPencil], by === 'user' ? 1 : ITS_OWN_HAND);
 }

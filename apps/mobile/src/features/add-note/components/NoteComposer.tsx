@@ -3,7 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Controller, type Control } from 'react-hook-form';
 import { SketchLine, SketchSheet, colors, fontFamilies, useTheme } from '@myhappyjar/ui';
 import type { NoteColorEnum } from '@myhappyjar/core';
-import { playPen } from '../../../services/sound';
+import { playWriting } from '../../../services/sound';
 import type { AddNoteFormValues } from '../hooks/useAddNoteForm';
 
 const CHAR_LIMIT = 150;
@@ -49,7 +49,7 @@ export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteCom
                 maxLength={CHAR_LIMIT}
                 value={value}
                 onChangeText={(text) => {
-                  if (text.length > (value ?? '').length) playPen();
+                  if (text.length > (value ?? '').length) playWriting();
                   onChange(text);
                 }}
                 onBlur={onBlur}
