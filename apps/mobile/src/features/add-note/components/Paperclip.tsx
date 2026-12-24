@@ -9,6 +9,7 @@ import { TagChipInput } from './TagChipInput';
 
 interface PaperclipTrayProps {
   attaching: Attaching;
+  onCamera: () => void;
   hasPhoto: boolean;
   hasVoice: boolean;
   emoji: string | null;
@@ -20,7 +21,7 @@ interface PaperclipTrayProps {
 
 /** Everything a note can carry besides its words, out of sight until the paperclip is tapped. */
 export function PaperclipTray(props: PaperclipTrayProps) {
-  const { attaching, hasPhoto, hasVoice, emoji, onEmoji, tags, onTags, onDone } = props;
+  const { attaching, onCamera, hasPhoto, hasVoice, emoji, onEmoji, tags, onTags, onDone } = props;
   const [open, setOpen] = useState<'sticker' | 'tags' | null>(null);
 
   if (open === 'sticker') {
@@ -48,8 +49,8 @@ export function PaperclipTray(props: PaperclipTrayProps) {
   };
   return (
     <Animated.View entering={FadeInDown.duration(220)} style={styles.tray}>
-      <Thing drawing="photo" label="Photo" onPress={take(() => attaching.pickImage('library'))} done={hasPhoto} />
-      <Thing drawing="camera" label="Camera" onPress={take(() => attaching.pickImage('camera'))} done={hasPhoto} />
+      <Thing drawing="photo" label="Photo" onPress={take(attaching.pickImage)} done={hasPhoto} />
+      <Thing drawing="camera" label="Camera" onPress={onCamera} done={hasPhoto} />
       <Thing drawing="microphone" label="Voice" onPress={take(attaching.startRecording)} done={hasVoice} />
       <Thing drawing="faceSmile" label="Sticker" onPress={() => setOpen('sticker')} />
       <Thing drawing="tag" label="Tag" onPress={() => setOpen('tags')} />

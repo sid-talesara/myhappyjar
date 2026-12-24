@@ -12,8 +12,8 @@ import { setAudioUse } from '../../../services/sound';
 
 export const MAX_SECONDS = 60;
 
-function explainPermission(what: string) {
-  showSlip(`${what} access is off`, 'You can turn it on in your phone’s settings. Your note works without it too.', [
+function explainMicrophone() {
+  showSlip('Microphone access is off', 'You can turn it on in your phone’s settings. Your note works without it too.', [
     { label: 'Not now', quiet: true },
     { label: 'Open settings', onPress: () => void Linking.openSettings() },
   ]);
@@ -27,24 +27,16 @@ interface AttachingOptions {
 
 export type Attaching = ReturnType<typeof useAttaching>;
 
-/** Taking one photo, and one recording of up to a minute. Each answers whether it worked out. */
+/** Choosing one photo, and one recording of up to a minute. Each answers whether it worked out. */
 export function useAttaching({ onImage, onAudio }: AttachingOptions) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder, 200);
   const [recording, setRecording] = useState(false);
   const stopping = useRef(false);
 
-  const pickImage = async (from: 'camera' | 'library'): Promise<boolean> => {
+  const pickImage = async (): Promise<boolean> => {
     try {
-      if (from === 'camera') {
-        const permission = await ImagePicker.requestCameraPermissionsAsync();
-        if (!permission.granted) return explainPermission('Camera');
-      }
-      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
-      const result =
-        from === 'camera'
-          ? await ImagePicker.launchCameraAsync(options)
-          : await ImagePicker.launchImageLibraryAsync(options);
+      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
       if (result.canceled) return false;
       onImage(result.assets[0].uri);
       return true;
@@ -57,7 +49,7 @@ export function useAttaching({ onImage, onAudio }: AttachingOptions) {
   const startRecording = async (): Promise<boolean> => {
     try {
       const permission = await requestRecordingPermissionsAsync();
-      if (!permission.granted) return explainPermission('Microphone');
+      if (!permission.granted) return explainMicrophone();
       await setAudioUse('recording');
       await recorder.prepareToRecordAsync();
       recorder.record();

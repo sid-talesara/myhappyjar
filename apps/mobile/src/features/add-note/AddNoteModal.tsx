@@ -30,6 +30,7 @@ import { showSlip } from '../../components/Slip';
 import { stickerFor } from '../../components/stickers';
 import { takeNoteOut } from '../../components/takeNoteOut';
 import { PhotoPrint } from '../../components/PhotoPrint';
+import { InstantCamera } from '../camera';
 import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
 import { useSaveNote } from './hooks/useSaveNote';
@@ -95,6 +96,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   });
   const { recording } = attaching;
   const [clipOpen, setClipOpen] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   // A new note answers the question above it, unless the user would rather write about something else.
   const [promptChoice, setPromptChoice] = useState<Required<PromptChoice>>({ swaps: 0, gentle: false });
@@ -316,6 +318,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
                   onEmoji={(next) => setValue('emoji', next, { shouldDirty: true })}
                   tags={tags}
                   onTags={(next) => setValue('tags', next, { shouldDirty: true })}
+                  onCamera={() => setCameraOpen(true)}
                   onDone={() => setClipOpen(false)}
                 />
               )
@@ -363,6 +366,16 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             deleteTemporary(writingFile.current);
             finish();
           }}
+        />
+      )}
+      {cameraOpen && (
+        <InstantCamera
+          onKeep={(uri) => {
+            setValue('image_uri', uri, { shouldDirty: true });
+            setCameraOpen(false);
+            setClipOpen(false);
+          }}
+          onClose={() => setCameraOpen(false)}
         />
       )}
       {showPrivacy && <PrivacySheet onDone={onDismiss} />}

@@ -94,7 +94,10 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 ## Attachment Rules
 ### Image
 - Allow gallery pick
-- Optional camera capture if feasible
+- The camera is the app's own instant camera, drawn like everything else, with a square live view, a flash, and front and back
+- A blank print slides out at once and the photo develops on it. Swiping, or tapping a sample, changes the film: Plain, Faded, Golden, Seaside, Sepia, or Black and white
+- Nothing joins the note until "Keep it". A photo the user already has can go through the same films
+- Photos are developed on the phone, and the camera never asks for the microphone or makes a sound
 - Show thumbnail preview
 
 ### Audio

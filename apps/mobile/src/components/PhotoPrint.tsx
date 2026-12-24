@@ -57,7 +57,7 @@ export function PhotoPrint({ source, accessibilityLabel, landing = false, onRemo
     );
   }
   return (
-    <Animated.View style={[styles.print, style, printStyle]}>
+    <Animated.View style={[styles.print, ratio === 1 && styles.instant, style, printStyle]}>
       <Image source={{ uri }} style={[styles.photo, { aspectRatio: ratio }]} accessibilityLabel={accessibilityLabel} />
       <View style={[styles.tapeSpot, { transform: [{ rotate: `${-lean * 5}deg` }] }]} pointerEvents="none">
         <SketchBox fill="rgba(226, 203, 160, 0.82)" radius={2} seed={seed} style={styles.tape} />
@@ -92,6 +92,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
+  // Square photos come from the instant camera, whose prints have a deep lower edge.
+  instant: { paddingBottom: 34 },
   photo: { width: '100%', backgroundColor: '#E2D5BF' },
   tapeSpot: { position: 'absolute', top: -10, left: 0, right: 0, alignItems: 'center' },
   tape: { width: 76, height: 22 },

@@ -62,6 +62,15 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Take a photo to keep with a note.",
+          "microphonePermission": "Record a short voice clip to keep with a note.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "./plugins/withoutBarcodes",
+      [
         "expo-local-authentication",
         {
           "faceIDPermission": "Unlock your jar with Face ID."
