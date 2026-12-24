@@ -8,7 +8,6 @@ import {
 import { useTheme } from '../theme';
 import { SketchBox, seedFrom } from '../sketch';
 import { Text } from './Text';
-import { controlPressed } from '../pressed';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -86,10 +85,7 @@ export function Button({
       activeOpacity={0.75}
       accessibilityRole="button"
       {...props}
-      onPress={(event) => {
-        controlPressed();
-        onPress?.(event);
-      }}
+      onPress={onPress}
     >
       <SketchBox
         fill={fill[variant] && colors[fill[variant]]}

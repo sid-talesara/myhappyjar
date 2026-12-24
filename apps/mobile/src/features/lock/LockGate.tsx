@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Platform, StyleSheet, View } from 'react-native';
+import { AppState, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { PreferencesRepository } from '@myhappyjar/core';
 import { Button, Sketch, Text, colors } from '@myhappyjar/ui';
+import { showSlip } from '../../components/Slip';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { eraseEverything } from '../../services/erase';
@@ -112,12 +113,12 @@ function LockScreen({ biometric, onUnlock }: { biometric: boolean; onUnlock: () 
   const forgot = async () => {
     const level = await LocalAuthentication.getEnrolledLevelAsync();
     if (level === LocalAuthentication.SecurityLevel.NONE) {
-      Alert.alert(
+      showSlip(
         'Your PIN can’t be recovered',
         'This phone has no screen lock to confirm it’s you. The only way back in is to erase the jar and start again.',
         [
-          { text: 'Keep trying', style: 'cancel' },
-          { text: 'Erase everything', style: 'destructive', onPress: () => void eraseEverything(db) },
+          { label: 'Keep trying', quiet: true },
+          { label: 'Erase everything', harm: true, onPress: () => void eraseEverything(db) },
         ],
       );
       return;

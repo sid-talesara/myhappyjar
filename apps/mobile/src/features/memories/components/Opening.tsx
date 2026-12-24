@@ -19,6 +19,7 @@ import { PhotoPrint } from '../../../components/PhotoPrint';
 import { VoicePlayer } from '../../../components/VoicePlayer';
 import { Written } from '../../../components/Written';
 import { stickerFor } from '../../../components/stickers';
+import { takeNoteOut } from '../../../components/takeNoteOut';
 import { useDb } from '../../../providers/DbProvider';
 import { formatDate } from '../../../services/dates';
 import { hapticsImpact } from '../../../services/haptics';
@@ -379,6 +380,17 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
         </Animated.View>
       )}
 
+      {flat && picked && (
+        <Animated.View entering={FadeIn.delay(700)} style={[styles.takeOut, { top: insets.top + 6 }]}>
+          <IconButton
+            icon="trash"
+            color={QUIET_CHALK}
+            onPress={() => takeNoteOut(db, picked, onDone)}
+            accessibilityRole="button"
+            accessibilityLabel="Take this note out of the jar"
+          />
+        </Animated.View>
+      )}
       <Animated.View entering={FadeIn.delay(700)} style={[styles.close, { top: insets.top + 6 }]}>
         <IconButton
           icon="close"
@@ -444,6 +456,7 @@ const styles = StyleSheet.create({
   table: { backgroundColor: '#2C231A' },
   line: { position: 'absolute', left: 24, right: 24 },
   close: { position: 'absolute', right: 10 },
+  takeOut: { position: 'absolute', left: 10 },
   when: { alignItems: 'center', gap: 2, paddingHorizontal: 28 },
   prompt: { fontFamily: fontFamilies.serifItalic, fontSize: 15, lineHeight: 21, textAlign: 'center', marginTop: 4 },
   sticker: { position: 'absolute', right: 10, bottom: 8 },

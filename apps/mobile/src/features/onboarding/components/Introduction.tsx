@@ -4,15 +4,7 @@
  * ends on Home with that note inside.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AccessibilityInfo,
-  Alert,
-  Keyboard,
-  KeyboardAvoidingView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { AccessibilityInfo, Keyboard, KeyboardAvoidingView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   FadeIn,
@@ -30,6 +22,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as ExpoHaptics from 'expo-haptics';
 import { JarRepository, NoteRepository, PreferencesRepository, type NoteColorEnum } from '@myhappyjar/core';
 import { Button, Text, colors } from '@myhappyjar/ui';
+import { showSlip } from '../../../components/Slip';
 import { Written } from '../../../components/Written';
 import { notifyDataChanged } from '../../../db/changes';
 import { useDb } from '../../../providers/DbProvider';
@@ -252,7 +245,7 @@ export function Introduction({ onArrive, onSkip, onRestore }: IntroductionProps)
     const result = saveNote(values);
     if (result.status !== 'saved') {
       saving.current = false;
-      Alert.alert('Your note was not saved', 'Your words are still here. Please try again.');
+      showSlip('Your note was not saved', 'Your words are still here. Please try again.');
       return;
     }
     // The note is safe from here on. If the app closes now, it opens on Home with the note in the jar.

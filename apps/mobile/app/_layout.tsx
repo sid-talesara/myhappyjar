@@ -7,6 +7,7 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
+import { SlipTable } from '../src/components/Slip';
 import { DbProvider } from '../src/providers/DbProvider';
 import { HandwritingProvider } from '../src/providers/HandwritingProvider';
 import { SoundSwitch } from '../src/providers/SoundSwitch';
@@ -62,6 +63,7 @@ export default function RootLayout() {
                 <Stack.Screen name="year/[id]" />
               </Stack>
             </LockGate>
+            <SlipTable />
           </HandwritingProvider>
         </DbProvider>
       </SafeAreaProvider>

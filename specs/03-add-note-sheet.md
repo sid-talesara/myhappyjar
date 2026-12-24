@@ -37,11 +37,11 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 - Save action
 
 ### Composer Body
-- Prompt of the day card, optional and collapsible
+- The question of the day, in the jar's handwriting above the page. It is kept with the note unless the user chooses `My own`
 - Text input area
 - Color picker
 - Emoji picker
-- Tags entry
+- One paperclip beside the button, holding photo, camera, voice, sticker and tags until they are wanted
 - Image attachment entry point
 - Audio record entry point
 

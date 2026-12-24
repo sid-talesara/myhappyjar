@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
@@ -7,6 +7,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import { PreferencesRepository, type UpdatePreferencesInput } from '@myhappyjar/core';
 import { Sketch, SketchLine, SketchSwitch, Text, colors, seedFrom } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
+import { showSlip } from '../../components/Slip';
 import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { eraseEverything } from '../../services/erase';
@@ -15,6 +16,9 @@ import { clearPin } from '../lock/pin';
 import { HandwritingPicker } from './components/HandwritingPicker';
 import { JarName } from './components/JarName';
 import { PrivacyPromise } from './components/PrivacyPromise';
+
+/** Opens in the phone's browser. The app itself never goes online. */
+const MAKER = 'https://hustlemonkey.in';
 
 export function SettingsScreen() {
   const db = useDb();
@@ -41,23 +45,23 @@ export function SettingsScreen() {
 
   const toggleBiometric = async (on: boolean) => {
     if (on && !(await LocalAuthentication.isEnrolledAsync())) {
-      Alert.alert('Face or fingerprint isn’t set up', 'Add one in your phone’s settings, then turn this on.');
+      showSlip('Face or fingerprint isn’t set up', 'Add one in your phone’s settings, then turn this on.');
       return;
     }
     update({ biometric_enabled: on ? 1 : 0 });
   };
 
   const confirmErase = () =>
-    Alert.alert(
+    showSlip(
       'Delete everything?',
       'This removes every jar, note, photo, recording and streak from this phone. Only a backup you saved yourself can bring them back.',
       [
-        { text: 'Keep my jar', style: 'cancel' },
+        { label: 'Keep my jar', quiet: true },
         {
-          text: 'Delete everything',
-          style: 'destructive',
+          label: 'Delete everything',
+          harm: true,
           onPress: () =>
-            eraseEverything(db).catch(() => Alert.alert('Something was left behind', 'Please try deleting once more.')),
+            eraseEverything(db).catch(() => showSlip('Something was left behind', 'Please try deleting once more.')),
         },
       ],
     );
@@ -132,7 +136,20 @@ export function SettingsScreen() {
           <Action label="Delete everything" detail="Erase this app’s data and start over" onPress={confirmErase} />
         </Section>
 
-        <Text variant="caption" color={colors.inkMuted}>
+        <Pressable
+          onPress={() => void Linking.openURL(MAKER)}
+          style={({ pressed }) => [styles.maker, pressed && styles.pressed]}
+          accessibilityRole="link"
+          accessibilityHint="Opens hustlemonkey.in in your browser"
+        >
+          <Text variant="handwritten" style={styles.makerName}>
+            Made by Hustle Monkey
+          </Text>
+          <Text variant="caption" color={colors.inkMuted}>
+            hustlemonkey.in
+          </Text>
+        </Pressable>
+        <Text variant="caption" color={colors.inkMuted} style={styles.version}>
           My Happy Jar {Constants.expoConfig?.version}
         </Text>
       </ScrollView>
@@ -208,4 +225,7 @@ const styles = StyleSheet.create({
   rule: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   rowText: { flex: 1 },
   pressed: { opacity: 0.6 },
+  maker: { alignItems: 'center', minHeight: 56, justifyContent: 'center' },
+  makerName: { fontSize: 19, lineHeight: 28 },
+  version: { textAlign: 'center', marginTop: 6 },
 });

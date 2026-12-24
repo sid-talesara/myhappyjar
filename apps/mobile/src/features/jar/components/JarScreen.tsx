@@ -1,9 +1,10 @@
-import React, { useCallback } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Sketch, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
+import { SketchSheet, Text, useTheme } from '@myhappyjar/ui';
 import { PreferencesRepository } from '@myhappyjar/core';
+import { Written } from '../../../components/Written';
 import { useDb } from '../../../providers/DbProvider';
 import { notifyDataChanged } from '../../../db/changes';
 import { useJarScreen } from '../hooks/useJarScreen';
@@ -23,21 +24,19 @@ export function JarScreen() {
   const db = useDb();
   const router = useRouter();
   const { colors, spacing } = useTheme();
-  const { jar, notes, todayNote, streak, owner, newlyOpenedJar } = useJarScreen();
+  const { jar, notes, todayNote, owner, newlyOpenedJar } = useJarScreen();
 
   const canOpen = notes.length >= EARLY_OPENING_FROM;
   const openEarly = useCallback(() => router.push('/peek'), [router]);
   const write = useCallback(() => router.push('/add-note'), [router]);
 
-  const explainJar = () =>
-    Alert.alert(
-      'Your jar is still filling',
-      `It opens in full on January 1, ${jar.year + 1}. Until then you can open a little of it, whenever you need to.`,
-      [
-        { text: 'Keep it closed', style: 'cancel' },
-        { text: 'Open a little', onPress: openEarly },
-      ],
-    );
+  // Tapping the glass makes the jar say when it opens, for a moment.
+  const [asked, setAsked] = useState(0);
+  useEffect(() => {
+    if (!asked) return;
+    const timer = setTimeout(() => setAsked(0), 4200);
+    return () => clearTimeout(timer);
+  }, [asked]);
 
   const openLastYear = () => {
     if (!newlyOpenedJar) return;
@@ -56,12 +55,6 @@ export function JarScreen() {
           <Text variant="caption" color={colors.inkMuted}>
             {now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
           </Text>
-          {streak > 1 && (
-            <View style={styles.streak} accessible accessibilityLabel={`${streak} days in a row`}>
-              <Sketch name="flame" size={20} wash={colors.accentSoft} />
-              <Text variant="caption">{streak} days</Text>
-            </View>
-          )}
         </View>
         <Text variant="voice" style={styles.question} accessibilityRole="header">
           {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
@@ -73,10 +66,10 @@ export function JarScreen() {
           notes={notes}
           year={jar.year}
           owner={owner}
-          onPress={explainJar}
+          onPress={() => setAsked((times) => times + 1)}
           onOpen={canOpen ? openEarly : undefined}
           overhead={HEADER_HEIGHT}
-          accessibilityHint="Explains when the jar opens"
+          accessibilityHint="Says when the jar opens"
           onPlaced={reportHomeJar}
         />
       </View>
@@ -88,11 +81,15 @@ export function JarScreen() {
         accessibilityRole={canOpen ? 'button' : 'text'}
         accessibilityHint={canOpen ? 'Opens a little of your jar' : undefined}
       >
-        <Text variant="caption" color={colors.inkMuted} style={styles.center}>
-          {notes.length === 0
-            ? 'Your jar is ready for its first note.'
-            : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
-        </Text>
+        {asked > 0 ? (
+          <Written variant="handwritten">{`All of it opens on January 1, ${jar.year + 1}.`}</Written>
+        ) : (
+          <Text variant="caption" color={colors.inkMuted} style={styles.center}>
+            {notes.length === 0
+              ? 'Your jar is ready for its first note.'
+              : `${notes.length} ${notes.length === 1 ? 'moment' : 'moments'} kept, day ${dayOfYear(now)} of ${daysInYear}`}
+          </Text>
+        )}
         {canOpen && (
           <Text variant="caption" style={styles.center}>
             Pull the lid to open a little
@@ -123,7 +120,6 @@ const styles = StyleSheet.create({
   header: { paddingTop: 12, gap: 4, minHeight: HEADER_HEIGHT, zIndex: 1, pointerEvents: 'none' },
   question: { fontSize: 32, lineHeight: 44 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 24 },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   jarArea: { flex: 1 },
   progress: { marginTop: 4, marginBottom: 12, minHeight: 44, justifyContent: 'center' },
   center: { textAlign: 'center' },

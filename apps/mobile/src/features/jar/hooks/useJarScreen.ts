@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { calcStreak, JarRepository, NoteRepository, PreferencesRepository, toDateKey } from '@myhappyjar/core';
+import { JarRepository, NoteRepository, PreferencesRepository, toDateKey } from '@myhappyjar/core';
 import type { Jar, Note } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
 import { useDataVersion } from '../../../db/changes';
@@ -8,7 +8,6 @@ export interface JarScreenState {
   jar: Jar;
   notes: Note[];
   todayNote: Note | null;
-  streak: number;
   /** The name on the tag. */
   owner: string | null;
   /** Last year's jar, until the user has been told it is open. */
@@ -33,7 +32,6 @@ export function useJarScreen(): JarScreenState {
       jar,
       notes: noteRepo.listByJar(jar.id),
       todayNote: noteRepo.getByDateKey(todayKey),
-      streak: calcStreak(noteRepo.listAll().map((note) => note.date_key)).currentStreak,
       owner: preferences?.owner_name ?? null,
       newlyOpenedJar: lastJar && lastJar.year > seenYear ? lastJar : null,
     };
