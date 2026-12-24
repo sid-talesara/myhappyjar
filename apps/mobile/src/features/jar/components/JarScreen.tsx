@@ -2,12 +2,13 @@ import React, { useCallback } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Sketch, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
+import { IconButton, Sketch, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
 import { PreferencesRepository } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
 import { notifyDataChanged } from '../../../db/changes';
 import { useJarScreen } from '../hooks/useJarScreen';
 import { HEADER_HEIGHT, reportHomeJar } from '../layout';
+import { useKeepsakeArrival } from '../../keepsakes';
 import { LiveJar } from './LiveJar';
 import { TodaysPaper } from './TodaysPaper';
 
@@ -23,11 +24,15 @@ export function JarScreen() {
   const db = useDb();
   const router = useRouter();
   const { colors, spacing } = useTheme();
-  const { jar, notes, todayNote, streak, owner, newlyOpenedJar } = useJarScreen();
+  const { jar, notes, todayNote, streak, owner, keepsakes, newKeepsake, newlyOpenedJar } = useJarScreen();
+  useKeepsakeArrival(jar.year, newKeepsake);
 
   const canOpen = notes.length >= EARLY_OPENING_FROM;
   const openEarly = useCallback(() => router.push('/peek'), [router]);
   const write = useCallback(() => router.push('/add-note'), [router]);
+
+  const openKeepsakes = useCallback(() => router.push('/keepsakes'), [router]);
+  const shareJar = () => router.push({ pathname: '/share/jar/[id]', params: { id: String(jar.id) } });
 
   const explainJar = () =>
     Alert.alert(
@@ -63,6 +68,15 @@ export function JarScreen() {
             </View>
           )}
         </View>
+        {notes.length > 0 && (
+          <IconButton
+            icon="share"
+            onPress={shareJar}
+            accessibilityRole="button"
+            accessibilityLabel="Share a picture of your jar"
+            style={styles.share}
+          />
+        )}
         <Text variant="voice" style={styles.question} accessibilityRole="header">
           {todayNote ? 'Today is\nin the jar.' : 'What made you\nsmile today?'}
         </Text>
@@ -73,6 +87,8 @@ export function JarScreen() {
           notes={notes}
           year={jar.year}
           owner={owner}
+          keepsakes={keepsakes}
+          onKeepsake={openKeepsakes}
           onPress={explainJar}
           onOpen={canOpen ? openEarly : undefined}
           overhead={HEADER_HEIGHT}
@@ -120,7 +136,8 @@ export function JarScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   // Room for two lines either way, so the jar does not move when the title changes.
-  header: { paddingTop: 12, gap: 4, minHeight: HEADER_HEIGHT, zIndex: 1, pointerEvents: 'none' },
+  header: { paddingTop: 12, gap: 4, minHeight: HEADER_HEIGHT, zIndex: 1, pointerEvents: 'box-none' },
+  share: { position: 'absolute', right: 14, top: 42 },
   question: { fontSize: 32, lineHeight: 44 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 24 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 4 },

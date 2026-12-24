@@ -77,6 +77,10 @@ export function penStroke(points: Points, { width, seed = 1, wobble = width * 0.
   return `M${left.join('L')}L${right.reverse().join('L')}Z`;
 }
 
+/** The same smooth curve the pen would follow, for drawing it with something other than SVG. */
+export const smooth = (points: Points, spacing: number, closed = false): [number, number][] =>
+  follow(points, spacing, closed);
+
 /** A closed shape through the points, for color inside a drawing. */
 export function washShape(points: Points, spacing: number): string {
   return `M${follow(points, spacing, true)

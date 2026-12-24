@@ -1,17 +1,26 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { JarRepository, NoteRepository, type Jar, type Note } from '@myhappyjar/core';
-import { SketchBox, Text, colors } from '@myhappyjar/ui';
+import {
+  JarRepository,
+  KeepsakeRepository,
+  NoteRepository,
+  type Jar,
+  type KeepsakeKind,
+  type Note,
+} from '@myhappyjar/core';
+import { Sketch, SketchBox, SketchSheet, Text, colors } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
+import { KEEPSAKES } from '../keepsakes';
 import { ShelvedJar } from './ShelvedJar';
 
 interface JarWithNotes {
   jar: Jar;
   notes: Note[];
+  keepsakes: KeepsakeKind[];
 }
 
 const JARS_PER_ROW = 2;
@@ -33,7 +42,13 @@ export function ShelfScreen() {
     const repo = new JarRepository(db);
     repo.openYear(new Date().getFullYear());
     const notes = new NoteRepository(db);
-    return repo.list().map((jar) => ({ jar, notes: notes.listByJar(jar.id) }));
+    const keepsakes = new KeepsakeRepository(db);
+    keepsakes.sync();
+    return repo.list().map((jar) => ({
+      jar,
+      notes: notes.listByJar(jar.id),
+      keepsakes: keepsakes.listByYear(jar.year).map(({ kind }) => kind),
+    }));
   }, [db, version]);
 
   const jarWidth = Math.min(150, (width - 48 - 24) / JARS_PER_ROW - 16);
@@ -45,13 +60,14 @@ export function ShelfScreen() {
         {rowsOf(jars).map((row, index) => (
           <View key={index} style={styles.row}>
             <View style={styles.jars}>
-              {row.map(({ jar, notes }) => (
+              {row.map(({ jar, notes, keepsakes }) => (
                 <ShelvedJar
                   key={jar.id}
                   style={styles.slot}
                   year={jar.year}
                   count={notes.length}
                   height={jarWidth * 1.16}
+                  keepsakes={keepsakes}
                   open={Boolean(jar.is_completed)}
                   onPress={() =>
                     jar.is_completed
@@ -77,6 +93,7 @@ export function ShelfScreen() {
             </View>
           </View>
         ))}
+        <KeepsakesLink onPress={() => router.push('/keepsakes')} />
         {(hint || jars.length === 1) && (
           <Text variant="body" color={colors.inkMuted}>
             This year’s jar opens on January 1, {new Date().getFullYear() + 1}. It will stay here, and you can read
@@ -85,6 +102,24 @@ export function ShelfScreen() {
         )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function KeepsakesLink({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel="Keepsakes">
+      <SketchSheet fill={colors.paper} pencil={colors.paperAlt} seed={9} style={styles.keepsakes}>
+        <View style={styles.keepsakeWords}>
+          <Text variant="body">Keepsakes</Text>
+          <Text variant="caption" color={colors.inkMuted}>
+            What your jars have collected
+          </Text>
+        </View>
+        {(['first', 'fifty', 'hundred'] as const).map((kind) => (
+          <Sketch key={kind} name={KEEPSAKES[kind].drawing} size={32} wash={KEEPSAKES[kind].tint} />
+        ))}
+      </SketchSheet>
+    </Pressable>
   );
 }
 
@@ -99,5 +134,14 @@ const styles = StyleSheet.create({
     height: 15,
     marginTop: -7,
   },
+  keepsakes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    marginBottom: 20,
+  },
+  keepsakeWords: { flex: 1 },
   labels: { flexDirection: 'row', marginTop: 10 },
 });

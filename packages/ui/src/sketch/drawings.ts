@@ -51,7 +51,10 @@ const icon = (ink: Points[], wash?: Points, accents?: Drawing['accents']): Drawi
 });
 
 /** Drawn with a finer pen than the interface's icons, because these are colored in. */
-const sticker = (...drawing: Parameters<typeof icon>): Drawing => ({ ...icon(...drawing), pen: 1.2 });
+const sticker = (...drawing: Parameters<typeof icon>): Drawing => ({
+  ...icon(...drawing),
+  pen: 1.2,
+});
 
 const FACE = circle(12, 12, 9.3);
 const face = (ink: Points[], accents: Drawing['accents'] = []): Drawing => ({
@@ -72,6 +75,29 @@ const smallHeart = (x: number, y: number, s: number): number[] =>
   [0, 1.8, -1.7, 0.2, -1.5, -1.3, -0.4, -1.4, 0, -0.5, 0, -0.5, 0.5, -1.4, 1.6, -1.3, 1.7, 0.2, 0, 1.9].map(
     (n, i) => n * s + (i % 2 ? y : x),
   );
+const BELL = [
+  12, 4.6, 8.8, 5.8, 7.2, 9.4, 6.8, 13.4, 5.6, 16, 4, 18, 4, 18, 12, 18.9, 20, 17.9, 20, 17.9, 18.4, 16, 17.2, 13.4,
+  16.8, 9.4, 15.2, 5.7, 11.8, 4.6,
+];
+const ACORN = [5.6, 10.8, 6, 14.6, 8, 18, 11.2, 20.6, 12, 22.4, 12, 22.4, 12.9, 20.6, 16, 18, 18, 14.6, 18.4, 10.8];
+const ACORN_CAP = [4.2, 11, 4.4, 8.4, 7, 6, 12, 5, 17, 6, 19.6, 8.3, 19.8, 11, 19.8, 11, 12, 12.2, 4, 10.8];
+const LANTERN = [
+  8.2, 7.6, 8.2, 7.6, 6, 12.4, 7.6, 18, 7.6, 18, 12, 18.4, 16.4, 18, 16.4, 18, 18, 12.4, 15.8, 7.6, 15.8, 7.6,
+];
+const LANTERN_TOP = [
+  7.2, 7.8, 7.2, 7.8, 9.6, 4.8, 9.6, 4.8, 14.4, 4.7, 14.4, 4.7, 16.8, 7.8, 16.8, 7.8, 12, 8.2, 7, 7.8,
+];
+const LANTERN_BASE = [
+  6.8, 18, 6.8, 18, 7.2, 20.8, 7.2, 20.8, 12, 21.3, 16.8, 20.8, 16.8, 20.8, 17.2, 18, 17.2, 18, 12, 18.5, 6.7, 17.9,
+];
+const FLICKER = [12.1, 9.8, 12.6, 12, 14, 13.6, 13.6, 16, 12, 16.9, 10.3, 16, 10, 13.8, 11.4, 12.2, 12, 9.7];
+const WAX = [
+  12, 3.4, 15.4, 3.8, 18.6, 5.8, 20, 9, 20.8, 12, 19.7, 15.4, 17.6, 18.8, 14.2, 19.8, 11, 20.6, 7.4, 19, 4.6, 16.6, 4,
+  13, 3.4, 9.8, 5.4, 6.4, 8.4, 4.2, 12.2, 3.4,
+];
+/** Something small that hangs on the jar's string by the ring at its top. */
+const charm = (...drawing: Parameters<typeof icon>): Drawing => ({ ...icon(...drawing), pen: 0.9 });
+const RING = circle(12, 2.9, 1.7);
 const scene = (ink: Points[], wash?: Points): Drawing => ({ grid: 64, pen: 1.35, ink, wash });
 
 const JAR = [
@@ -191,6 +217,13 @@ export const drawings = {
     [17, 9.2, 11.7, 14.8],
   ]),
 
+  // A folded note on its way out of a tray
+  share: icon([
+    [12, 15.2, 11.9, 9, 12.1, 3.6],
+    [7.6, 8, 12, 3.4, 12, 3.4, 16.6, 7.9],
+    [8, 11.2, 5, 11.4, 5, 11.4, 4.8, 20.3, 4.8, 20.3, 12, 20.7, 19.3, 20.2, 19.3, 20.2, 19, 11.3, 19, 11.3, 16, 11.1],
+  ]),
+
   // Moods
   sun: icon(
     [
@@ -246,7 +279,10 @@ export const drawings = {
       [7.6, 13.4, 7.6, 13.4, 12, 13.8, 16.5, 13.3, 16.5, 13.3, 15.4, 17, 12.1, 18.6, 8.8, 17.1, 7.5, 13.2],
     ],
     [
-      { area: [7.6, 13.4, 7.6, 13.4, 12, 13.8, 16.5, 13.3, 16.5, 13.3, 15.4, 17, 12.1, 18.6, 8.8, 17.1], fill: RED },
+      {
+        area: [7.6, 13.4, 7.6, 13.4, 12, 13.8, 16.5, 13.3, 16.5, 13.3, 15.4, 17, 12.1, 18.6, 8.8, 17.1],
+        fill: RED,
+      },
       { area: [4.6, 11.6, 2.4, 14.6, 3.4, 16.8, 5.4, 16, 5.4, 13.6], fill: TEAR },
       { area: [19.5, 11.5, 21.7, 14.5, 20.7, 16.7, 18.7, 16, 18.7, 13.6], fill: TEAR },
     ],
@@ -429,6 +465,54 @@ export const drawings = {
     ],
     [10, 4, 10, 4, 11.4, 9.8, 17, 11.9, 17, 11.9, 11.5, 13.9, 10.1, 20, 10.1, 20, 8.6, 14, 3, 12, 3, 12, 8.5, 9.9],
   ),
+
+  // Keepsakes
+  acorn: charm(
+    [
+      ACORN,
+      ACORN_CAP,
+      RING,
+      [7.4, 7.6, 9.2, 9.2, 10, 11.4],
+      [11.4, 5.8, 13.2, 8.4, 13.8, 11.6],
+      [16.4, 7.2, 14.2, 8.6, 12.6, 11.6],
+      [12.4, 5.8, 9.4, 8, 7, 10.8],
+      [17.2, 9.2, 17.4, 10.6],
+    ],
+    ACORN,
+    [
+      { area: ACORN_CAP, fill: '#A9774C' },
+      { area: [7.4, 13, 8, 15.4, 9.4, 17.4, 9.6, 16.4, 8.6, 14.6, 8.4, 13], fill: '#F8E3B4' },
+    ],
+  ),
+  bell: charm(
+    [BELL, RING, circle(12, 20.3, 1.5), [7.2, 13.6, 12, 14.4, 16.9, 13.5], [6.2, 15.7, 12, 16.6, 17.9, 15.6]],
+    BELL,
+    [
+      { area: circle(12, 20.3, 1.4), fill: '#C4673A' },
+      { area: [9.6, 7.6, 8.8, 9.8, 8.6, 12, 9.6, 12.1, 9.9, 10, 10.6, 7.8], fill: '#FFF6D8' },
+    ],
+  ),
+  lantern: charm(
+    [
+      LANTERN,
+      LANTERN_TOP,
+      LANTERN_BASE,
+      RING,
+      FLICKER,
+      [9.4, 8.4, 8.4, 12.8, 9.2, 17.6],
+      [14.6, 8.4, 15.6, 12.8, 14.8, 17.6],
+    ],
+    LANTERN,
+    [
+      { area: LANTERN_TOP, fill: '#7FA0B4' },
+      { area: LANTERN_BASE, fill: '#7FA0B4' },
+      { area: FLICKER, fill: '#E88A45' },
+    ],
+  ),
+  seal: charm([WAX, circle(12, 12, 5.9), smallHeart(12, 12.1, 1.75), [6, 9.4, 7, 7.4, 8.8, 6]], WAX, [
+    { area: circle(12, 12, 5.8), fill: '#A8432B' },
+    { area: smallHeart(12, 12.1, 1.75), fill: '#F3C9A9' },
+  ]),
 
   // Larger drawings
   sproutJar: scene(

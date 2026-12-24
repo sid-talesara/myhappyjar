@@ -57,3 +57,17 @@ The shelf turns each year’s jar into a collectible memory artifact. It should 
 - `shelf_viewed`
 - `shelf_jar_opened`
 - `year_rollover_seen`
+
+## Keepsakes
+
+- A jar earns an acorn at its first note, a bell at 50, a lantern at 100, and a wax seal when its year ends with at least one note in it.
+- The first three hang on the jar's string. The seal is pressed onto the lid.
+- A keepsake is never taken away, even when notes are deleted, and it travels in backups.
+- Each is presented once, when it is earned. Keepsakes that a finished year did not earn are not shown.
+
+## Sharing
+
+- Sharing is always started by the user, from a note, from the jar on Home, or from a finished year.
+- A note can only be shared once it has been opened. A shared jar shows its folded notes and their number, never their words.
+- The owner's name is left off the tag unless the user turns it on.
+- Pictures are made on the phone and handed to the system share sheet.

@@ -1,6 +1,19 @@
 /** Draws the jar. It knows nothing about React: give it a GL context, then ask for frames. */
+import type { KeepsakeKind } from '@myhappyjar/core';
 import { DIGIT_ATLAS } from './digits';
-import { drawBehind, drawBurst, drawFront, drawLid, drawSparks, JAR_HEIGHT, TAG, type Drawing } from './drawing';
+import {
+  charmPlace,
+  drawBehind,
+  drawBurst,
+  drawCharm,
+  drawFront,
+  drawLid,
+  drawSeal,
+  drawSparks,
+  JAR_HEIGHT,
+  TAG,
+  type Drawing,
+} from './drawing';
 import { buildSheet, SHEET } from './fold';
 import { createDataTexture, createGeometry, createImageTexture, createProgram, type GL, type Program } from './gl';
 import { Pen } from './ink';
@@ -18,6 +31,7 @@ import {
   type RitualPath,
 } from './ritual';
 import { BACKDROP, LABEL, NOTES, PAGE } from './shaders';
+import { CHARM_ANGLES, charmFor, type HangingKind } from './charms';
 import { drawShapes } from './shapes';
 
 /** Where the tag's string is tied, and which way it faces. */
@@ -137,6 +151,8 @@ export class JarScene {
   private noteScale = 1;
   private digits: [number, number, number, number] = [-1, -1, -1, -1];
   private showTag = true;
+  private keepsakes: HangingKind[] = [];
+  private sealed = false;
   private ritual: { request: RitualRequest; moment: RitualMoment } | null = null;
 
   constructor(gl: GL) {
@@ -195,6 +211,39 @@ export class JarScene {
   setName(source: TexImageSource | null) {
     this.hasName = source !== null;
     if (source) this.name = createImageTexture(this.gl, source);
+  }
+
+  /** The keepsakes on the string, and the seal on the lid of a finished year. */
+  setKeepsakes(kinds: KeepsakeKind[]) {
+    this.keepsakes = kinds.filter((kind) => kind !== 'year');
+    this.sealed = kinds.includes('year');
+  }
+
+  /** The keepsake under a point on screen, if there is one. */
+  keepsakeAt(view: SceneView, x: number, y: number): KeepsakeKind | null {
+    const drawing = this.drawingFor(view, this.camera(view, view.layout), view.spin, 0);
+    const reach = Math.max(22, view.layout.height * 0.055);
+    const near = this.keepsakes.filter((kind) => {
+      const at = charmPlace(drawing, CHARM_ANGLES[kind]);
+      return at && Math.abs(at[0] - x) < reach && Math.abs(at[1] - y) < reach * 1.3;
+    });
+    return near[0] ?? null;
+  }
+
+  private drawingFor(view: SceneView, camera: ReturnType<JarScene['camera']>, spin: number, dusk: number): Drawing {
+    return {
+      pen: this.pen,
+      project: this.projector(view, camera.viewProjection),
+      dusk,
+      spin,
+      facing: [0, Math.sin(camera.pitch), Math.cos(camera.pitch)],
+    };
+  }
+
+  private drawKeepsakes(drawing: Drawing, lean: number, near: boolean) {
+    for (const kind of this.keepsakes) {
+      drawCharm(drawing, charmFor(kind), CHARM_ANGLES[kind], -lean * 0.55, near);
+    }
   }
 
   /** A picture of the written page, printed on the paper as it folds. */
@@ -351,16 +400,11 @@ export class JarScene {
     }
 
     pen.begin(view.width, view.height, Math.max(0.75, camera.pointsPerUnit / POINTS_PER_WEIGHT), view.redraw ?? 0);
-    const drawing: Drawing = {
-      pen,
-      project: this.projector(view, camera.viewProjection),
-      dusk,
-      spin: turned,
-      facing: [0, Math.sin(camera.pitch), Math.cos(camera.pitch)],
-    };
+    const drawing = this.drawingFor(view, camera, turned, dusk);
 
     // The pen has no depth, so things are drawn from the back of the scene to the front.
     drawBehind(drawing, transparent ? 1.25 : 1.7);
+    this.drawKeepsakes(drawing, view.lean ?? 0, false);
     const tagInFront = rotate(spin, TAG_PLACE)[2] >= 0;
     if (!tagInFront) this.drawTag(begin(programs.label), spin, view.lean ?? 0);
 
@@ -371,9 +415,11 @@ export class JarScene {
     this.drawNotes(begin(programs.notes), turned, frame, inside, view.lean ?? 0);
 
     drawFront(drawing, view.gleam ?? 0);
+    this.drawKeepsakes(drawing, view.lean ?? 0, true);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     if (tagInFront) this.drawTag(begin(programs.label), spin, view.lean ?? 0);
     drawLid(drawing, frame?.lid ?? (view.lid ? lidPose(view.lid) : CLOSED));
+    if (this.sealed && !frame && !view.lid) drawSeal(drawing, charmFor('year'));
     if (page && held && !inside) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       if (open < 0.6) this.drawPage(begin(programs.page), frame!, this.ritual!.request, held, view, 1 - open);

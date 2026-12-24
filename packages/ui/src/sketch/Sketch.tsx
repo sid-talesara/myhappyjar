@@ -5,19 +5,21 @@ import { colors } from '../tokens/colors';
 import { drawings, type Drawing, type DrawingName } from './drawings';
 import { penStroke, seedFrom, washShape } from './pen';
 
-const drawn = new Map<DrawingName, { ink: string; wash: string | null; accents: { path: string; fill: string }[] }>();
+const drawn = new Map<string, { ink: string; wash: string | null; accents: { path: string; fill: string }[] }>();
 
-function draw(name: DrawingName) {
-  let paths = drawn.get(name);
+function draw(name: DrawingName, weight: number) {
+  const key = `${name}/${weight}`;
+  let paths = drawn.get(key);
   if (!paths) {
-    const { ink, wash, pen, accents = [] }: Drawing = drawings[name];
+    const { ink, wash, accents = [], ...drawing }: Drawing = drawings[name];
+    const pen = drawing.pen * weight;
     const seed = seedFrom(name);
     paths = {
       ink: ink.map((points, i) => penStroke(points, { width: pen, seed: seed + i })).join(''),
       wash: wash ? washShape(wash, pen) : null,
       accents: accents.map(({ area, fill }) => ({ path: washShape(area, pen / 2), fill })),
     };
-    drawn.set(name, paths);
+    drawn.set(key, paths);
   }
   return paths;
 }
@@ -28,12 +30,14 @@ export interface SketchProps {
   color?: string;
   /** Colors the drawing in, a little outside the lines. */
   wash?: string;
+  /** Less than 1 draws with a finer pen, for a drawing shown large. */
+  weight?: number;
 }
 
 /** One of the app's own pen drawings. */
-export function Sketch({ name, size = 24, color = colors.ink, wash }: SketchProps) {
+export function Sketch({ name, size = 24, color = colors.ink, wash, weight = 1 }: SketchProps) {
   const { grid, pen }: Drawing = drawings[name];
-  const paths = draw(name);
+  const paths = draw(name, weight);
   const slip = pen * 0.5;
   return (
     <View pointerEvents="none">

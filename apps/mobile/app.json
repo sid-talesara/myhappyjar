@@ -12,7 +12,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.myhappyjar.app",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryAddUsageDescription": "Save a picture you made of a note or your jar."
       }
     },
     "android": {

@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { playSound } from '../../services/sound';
+import type { KeepsakeKind } from '@myhappyjar/core';
 import { JarStill } from '../jar';
 
 const LIFT = 16;
@@ -19,13 +20,14 @@ interface ShelvedJarProps {
   year: number;
   count: number;
   height: number;
+  keepsakes: KeepsakeKind[];
   /** A jar that is still filling is only rocked. An open one is taken off the shelf. */
   open: boolean;
   onPress: () => void;
   style?: ViewStyle;
 }
 
-export function ShelvedJar({ year, count, height, open, onPress, style }: ShelvedJarProps) {
+export function ShelvedJar({ year, count, height, keepsakes, open, onPress, style }: ShelvedJarProps) {
   const reducedMotion = useReducedMotion();
   const lift = useSharedValue(0);
   const rock = useSharedValue(0);
@@ -70,7 +72,7 @@ export function ShelvedJar({ year, count, height, open, onPress, style }: Shelve
       accessibilityLabel={`${year} jar, ${count} moments, ${open ? 'open' : 'still filling'}`}
     >
       <Animated.View style={[{ transformOrigin: 'bottom' }, held]}>
-        <JarStill count={count} height={height} />
+        <JarStill count={count} height={height} keepsakes={keepsakes} />
       </Animated.View>
     </Pressable>
   );
