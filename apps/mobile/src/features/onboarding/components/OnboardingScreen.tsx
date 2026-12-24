@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -13,9 +13,9 @@ import Animated, {
 } from 'react-native-reanimated';
 import { Text, Button } from '@myhappyjar/ui';
 import { OnboardingPagination } from './OnboardingPagination';
-import { JarVisual } from '../visuals/JarVisual';
-import { FoldedNoteVisual } from '../visuals/FoldedNoteVisual';
-import type { OnboardingStep } from '../content';
+import { NOTE_COLORS } from '@myhappyjar/core';
+import { LiveJar, type JarNote } from '../../jar';
+import type { OnboardingStep, StepVisual } from '../content';
 
 const COLORS = {
   bg: '#F5F0E8',
@@ -23,6 +23,21 @@ const COLORS = {
   inkMuted: '#7A6E64',
   accentWarm: '#C4673A',
 };
+
+/** The jar fills across the introduction, then empties for the user's own first note. */
+const NOTES_IN_SCENE: Record<StepVisual, number> = {
+  'jar-empty': 0,
+  'jar-one-note': 1,
+  'jar-filling': 40,
+  'jar-private': 110,
+  'jar-veiled': 240,
+  'jar-hero': 0,
+};
+
+const SAMPLE_NOTES: JarNote[] = Array.from({ length: 240 }, (_, i) => ({
+  id: i + 1,
+  color: NOTE_COLORS[(i * 5 + Math.floor(i / 4)) % NOTE_COLORS.length],
+}));
 
 interface OnboardingScreenProps {
   step: OnboardingStep;
@@ -95,7 +110,7 @@ export function OnboardingScreen({
     }
   };
 
-  const showFoldedNote = step.visual === 'jar-one-note';
+  const notes = useMemo(() => SAMPLE_NOTES.slice(0, NOTES_IN_SCENE[step.visual]), [step.visual]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -121,14 +136,12 @@ export function OnboardingScreen({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          {showFoldedNote ? (
-            <View style={styles.visualRow}>
-              <JarVisual visual={step.visual} reducedMotion={reducedMotion} size={150} />
-              <FoldedNoteVisual reducedMotion={reducedMotion} size={90} />
-            </View>
-          ) : (
-            <JarVisual visual={step.visual} reducedMotion={reducedMotion} size={200} />
-          )}
+          <LiveJar
+            notes={notes}
+            year={new Date().getFullYear()}
+            headroom={0.29}
+            drop={step.visual === 'jar-one-note'}
+          />
         </View>
 
         {/* Copy + pagination + CTA — bottom 45% */}
@@ -191,12 +204,7 @@ const styles = StyleSheet.create({
     flex: 55,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 52,
-  },
-  visualRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 16,
+    marginHorizontal: -24,
   },
   // Bottom 45% — copy, pagination, CTA
   copyArea: {
@@ -218,7 +226,6 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   ctaButton: {
-    // Button lg = 52px height. borderRadius 12 per design spec.
-    borderRadius: 12,
+    borderRadius: 8,
   },
 });

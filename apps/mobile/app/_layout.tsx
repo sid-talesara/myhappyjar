@@ -1,58 +1,72 @@
-import React, { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
-import { Stack } from 'expo-router';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useFonts } from 'expo-font';
-import * as SplashScreen from 'expo-splash-screen';
-import { ThemeProvider } from '@myhappyjar/ui';
-import { DbProvider } from '../src/providers/DbProvider';
-import { fontMap } from '../src/theme/fonts';
+import React, { useEffect } from 'react'
+import { StyleSheet } from 'react-native'
+import { Stack } from 'expo-router'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { useFonts } from 'expo-font'
+import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
+import * as SystemUI from 'expo-system-ui'
+import { ThemeProvider } from '@myhappyjar/ui'
+import { DbProvider } from '../src/providers/DbProvider'
+import { LockGate } from '../src/features/lock'
+import { fontMap } from '../src/theme/fonts'
 
 // Keep splash visible while fonts load
-SplashScreen.preventAutoHideAsync();
+SplashScreen.preventAutoHideAsync()
+// The window behind every screen, seen during transitions and when the keyboard opens
+SystemUI.setBackgroundColorAsync('#F5F0E8').catch(() => {})
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(fontMap);
+  const [fontsLoaded, fontError] = useFonts(fontMap)
 
   useEffect(() => {
     if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
+      SplashScreen.hideAsync()
     }
-  }, [fontsLoaded, fontError]);
+  }, [fontsLoaded, fontError])
 
   if (!fontsLoaded && !fontError) {
-    return null;
+    return null
   }
 
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
+        <StatusBar style="dark" />
         <ThemeProvider>
           <DbProvider>
-            <Stack initialRouteName="index" screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="onboarding" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="add-note"
-                options={{
-                  presentation: 'transparentModal',
-                  headerShown: false,
-                  contentStyle: { backgroundColor: 'transparent' },
-                  animation: 'fade',
-                }}
-              />
-            </Stack>
+            <LockGate>
+              <Stack
+                initialRouteName="index"
+                screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F5F0E8' } }}
+              >
+                <Stack.Screen name="index" />
+                <Stack.Screen name="onboarding" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="add-note"
+                  options={{
+                    presentation: 'transparentModal',
+                    headerShown: false,
+                    contentStyle: { backgroundColor: 'transparent' },
+                    animation: 'fade',
+                  }}
+                />
+                <Stack.Screen name="peek" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="year/[id]" />
+              </Stack>
+            </LockGate>
           </DbProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-});
+})

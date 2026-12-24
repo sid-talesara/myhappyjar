@@ -31,6 +31,23 @@ export const migrations: Migration[] = [
       db.run(`INSERT OR IGNORE INTO preferences (id) VALUES (1)`);
     },
   },
+  {
+    version: 2,
+    description: 'App lock and year-end preferences; file every note under the jar for its own year',
+    up(db) {
+      db.run('ALTER TABLE preferences ADD COLUMN app_lock_enabled INTEGER NOT NULL DEFAULT 0');
+      db.run('ALTER TABLE preferences ADD COLUMN biometric_enabled INTEGER NOT NULL DEFAULT 0');
+      db.run('ALTER TABLE preferences ADD COLUMN last_opened_jar_year INTEGER');
+
+      // Earlier builds saved every note to jar 1 and never updated note_count.
+      db.run(`INSERT OR IGNORE INTO jars (year, created_at)
+              SELECT DISTINCT CAST(substr(date_key, 1, 4) AS INTEGER), MIN(created_at)
+              FROM notes GROUP BY substr(date_key, 1, 4)`);
+      db.run(`UPDATE notes SET jar_id =
+              (SELECT id FROM jars WHERE year = CAST(substr(notes.date_key, 1, 4) AS INTEGER))`);
+      db.run('UPDATE jars SET note_count = (SELECT COUNT(*) FROM notes WHERE jar_id = jars.id)');
+    },
+  },
 ];
 
 /**
@@ -43,7 +60,14 @@ export function runMigrations(db: DatabaseClient): void {
 
   const pending = migrations.filter((m) => m.version > currentVersion);
   for (const migration of pending) {
-    migration.up(db);
-    db.run(`PRAGMA user_version = ${migration.version}`);
+    db.run('BEGIN');
+    try {
+      migration.up(db);
+      db.run(`PRAGMA user_version = ${migration.version}`);
+      db.run('COMMIT');
+    } catch (error) {
+      db.run('ROLLBACK');
+      throw error;
+    }
   }
 }

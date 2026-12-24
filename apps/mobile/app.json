@@ -2,34 +2,67 @@
   "expo": {
     "name": "My Happy Jar",
     "slug": "myhappyjar",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "myhappyjar",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F5F0E8"
-    },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.myhappyjar.app"
+      "bundleIdentifier": "com.myhappyjar.app",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.myhappyjar.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#F5F0E8"
-      }
+        "backgroundColor": "#C4673A"
+      },
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "plugins": [
       "expo-router",
       "expo-font",
       "expo-sqlite",
-      "expo-audio",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "imageWidth": 220,
+          "resizeMode": "contain",
+          "backgroundColor": "#F5F0E8"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record a short voice clip to keep with a note."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo to keep with a note.",
+          "cameraPermission": "Take a photo to keep with a note.",
+          "microphonePermission": "Record a short voice clip to keep with a note."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock your jar with Face ID."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

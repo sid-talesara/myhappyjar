@@ -62,14 +62,12 @@ const styles = StyleSheet.create({
   title: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: 'bold',
     marginBottom: 8,
     textAlign: 'center',
   },
   errorName: {
     color: '#FFDDDD',
     fontSize: 14,
-    fontWeight: '600',
     marginBottom: 4,
     textAlign: 'center',
   },

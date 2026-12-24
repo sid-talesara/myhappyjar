@@ -24,6 +24,25 @@ export class JarRepository {
     return rows[0] ?? null;
   }
 
+  /**
+   * Returns the jar for `year`, creating it if needed, and completes every
+   * earlier jar. Safe to call on each launch: this is the January 1 rollover.
+   */
+  openYear(year: number): Jar {
+    for (const jar of this.list()) {
+      if (jar.year < year && !jar.is_completed) this.markCompleted(jar.id);
+    }
+    return this.getCurrentYear(year) ?? this.create({ year });
+  }
+
+  /** Recounts from the notes table, so the stored count cannot drift. */
+  syncNoteCount(id: number): void {
+    this.db.run(
+      'UPDATE jars SET note_count = (SELECT COUNT(*) FROM notes WHERE jar_id = ?) WHERE id = ?',
+      [id, id],
+    );
+  }
+
   markCompleted(id: number): Jar {
     const now = new Date().toISOString();
     this.db.run('UPDATE jars SET is_completed = 1, completed_at = ? WHERE id = ?', [now, id]);

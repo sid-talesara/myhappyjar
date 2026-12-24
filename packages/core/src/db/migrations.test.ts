@@ -1,5 +1,5 @@
 import { createTestDb } from '../repositories/testDb';
-import { runMigrations } from './migrations';
+import { migrations, runMigrations } from './migrations';
 
 describe('migrations', () => {
   it('creates all 6 tables', () => {
@@ -43,7 +43,7 @@ describe('migrations', () => {
     runMigrations(db);
 
     const result = db.execute<{ user_version: number }>('PRAGMA user_version').rows;
-    expect(result[0].user_version).toBe(1);
+    expect(result[0].user_version).toBe(migrations.length);
   });
 
   it('is idempotent — running twice does not error', () => {

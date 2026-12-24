@@ -1,7 +1,7 @@
 // Tokens
 export { tokens } from './tokens';
-export { colors } from './tokens/colors';
-export { fontFamilies, fontWeights, typeScale } from './tokens/typography';
+export { colors, noteColorNames } from './tokens/colors';
+export { fontFamilies, typeScale } from './tokens/typography';
 export { spacing } from './tokens/spacing';
 export { radii } from './tokens/radii';
 export { motionCurves, motionDurations } from './tokens/motion';

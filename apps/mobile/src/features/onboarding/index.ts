@@ -6,5 +6,3 @@ export { ONBOARDING_STEPS, TOTAL_STEPS } from './content';
 export type { OnboardingStep, StepVisual } from './content';
 export { OnboardingScreen } from './components/OnboardingScreen';
 export { OnboardingPagination } from './components/OnboardingPagination';
-export { JarVisual } from './visuals/JarVisual';
-export { FoldedNoteVisual } from './visuals/FoldedNoteVisual';

@@ -93,19 +93,15 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   numberText: {
-    fontFamily: 'Lora',
+    fontFamily: 'Lora_400Regular_Italic',
     fontSize: 72,
-    fontWeight: '400',
-    fontStyle: 'italic',
     // lineHeight set to font size so baseline aligns precisely with unitText
     lineHeight: 72,
     letterSpacing: -2,
   },
   unitText: {
-    fontFamily: 'Lora',
+    fontFamily: 'Lora_400Regular_Italic',
     fontSize: 24,
-    fontWeight: '400',
-    fontStyle: 'italic',
     lineHeight: 72,
     // slight lift from baseline to optically align with number bottom
     marginBottom: 2,

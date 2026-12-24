@@ -19,15 +19,26 @@ export const colors = {
   accentSoft: '#D4965A', // Honey — hover states, supporting warmth, progress fill
   accentCool: '#5A7A8C', // Dusk Blue — muted contrast accent, accessibility pairing
 
-  // Note color aliases (semantic names matching product spec)
+  // Paper colors, from the May 2026 designs. The keys are what the database stores and
+  // predate this palette, so some no longer describe the color. Use noteColorNames for
+  // anything a person sees or hears. Ink is above 9:1 on all six.
   noteColors: {
-    cream: '#EDE6D6',    // paper
-    ecru: '#E2D5BF',     // paper-alt / Manila
-    terracotta: '#C4673A', // accent-warm
-    honey: '#D4965A',    // accent-soft
-    dusk: '#5A7A8C',     // accent-cool
-    rose: '#C89090',     // muted dusty rose — distinct from terracotta
+    cream: '#F5E6A3',
+    ecru: '#F2D8C4',
+    terracotta: '#F2C4C4',
+    honey: '#C4E8D0',
+    dusk: '#C4D9F2',
+    rose: '#D8C4F2',
   },
 } as const;
 
 export type Colors = typeof colors;
+
+export const noteColorNames: Record<keyof Colors['noteColors'], string> = {
+  cream: 'Butter',
+  ecru: 'Peach',
+  terracotta: 'Pink',
+  honey: 'Mint',
+  dusk: 'Sky',
+  rose: 'Lavender',
+};

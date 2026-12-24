@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { NoteRepository, calcStreak } from '@myhappyjar/core';
 import type { NoteColor } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
-import { dateToKey } from '../lib/monthGrid';
+import { useDataVersion } from '../../../db/changes';
 
 /** Map of date_key → note color for calendar dot rendering */
 export type DateKeyColorMap = Record<string, NoteColor>;
@@ -20,15 +20,14 @@ export interface UseStreaksResult {
   setMonth: (year: number, month: number) => void;
 }
 
-const JAR_ID = 1; // Default jar — single-jar MVP
-
 /**
  * useStreaks
- * Loads all notes for the active jar, computes current/longest streaks,
+ * Loads the notes from every jar, so a streak carries across New Year, computes current/longest streaks,
  * and derives a per-month color map for the calendar grid.
  */
 export function useStreaks(): UseStreaksResult {
   const db = useDb();
+  const version = useDataVersion();
 
   const today = new Date();
   const [month, setMonthState] = useState<{ year: number; month: number }>({
@@ -40,11 +39,10 @@ export function useStreaks(): UseStreaksResult {
     setMonthState({ year, month });
   };
 
-  // Load all notes — memoised per db instance
   const notes = useMemo(() => {
     const repo = new NoteRepository(db);
-    return repo.listByJar(JAR_ID);
-  }, [db]);
+    return repo.listAll();
+  }, [db, version]);
 
   // Compute streak values from all date_keys
   const { currentStreak, longestStreak } = useMemo(() => {

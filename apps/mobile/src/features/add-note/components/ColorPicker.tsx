@@ -1,20 +1,13 @@
 /**
- * ColorPicker — 6-swatch warm color row mapped to noteColors tokens.
- * Swatches: cream, ecru, terracotta, honey, dusk, rose
+ * ColorPicker — the six paper colors.
  * Active swatch: 2px ink ring offset by 2px (halo effect via box shadow / outline view).
  */
 import React from 'react';
 import { View, Pressable, StyleSheet } from 'react-native';
+import { colors, noteColorNames } from '@myhappyjar/ui';
 import { NOTE_COLORS, type NoteColorEnum } from '@myhappyjar/core';
 
-const COLOR_HEX: Record<NoteColorEnum, string> = {
-  cream:      '#EDE6D6',
-  ecru:       '#E2D5BF',
-  terracotta: '#C4673A',
-  honey:      '#D4965A',
-  dusk:       '#5A7A8C',
-  rose:       '#C97A85',
-};
+const COLOR_HEX = colors.noteColors;
 
 interface ColorPickerProps {
   value: NoteColorEnum;
@@ -27,7 +20,6 @@ export function ColorPicker({ value, onChange, editable = true }: ColorPickerPro
     <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Note color">
       {NOTE_COLORS.map((color) => {
         const selected = color === value;
-        const isCream = color === 'cream';
         return (
           <View
             key={color}
@@ -39,13 +31,11 @@ export function ColorPicker({ value, onChange, editable = true }: ColorPickerPro
             <Pressable
               onPress={() => editable && onChange(color)}
               accessibilityRole="radio"
-              accessibilityLabel={color}
+              accessibilityLabel={noteColorNames[color]}
               accessibilityState={{ checked: selected }}
               style={({ pressed }) => [
                 styles.swatch,
                 { backgroundColor: COLOR_HEX[color] },
-                // cream needs a thin outline to distinguish from sheet bg
-                isCream && styles.swatchCreamOutline,
                 pressed && styles.swatchPressed,
               ]}
               hitSlop={8}
@@ -68,7 +58,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     alignItems: 'center',
-    flexWrap: 'nowrap',
+    justifyContent: 'space-between',
   },
   swatchWrapper: {
     width: SWATCH_SIZE,
@@ -96,7 +86,7 @@ const styles = StyleSheet.create({
   },
   swatchCreamOutline: {
     borderWidth: 1,
-    borderColor: '#E2D5BF', // paperAlt — thin outline on cream to distinguish from bg
+    borderColor: 'rgba(44,35,26,0.18)', // separates the pale swatches from the sheet
   },
   swatchPressed: {
     opacity: 0.75,

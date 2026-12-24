@@ -14,6 +14,8 @@ export interface UseAddNoteFormOptions {
   defaultEmoji?: string | null;
   defaultTags?: string[];
   defaultPromptId?: number | null;
+  defaultImageUri?: string | null;
+  defaultAudioUri?: string | null;
 }
 
 export function useAddNoteForm(options: UseAddNoteFormOptions = {}) {
@@ -25,8 +27,8 @@ export function useAddNoteForm(options: UseAddNoteFormOptions = {}) {
       emoji: options.defaultEmoji ?? null,
       tags: options.defaultTags ?? [],
       prompt_id: options.defaultPromptId ?? null,
-      image_uri: null,
-      audio_uri: null,
+      image_uri: options.defaultImageUri ?? null,
+      audio_uri: options.defaultAudioUri ?? null,
     },
     mode: 'onChange',
   });

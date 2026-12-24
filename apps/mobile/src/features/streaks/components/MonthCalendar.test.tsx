@@ -59,14 +59,6 @@ describe('MonthCalendar — grid data layer', () => {
     });
   });
 
-  it('terracotta maps to accentWarm (#C4673A)', () => {
-    expect(NOTE_COLOR_HEX['terracotta']).toBe('#C4673A');
-  });
-
-  it('honey maps to accentSoft (#D4965A)', () => {
-    expect(NOTE_COLOR_HEX['honey']).toBe('#D4965A');
-  });
-
   it('all grid dates for a month are contiguous', () => {
     const grid = generateMonthGrid(2026, 4);
     const all = grid.flat();

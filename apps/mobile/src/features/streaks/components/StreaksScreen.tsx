@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text, useTheme } from '@myhappyjar/ui';
@@ -26,7 +26,7 @@ export function StreaksScreen() {
   const router = useRouter();
   const { current, longest, dateKeyColorMap, month, setMonth } = useStreaks();
 
-  const todayKey = useMemo(() => dateToKey(new Date()), []);
+  const todayKey = dateToKey(new Date());
   const hasAnyNotes = longest > 0;
 
   // Earliest month allowed = current month — we don't limit prev in MVP,
@@ -101,15 +101,15 @@ export function StreaksScreen() {
           // Empty state: tappable prompt
           <View style={styles.caveRow}>
             <TouchableOpacity
-              onPress={() => router.push('/(tabs)/' as any)}
+              onPress={() => router.push('/add-note')}
               accessibilityRole="button"
-              accessibilityLabel="Press the + to drop one in"
+              accessibilityLabel="Add today’s note"
             >
               <Text
                 variant="handwritten"
                 style={[styles.caveText, styles.caveItalic, { color: colors.inkMuted, fontSize: 18 }]}
               >
-                Press the + to drop one in.
+                Drop the first one in.
               </Text>
             </TouchableOpacity>
           </View>
@@ -149,6 +149,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   caveItalic: {
-    fontStyle: 'italic',
   },
 });

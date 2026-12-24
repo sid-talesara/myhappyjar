@@ -1,5 +1,6 @@
 import React from 'react';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@myhappyjar/ui';
 import {
   House,
@@ -16,6 +17,7 @@ import {
  */
 export default function TabsLayout() {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -29,15 +31,13 @@ export default function TabsLayout() {
           borderTopColor: theme.colors.paperAlt,
           elevation: 0,
           shadowOpacity: 0,
-          height: 56,
-          paddingBottom: 8,
+          height: 64 + insets.bottom,
+          paddingBottom: insets.bottom + 6,
           paddingTop: 6,
         },
         tabBarLabelStyle: {
           fontFamily: theme.fontFamilies.sans,
-          fontSize: 10,
-          fontWeight: '400',
-          letterSpacing: 0.2,
+          fontSize: 11,
         },
       }}
     >
@@ -47,19 +47,6 @@ export default function TabsLayout() {
           title: 'Jar',
           tabBarIcon: ({ color, focused }) => (
             <House
-              size={24}
-              color={color}
-              weight={focused ? 'regular' : 'light'}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="streaks"
-        options={{
-          title: 'Streaks',
-          tabBarIcon: ({ color, focused }) => (
-            <Flame
               size={24}
               color={color}
               weight={focused ? 'regular' : 'light'}
@@ -81,6 +68,19 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="streaks"
+        options={{
+          title: 'Streaks',
+          tabBarIcon: ({ color, focused }) => (
+            <Flame
+              size={24}
+              color={color}
+              weight={focused ? 'regular' : 'light'}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="shelf"
         options={{
           title: 'Shelf',
@@ -94,9 +94,9 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="settings"
         options={{
-          title: 'Profile',
+          title: 'Settings',
           tabBarIcon: ({ color, focused }) => (
             <Gear
               size={24}

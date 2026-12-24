@@ -141,6 +141,8 @@ function DotCell({ isCurrentMonth, hasNote, isToday, noteColor, colors }: DotCel
               height: dotSize,
               borderRadius,
               backgroundColor: noteColor ?? colors.accentWarm,
+              borderWidth: 1,
+              borderColor: 'rgba(44,35,26,0.22)',
               // Today ring around filled dot
               ...(isToday
                 ? { borderWidth: 1.5, borderColor: colors.ink }
@@ -193,9 +195,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dayLabel: {
-    fontFamily: 'DM Sans',
+    fontFamily: 'DMSans_400Regular',
     fontSize: 11,
-    fontWeight: '400',
     letterSpacing: 1,
   },
   dotWrapper: {

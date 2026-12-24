@@ -5,6 +5,10 @@ export interface Preferences {
   prompt_enabled: number; // 0 or 1
   sync_enabled: number; // 0 or 1
   onboarding_completed: number; // 0 or 1
+  app_lock_enabled: number; // 0 or 1
+  biometric_enabled: number; // 0 or 1
+  /** Year of the last completed jar the user was told about. Drives the year-end card. */
+  last_opened_jar_year: number | null;
 }
 
 export interface UpdatePreferencesInput {
@@ -13,4 +17,7 @@ export interface UpdatePreferencesInput {
   prompt_enabled?: number;
   sync_enabled?: number;
   onboarding_completed?: number;
+  app_lock_enabled?: number;
+  biometric_enabled?: number;
+  last_opened_jar_year?: number | null;
 }

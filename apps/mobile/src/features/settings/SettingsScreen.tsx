@@ -1,0 +1,202 @@
+import React from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import Constants from 'expo-constants';
+import * as LocalAuthentication from 'expo-local-authentication';
+import { CaretRight } from 'phosphor-react-native';
+import { PreferencesRepository, type UpdatePreferencesInput } from '@myhappyjar/core';
+import { Text, colors } from '@myhappyjar/ui';
+import { ScreenHeader } from '../../components/ScreenHeader';
+import { notifyDataChanged, useDataVersion } from '../../db/changes';
+import { useDb } from '../../providers/DbProvider';
+import { eraseEverything } from '../../services/erase';
+import { shareExport } from '../../services/exportFile';
+import { clearPin } from '../lock/pin';
+
+export function SettingsScreen() {
+  const db = useDb();
+  const router = useRouter();
+  useDataVersion();
+  const repo = new PreferencesRepository(db);
+  const preferences = repo.get();
+  const locked = Boolean(preferences?.app_lock_enabled);
+
+  const update = (input: UpdatePreferencesInput) => {
+    repo.update(input);
+    notifyDataChanged();
+  };
+
+  const toggleLock = async (on: boolean) => {
+    if (on) {
+      router.push('/set-pin');
+      return;
+    }
+    await clearPin();
+    update({ app_lock_enabled: 0, biometric_enabled: 0 });
+  };
+
+  const toggleBiometric = async (on: boolean) => {
+    if (on && !(await LocalAuthentication.isEnrolledAsync())) {
+      Alert.alert('Face or fingerprint isn’t set up', 'Add one in your phone’s settings, then turn this on.');
+      return;
+    }
+    update({ biometric_enabled: on ? 1 : 0 });
+  };
+
+  const exportNotes = async () => {
+    try {
+      await shareExport(db);
+    } catch {
+      Alert.alert('Your notes were not exported', 'Nothing was changed. Please try again.');
+    }
+  };
+
+  const confirmErase = () =>
+    Alert.alert(
+      'Delete everything?',
+      'This removes every jar, note, photo, recording and streak from this phone. There is no copy anywhere else.',
+      [
+        { text: 'Keep my jar', style: 'cancel' },
+        {
+          text: 'Delete everything',
+          style: 'destructive',
+          onPress: () =>
+            eraseEverything(db).catch(() =>
+              Alert.alert('Something was left behind', 'Please try deleting once more.'),
+            ),
+        },
+      ],
+    );
+
+  return (
+    <SafeAreaView style={styles.root} edges={['top']}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <ScreenHeader title="Settings" subtitle="Everything you write stays on this phone." />
+
+        <Section title="Privacy">
+          <Toggle label="App lock" detail="Ask for a PIN when the app opens" value={locked} onChange={toggleLock} />
+          {locked && (
+            <Toggle
+              label="Face or fingerprint"
+              detail="Unlock without typing the PIN"
+              value={Boolean(preferences?.biometric_enabled)}
+              onChange={toggleBiometric}
+            />
+          )}
+        </Section>
+
+        <Section title="Writing">
+          <Toggle
+            label="Daily prompt"
+            detail="Offer a question when you start a note"
+            value={Boolean(preferences?.prompt_enabled)}
+            onChange={(on) => update({ prompt_enabled: on ? 1 : 0 })}
+          />
+          <Toggle
+            label="Sounds"
+            detail="Paper folding, a note touching glass"
+            value={Boolean(preferences?.sound_enabled)}
+            onChange={(on) => update({ sound_enabled: on ? 1 : 0 })}
+          />
+          <Toggle
+            label="Haptics"
+            detail="Feel the note fold and land"
+            value={Boolean(preferences?.haptics_enabled)}
+            onChange={(on) => update({ haptics_enabled: on ? 1 : 0 })}
+          />
+        </Section>
+
+        <Section title="Your notes">
+          <Action
+            label="Export notes"
+            detail="A file with every note. Photos and recordings are not included."
+            onPress={exportNotes}
+          />
+          <Action label="Delete everything" detail="Erase this app’s data and start over" onPress={confirmErase} />
+        </Section>
+
+        <Text variant="caption" color={colors.inkMuted}>
+          My Happy Jar {Constants.expoConfig?.version}
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text variant="caption" color={colors.inkMuted} accessibilityRole="header">
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+function RowText({ label, detail }: { label: string; detail: string }) {
+  return (
+    <View style={styles.rowText}>
+      <Text variant="body">{label}</Text>
+      <Text variant="caption" color={colors.inkMuted}>
+        {detail}
+      </Text>
+    </View>
+  );
+}
+
+interface ToggleProps {
+  label: string;
+  detail: string;
+  value: boolean;
+  onChange: (on: boolean) => void;
+}
+
+function Toggle({ label, detail, value, onChange }: ToggleProps) {
+  return (
+    <View style={styles.row}>
+      <RowText label={label} detail={detail} />
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: colors.accentWarm, false: colors.paperAlt }}
+        thumbColor={colors.bg}
+        ios_backgroundColor={colors.paperAlt}
+        accessibilityLabel={label}
+        accessibilityHint={detail}
+      />
+    </View>
+  );
+}
+
+function Action({ label, detail, onPress }: { label: string; detail: string; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityHint={detail}
+    >
+      <RowText label={label} detail={detail} />
+      <CaretRight size={20} weight="light" color={colors.inkMuted} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.bg },
+  content: { paddingHorizontal: 24, paddingBottom: 32 },
+  section: { marginBottom: 26 },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 16,
+    minHeight: 68,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.paperAlt,
+  },
+  rowText: { flex: 1 },
+  pressed: { opacity: 0.6 },
+});

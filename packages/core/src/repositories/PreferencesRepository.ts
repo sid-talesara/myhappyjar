@@ -41,6 +41,18 @@ export class PreferencesRepository {
       fields.push('onboarding_completed = ?');
       values.push(input.onboarding_completed);
     }
+    if (input.app_lock_enabled !== undefined) {
+      fields.push('app_lock_enabled = ?');
+      values.push(input.app_lock_enabled);
+    }
+    if (input.biometric_enabled !== undefined) {
+      fields.push('biometric_enabled = ?');
+      values.push(input.biometric_enabled);
+    }
+    if (input.last_opened_jar_year !== undefined) {
+      fields.push('last_opened_jar_year = ?');
+      values.push(input.last_opened_jar_year);
+    }
 
     if (fields.length > 0) {
       values.push(SINGLETON_ID);

@@ -1,467 +1,330 @@
 /**
- * AddNoteModal — top-level component: BottomSheet + all composer content.
- *
- * One-note-per-day enforcement:
- * - If today's note exists AND canEditNote → EDIT mode (pre-filled)
- * - If today's note exists AND !canEditNote → READ-ONLY ("This moment is sealed")
- * - If no note today → CREATE mode
- *
- * Sheet covers ~85% of screen height. Jar/background visible behind it through
- * the transparentModal presentation + ink scrim in the route container.
+ * The composer: a partial sheet over the jar. Creates today's note, or edits it until
+ * local midnight. The note is written to SQLite before any animation starts.
  */
-import React, { useCallback, useRef, useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  Alert,
-} from 'react-native';
-import BottomSheet, {
-  BottomSheetScrollView,
-} from '@gorhom/bottom-sheet';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, BackHandler, Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Controller } from 'react-hook-form';
 import * as ExpoHaptics from 'expo-haptics';
-import { X } from 'phosphor-react-native';
+import { Trash, X } from 'phosphor-react-native';
+import { Button, Text, colors } from '@myhappyjar/ui';
 import {
+  canEditNote,
+  JarRepository,
   NoteRepository,
   PreferencesRepository,
+  promptById,
+  promptForDay,
   toDateKey,
-  canEditNote,
+  type NoteColorEnum,
 } from '@myhappyjar/core';
-import type { Note } from '@myhappyjar/core';
 
 import { useDb } from '../../providers/DbProvider';
+import { notifyDataChanged } from '../../db/changes';
+import { deleteMedia, persistMedia } from '../../services/media';
+import { removeNote } from '../../services/notes';
+import { noteLanded } from '../../services/feedback';
+import { JarRitual, type JarNote, type RitualNote } from '../jar';
 import { useAddNoteForm } from './hooks/useAddNoteForm';
-import { useSaveRitual } from './hooks/useSaveRitual';
+import { useSaveNote } from './hooks/useSaveNote';
+import { playPaperFoldSound } from './services/sound';
+import { photographPage } from './services/writing';
+import { hapticsImpact, hapticsNotification } from './services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { ColorPicker } from './components/ColorPicker';
-import { EmojiSlot } from './components/EmojiSlot';
+import { EmojiPicker } from './components/EmojiPicker';
 import { TagChipInput } from './components/TagChipInput';
 import { PromptChip } from './components/PromptChip';
-import { FoldDropAnimation, JarPulse } from './components/FoldDropAnimation';
-import type { NoteColorEnum } from '@myhappyjar/core';
+import { Attachments } from './components/Attachments';
 
-// 85% snap — enough room for all fields to breathe
-const SNAP_POINTS = ['85%'];
+const SNAP_POINTS = ['80%'];
 
 interface AddNoteModalProps {
-  jarId: number;
   onDismiss: () => void;
-  onNotesSaved?: () => void;
 }
 
-export function AddNoteModal({ jarId, onDismiss, onNotesSaved }: AddNoteModalProps) {
+export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   const db = useDb();
-  const noteRepo = new NoteRepository(db);
-  const prefRepo = new PreferencesRepository(db);
+  const insets = useSafeAreaInsets();
 
-  // ── One-note-per-day check ────────────────────────────────────────────
-  const [existingNote, setExistingNote] = useState<Note | null>(null);
-  const [modeResolved, setModeResolved] = useState(false);
-  const [hapticsEnabled, setHapticsEnabled] = useState(true);
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  // Read once when the sheet opens: the form must start from the saved note.
+  const [{ noteRepo, existing, preferences, todayKey, jar }] = useState(() => {
+    const now = new Date();
+    const notes = new NoteRepository(db);
+    return {
+      noteRepo: notes,
+      existing: notes.getByDateKey(toDateKey(now)),
+      preferences: new PreferencesRepository(db).get(),
+      todayKey: toDateKey(now),
+      jar: new JarRepository(db).openYear(now.getFullYear()),
+    };
+  });
+  const hapticsEnabled = Boolean(preferences?.haptics_enabled);
+  const soundEnabled = Boolean(preferences?.sound_enabled);
+
+  const { control, handleSubmit, formState, charCount, counterColor, setValue, watch } = useAddNoteForm({
+    defaultText: existing?.text,
+    defaultColor: existing?.color,
+    defaultEmoji: existing?.emoji,
+    defaultTags: existing ? (JSON.parse(existing.tags_json) as string[]) : [],
+    defaultPromptId: existing?.prompt_id,
+    defaultImageUri: existing?.image_uri,
+    defaultAudioUri: existing?.audio_uri,
+  });
+  const color = (watch('color') ?? 'cream') as NoteColorEnum;
+  const text = watch('text') ?? '';
+  const promptId = watch('prompt_id') ?? null;
+
+  const [promptDismissed, setPromptDismissed] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const todaysPrompt = promptForDay(todayKey);
+  const showPrompt = promptId !== null || (Boolean(preferences?.prompt_enabled) && !promptDismissed && !existing);
+
+  const paperRef = useRef<View>(null);
+  const reducedMotion = useReducedMotion();
+  const saveNote = useSaveNote({ repository: noteRepo, jarId: jar.id, existingNoteId: existing?.id });
+  const [saving, setSaving] = useState(false);
+  const [covered, setCovered] = useState(false);
+  const [ritual, setRitual] = useState<{ note: RitualNote | null; notes: JarNote[] }>({ note: null, notes: [] });
+
+  // Preparing the 3D scene takes a moment, so begin once the sheet has finished opening.
+  const [sceneMounted, setSceneMounted] = useState(false);
+  useEffect(() => {
+    if (reducedMotion) return;
+    const timer = setTimeout(() => setSceneMounted(true), 500);
+    return () => clearTimeout(timer);
+  }, [reducedMotion]);
+
+  const requestClose = useCallback(() => {
+    if (saving) return;
+    if (!formState.isDirty && !recording) {
+      onDismiss();
+      return;
+    }
+    Alert.alert('Leave without saving?', 'What you wrote here will be lost.', [
+      { text: 'Keep writing', style: 'cancel' },
+      { text: 'Leave', style: 'destructive', onPress: onDismiss },
+    ]);
+  }, [saving, formState.isDirty, recording, onDismiss]);
 
   useEffect(() => {
-    const dateKey = toDateKey(new Date());
-    const note = noteRepo.getByDateKey(dateKey);
-    setExistingNote(note);
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      requestClose();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [requestClose]);
 
-    // Load preferences
+  const save = handleSubmit(async (values) => {
+    if (saving || recording) return;
+    if (toDateKey(new Date()) !== todayKey) {
+      Alert.alert(
+        'It’s past midnight',
+        existing && !canEditNote(existing.date_key)
+          ? 'Yesterday’s note is sealed now. Close this and start today’s.'
+          : 'A new day has started. Close this and open today’s note.',
+      );
+      return;
+    }
+
+    let image: string | null;
+    let audio: string | null;
     try {
-      const prefs = prefRepo.get();
-      setHapticsEnabled(Boolean(prefs?.haptics_enabled ?? true));
-      setSoundEnabled(Boolean(prefs?.sound_enabled ?? false));
+      image = persistMedia(values.image_uri);
+      audio = persistMedia(values.audio_uri);
     } catch {
-      // Use defaults
+      Alert.alert('Your photo or recording could not be saved', 'Your phone may be low on space.');
+      return;
     }
 
-    setModeResolved(true);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const isEditMode = existingNote !== null;
-  const isReadOnly = isEditMode && !canEditNote(existingNote?.date_key ?? '', new Date());
-  const canSave = !isReadOnly;
-
-  // ── Form ─────────────────────────────────────────────────────────────
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-    charCount,
-    counterColor,
-    setValue,
-    getValues,
-    watch,
-  } = useAddNoteForm({
-    defaultText: existingNote?.text,
-    defaultColor: (existingNote?.color as NoteColorEnum) ?? 'cream',
-    defaultEmoji: existingNote?.emoji,
-    defaultTags: existingNote?.tags_json
-      ? (() => { try { return JSON.parse(existingNote.tags_json); } catch { return []; } })()
-      : [],
-    defaultPromptId: existingNote?.prompt_id ?? null,
-  });
-
-  const currentColor = watch('color') ?? 'cream';
-  const currentText = watch('text') ?? '';
-
-  // ── Save Ritual ───────────────────────────────────────────────────────
-  const {
-    stage,
-    foldProgress,
-    dropProgress,
-    settleProgress,
-    triggerRitual,
-  } = useSaveRitual({
-    repository: noteRepo,
-    jarId,
-    hapticsEnabled,
-    soundEnabled,
-    existingNoteId: existingNote?.id,
-    onSuccess: (_noteId) => {
-      onNotesSaved?.();
-      // Brief settle pause then dismiss
-      setTimeout(onDismiss, 350);
-    },
-    onValidationError: (msg) => {
-      Alert.alert('Cannot save', msg);
-    },
-    onCommitError: (msg) => {
-      Alert.alert('Save failed', msg);
-    },
-  });
-
-  const isAnimating = stage !== 'idle' && stage !== 'error';
-
-  // ── BottomSheet ───────────────────────────────────────────────────────
-  const bottomSheetRef = useRef<BottomSheet>(null);
-
-  useEffect(() => {
-    if (modeResolved) {
-      bottomSheetRef.current?.snapToIndex(0);
+    setSaving(true);
+    const result = saveNote({ ...values, image_uri: image, audio_uri: audio });
+    if (result.status !== 'saved') {
+      [image, audio]
+        .filter((name) => name !== existing?.image_uri && name !== existing?.audio_uri)
+        .forEach(deleteMedia);
+      setSaving(false);
+      if (result.status === 'invalid') Alert.alert('Not quite ready', result.message);
+      else Alert.alert('Your note was not saved', 'Your words are still here. Please try again.');
+      return;
     }
-  }, [modeResolved]);
+    // The database no longer refers to any file this edit replaced.
+    if (existing && existing.image_uri !== image) deleteMedia(existing.image_uri);
+    if (existing && existing.audio_uri !== audio) deleteMedia(existing.audio_uri);
+    new JarRepository(db).syncNoteCount(jar.id);
 
-  const handleSheetClose = useCallback(() => {
-    if (!isAnimating) onDismiss();
-  }, [isAnimating, onDismiss]);
-
-  const handleClosePress = useCallback(() => {
-    if (hapticsEnabled) {
-      ExpoHaptics.impactAsync(ExpoHaptics.ImpactFeedbackStyle.Light).catch(() => {});
+    if (reducedMotion) {
+      noteLanded(db);
+      notifyDataChanged();
+      onDismiss();
+      return;
     }
-    handleSheetClose();
-  }, [hapticsEnabled, handleSheetClose]);
 
-  const onSavePress = handleSubmit(async (values) => {
-    if (!canSave || isAnimating) return;
-    await triggerRitual(values);
+    // The note is safe. Everything from here on is for show.
+    setSceneMounted(true);
+    const [from, writing] = await Promise.all([
+      new Promise<RitualNote['from']>((resolve) => {
+        paperRef.current!.measureInWindow((x, y, width, height) => resolve({ x, y, width, height }));
+      }),
+      photographPage(paperRef),
+    ]);
+    Keyboard.dismiss();
+    const notes = noteRepo.listByJar(jar.id);
+    setRitual({ note: { index: notes.findIndex((note) => note.id === result.noteId), from, writing }, notes });
   });
 
-  if (!modeResolved) return null;
-
-  const noteColorHex: Record<NoteColorEnum, string> = {
-    cream: '#EDE6D6',
-    ecru: '#E2D5BF',
-    terracotta: '#C4673A',
-    honey: '#D4965A',
-    dusk: '#5A7A8C',
-    rose: '#C97A85',
+  const confirmDelete = () => {
+    if (!existing) return;
+    Alert.alert('Take this note out of the jar?', 'It will be gone for good.', [
+      { text: 'Keep it', style: 'cancel' },
+      {
+        text: 'Delete note',
+        style: 'destructive',
+        onPress: () => {
+          removeNote(db, existing);
+          onDismiss();
+        },
+      },
+    ]);
   };
-
-  const hasText = currentText.trim().length > 0;
 
   return (
     <View style={styles.root} pointerEvents="box-none">
-      {/* Jar pulse during settle */}
-      <View style={styles.jarPulseContainer} pointerEvents="none">
-        <JarPulse settleProgress={settleProgress} />
-      </View>
-
-      <BottomSheet
-        ref={bottomSheetRef}
+      {!covered && <View style={styles.scrim} />}
+      <Pressable style={StyleSheet.absoluteFill} onPress={requestClose} accessibilityLabel="Close" />
+      {!covered && (<BottomSheet
         index={0}
         snapPoints={SNAP_POINTS}
-        onClose={handleSheetClose}
-        enablePanDownToClose={!isAnimating}
-        backgroundStyle={styles.sheetBackground}
-        handleStyle={styles.sheetHandle}
-        handleIndicatorStyle={styles.handleIndicator}
-        animateOnMount
+        enableDynamicSizing={false}
+        onClose={requestClose}
+        enablePanDownToClose={!saving && !formState.isDirty && !recording}
+        enableOverDrag={false}
+        backgroundStyle={styles.sheet}
+        handleIndicatorStyle={styles.handle}
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
       >
+        <View style={styles.header}>
+          <Text variant="title">
+            {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+          </Text>
+          <Pressable onPress={requestClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
+            <X size={24} weight="light" color={colors.ink} />
+          </Pressable>
+        </View>
+
         <BottomSheetScrollView
-          contentContainerStyle={styles.sheetContent}
+          contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          scrollEnabled={!isAnimating}
+          showsVerticalScrollIndicator={false}
         >
-          {/* Header */}
-          <View style={styles.header}>
-            <Text style={styles.dateLabel}>
-              {new Date().toLocaleDateString('en-US', {
-                weekday: 'long',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </Text>
-            <Pressable
-              onPress={handleClosePress}
-              disabled={isAnimating}
-              accessibilityLabel="Close"
-              style={styles.closeButton}
-              hitSlop={10}
-            >
-              <X size={24} weight="light" color="#7A6E64" />
-            </Pressable>
-          </View>
-
-          {/* Read-only sealed state */}
-          {isReadOnly && (
-            <View style={styles.sealedBanner}>
-              <Text style={styles.sealedText}>This moment is sealed.</Text>
-              <Text style={styles.sealedSub}>
-                Notes can only be edited until midnight on the day they are written.
-              </Text>
-            </View>
-          )}
-
-          {/* Prompt of the day */}
-          {!isReadOnly && (
+          {showPrompt && (
             <PromptChip
-              onUsePrompt={(text) => {
-                setValue('text', text);
-                if (hapticsEnabled) {
-                  ExpoHaptics.impactAsync(ExpoHaptics.ImpactFeedbackStyle.Light).catch(() => {});
-                }
+              prompt={promptById(promptId) ?? todaysPrompt.text}
+              active={promptId !== null}
+              onUse={() => {
+                setValue('prompt_id', todaysPrompt.id, { shouldDirty: true });
+                void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled);
+              }}
+              onDismiss={() => {
+                if (promptId !== null) setValue('prompt_id', null, { shouldDirty: true });
+                setPromptDismissed(true);
               }}
             />
           )}
 
-          {/* Note Composer (wrapped in fold animation during ritual) */}
-          {isAnimating ? (
-            <FoldDropAnimation
-              stage={stage}
-              foldProgress={foldProgress}
-              dropProgress={dropProgress}
-              settleProgress={settleProgress}
-              noteColor={noteColorHex[currentColor as NoteColorEnum]}
-              dropDistancePx={320}
-            >
-              <Text style={styles.foldPreviewText}>{getValues('text')}</Text>
-            </FoldDropAnimation>
-          ) : (
-            <NoteComposer
-              control={control}
-              errors={errors}
-              charCount={charCount}
-              counterColor={counterColor}
-              editable={!isReadOnly}
-            />
-          )}
+          <NoteComposer
+            ref={paperRef}
+            control={control}
+            charCount={charCount}
+            counterColor={counterColor}
+            color={color}
+          />
 
-          {/* Color picker */}
-          <View style={styles.fieldBlock}>
-            <Text style={styles.fieldLabel}>COLOR</Text>
-            <Controller
-              control={control}
-              name="color"
-              render={({ field: { value, onChange } }) => (
-                <ColorPicker
-                  value={value as NoteColorEnum}
-                  onChange={onChange}
-                  editable={!isReadOnly}
-                />
-              )}
-            />
-          </View>
+          <Controller
+            control={control}
+            name="color"
+            render={({ field: { value, onChange } }) => (
+              <ColorPicker value={value as NoteColorEnum} onChange={onChange} />
+            )}
+          />
+          <Controller
+            control={control}
+            name="emoji"
+            render={({ field: { value, onChange } }) => <EmojiPicker value={value} onChange={onChange} />}
+          />
+          <Attachments
+            image={watch('image_uri')}
+            audio={watch('audio_uri')}
+            onImageChange={(uri) => setValue('image_uri', uri, { shouldDirty: true })}
+            onAudioChange={(uri) => setValue('audio_uri', uri, { shouldDirty: true })}
+            onRecordingChange={setRecording}
+          />
+          <Controller
+            control={control}
+            name="tags"
+            render={({ field: { value, onChange } }) => <TagChipInput value={value ?? []} onChange={onChange} />}
+          />
 
-          {/* Emoji + Tags row */}
-          <View style={styles.emojiTagsRow}>
-            <View style={styles.emojiBlock}>
-              <Text style={styles.fieldLabel}>EMOJI</Text>
-              <Controller
-                control={control}
-                name="emoji"
-                render={({ field: { value, onChange } }) => (
-                  <EmojiSlot
-                    value={value}
-                    onChange={onChange}
-                    editable={!isReadOnly}
-                  />
-                )}
-              />
-            </View>
-            <View style={styles.tagsBlock}>
-              <Text style={styles.fieldLabel}>TAGS</Text>
-              <Controller
-                control={control}
-                name="tags"
-                render={({ field: { value, onChange } }) => (
-                  <TagChipInput
-                    value={value ?? []}
-                    onChange={onChange}
-                    editable={!isReadOnly}
-                  />
-                )}
-              />
-            </View>
-          </View>
-
-          {/* Save button */}
-          {canSave && (
-            <Pressable
-              onPress={onSavePress}
-              disabled={isAnimating || !hasText}
-              style={({ pressed }) => [
-                styles.saveButton,
-                pressed && styles.saveButtonPressed,
-                (isAnimating || !hasText) && styles.saveButtonDisabled,
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel="Fold and drop into jar"
-            >
-              <Text style={styles.saveButtonText}>
-                {isAnimating ? '...' : 'Fold & Drop'}
+          {existing && (
+            <Pressable onPress={confirmDelete} style={styles.delete} accessibilityRole="button">
+              <Trash size={20} weight="light" color={colors.inkMuted} />
+              <Text variant="caption" color={colors.inkMuted}>
+                Delete note
               </Text>
-              {!isAnimating && (
-                <Text style={styles.saveButtonArrow}>→</Text>
-              )}
             </Pressable>
           )}
         </BottomSheetScrollView>
-      </BottomSheet>
+
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+          <Button
+            size="lg"
+            label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
+            onPress={save}
+            disabled={saving || recording || text.trim().length === 0}
+          />
+        </View>
+      </BottomSheet>)}
+
+      {sceneMounted && (
+        <JarRitual
+          note={ritual.note}
+          notes={ritual.notes}
+          year={jar.year}
+          caption={existing ? 'Back in the jar' : `Memory ${ritual.notes.length}`}
+          onCreaseStart={() => void playPaperFoldSound(soundEnabled)}
+          onCrease={() => void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled)}
+          onLand={() => noteLanded(db)}
+          onCovered={() => setCovered(true)}
+          onSettled={() => {
+            void hapticsNotification(ExpoHaptics.NotificationFeedbackType.Success, hapticsEnabled);
+            notifyDataChanged();
+          }}
+          onDone={onDismiss}
+        />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  jarPulseContainer: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-    pointerEvents: 'none',
-  },
-  sheetBackground: {
-    backgroundColor: '#EDE6D6', // paper — cream
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#E2D5BF', // paperAlt — delineates from backdrop
-  },
-  sheetHandle: {
-    paddingTop: 10,
-    paddingBottom: 4,
-  },
-  handleIndicator: {
-    backgroundColor: 'rgba(122,110,100,0.4)', // inkMuted @ 40%
-    width: 48,
-    height: 4,
-    borderRadius: 2,
-  },
-  sheetContent: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 48,
-    gap: 16,
-  },
+  root: { flex: 1 },
+  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(44, 35, 26, 0.28)' },
+  sheet: { backgroundColor: colors.paper, borderTopLeftRadius: 16, borderTopRightRadius: 16 },
+  handle: { backgroundColor: 'rgba(122,110,100,0.4)', width: 44 },
   header: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    paddingLeft: 20,
+    paddingRight: 10,
+    paddingBottom: 6,
   },
-  dateLabel: {
-    fontFamily: 'Lora_400Regular',
-    fontSize: 17,
-    color: '#2C231A', // ink
-  },
-  closeButton: {
-    width: 44,
-    height: 44,
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-  },
-  fieldBlock: {
-    gap: 8,
-  },
-  fieldLabel: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
-    color: '#7A6E64', // inkMuted
-    letterSpacing: 1.5,
-    textTransform: 'uppercase',
-  },
-  emojiTagsRow: {
-    flexDirection: 'row',
-    gap: 16,
-    alignItems: 'flex-start',
-  },
-  emojiBlock: {
-    gap: 8,
-  },
-  tagsBlock: {
-    flex: 1,
-    gap: 8,
-  },
-  saveButton: {
-    backgroundColor: '#C4673A', // terracotta
-    borderRadius: 12,
-    height: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    marginTop: 4,
-    shadowColor: '#2C231A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  saveButtonPressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.99 }],
-  },
-  saveButtonDisabled: {
-    opacity: 0.5,
-  },
-  saveButtonText: {
-    fontFamily: 'DMSans_500Medium',
-    fontSize: 16,
-    color: '#F5F0E8', // bg/linen for warm contrast on terracotta
-  },
-  saveButtonArrow: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 18,
-    color: '#F5F0E8',
-    lineHeight: 22,
-  },
-  sealedBanner: {
-    backgroundColor: '#E2D5BF', // paperAlt
-    borderRadius: 8,
-    padding: 14,
-    gap: 4,
-  },
-  sealedText: {
-    fontFamily: 'Lora_500Medium',
-    fontSize: 16,
-    color: '#2C231A',
-  },
-  sealedSub: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: '#7A6E64',
-    lineHeight: 18,
-  },
-  foldPreviewText: {
-    fontFamily: 'Lora_400Regular',
-    fontSize: 15,
-    color: '#2C231A',
-    lineHeight: 24,
-  },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  content: { paddingHorizontal: 20, paddingBottom: 16, gap: 14 },
+  delete: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
+  footer: { paddingHorizontal: 20, paddingTop: 10 },
 });

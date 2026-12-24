@@ -58,7 +58,7 @@ export function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const { colors, radii } = useTheme();
+  const { colors, radii, fontFamilies } = useTheme();
 
   const containerStyle: ViewStyle = {
     height: Math.max(heightBySize[size], 44),
@@ -72,7 +72,7 @@ export function Button({
 
   const resolvedTextStyle: TextStyle = {
     fontSize: fontSizeBySize[size],
-    fontWeight: '500',
+    fontFamily: fontFamilies.sansMedium,
     ...getVariantTextStyle(variant, colors),
   };
 
@@ -81,6 +81,7 @@ export function Button({
       hitSlop={size === 'sm' ? { top: 8, bottom: 8, left: 8, right: 8 } : undefined}
       disabled={disabled}
       activeOpacity={0.75}
+      accessibilityRole="button"
       {...props}
     >
       <View style={[containerStyle, style]}>
@@ -105,7 +106,7 @@ function getVariantContainerStyle(
       return {
         backgroundColor: colors.paper,
         borderWidth: 1,
-        borderColor: colors.ink,
+        borderColor: `${colors.ink}33`,
       };
     case 'ghost':
       return {

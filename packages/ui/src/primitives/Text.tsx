@@ -30,7 +30,6 @@ export function Text({ variant = 'body', color, style, ...props }: TextProps) {
   const baseStyle: TextStyle = {
     fontFamily: scale.fontFamily,
     fontSize: scale.fontSize,
-    fontWeight: scale.fontWeight as TextStyle['fontWeight'],
     lineHeight: scale.lineHeight,
     color: color ?? colors.ink,
   };

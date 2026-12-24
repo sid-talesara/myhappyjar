@@ -61,7 +61,7 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
             {editable && (
               <Pressable
                 onPress={() => removeTag(tag)}
-                hitSlop={6}
+                hitSlop={14}
                 accessibilityLabel={`Remove tag ${tag}`}
                 style={styles.chipRemoveButton}
               >
@@ -76,7 +76,9 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
             value={inputText}
             onChangeText={handleChangeText}
             onSubmitEditing={handleSubmitEditing}
-            placeholder={value.length === 0 ? 'Add tags...' : '+tag'}
+            placeholder={value.length === 0 ? 'Add a tag' : 'Another tag'}
+            onBlur={() => addTag(inputText)}
+            accessibilityLabel="Add a tag"
             placeholderTextColor="rgba(122,110,100,0.7)"
             returnKeyType="done"
             blurOnSubmit={false}
@@ -86,9 +88,6 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
           />
         )}
       </View>
-      <Text style={styles.hint}>
-        {value.length}/{MAX_TAGS} · comma or return to add
-      </Text>
     </View>
   );
 }
@@ -108,7 +107,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#E2D5BF', // paperAlt
-    borderRadius: 14,
+    borderRadius: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 4,
@@ -129,10 +128,5 @@ const styles = StyleSheet.create({
     minWidth: 80,
     height: 32,
     padding: 0,
-  },
-  hint: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
-    color: '#7A6E64',
   },
 });

@@ -11,6 +11,7 @@
 
 import {
   Lora_400Regular,
+  Lora_400Regular_Italic,
   Lora_500Medium,
 } from '@expo-google-fonts/lora';
 
@@ -25,6 +26,7 @@ import {
 
 export const fontMap = {
   Lora_400Regular,
+  Lora_400Regular_Italic,
   Lora_500Medium,
   DMSans_400Regular,
   DMSans_500Medium,

@@ -1,6 +1,6 @@
-export { colors } from './colors';
+export { colors, noteColorNames } from './colors';
 export type { Colors } from './colors';
-export { fontFamilies, fontWeights, typeScale } from './typography';
+export { fontFamilies, typeScale } from './typography';
 export type { FontFamilies, TypeScale } from './typography';
 export { spacing } from './spacing';
 export type { Spacing } from './spacing';
@@ -12,7 +12,7 @@ export { elevation } from './elevation';
 export type { Elevation } from './elevation';
 
 import { colors } from './colors';
-import { fontFamilies, fontWeights, typeScale } from './typography';
+import { fontFamilies, typeScale } from './typography';
 import { spacing } from './spacing';
 import { radii } from './radii';
 import { motionCurves, motionDurations } from './motion';
@@ -21,7 +21,6 @@ import { elevation } from './elevation';
 export const tokens = {
   colors,
   fontFamilies,
-  fontWeights,
   typeScale,
   spacing,
   radii,

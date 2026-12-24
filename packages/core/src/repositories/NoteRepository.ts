@@ -41,6 +41,16 @@ export class NoteRepository {
     return this.db.execute<Note>('SELECT * FROM notes WHERE jar_id = ? ORDER BY date_key ASC', [jarId]).rows;
   }
 
+  /** Every note across all jars, oldest first. */
+  listAll(): Note[] {
+    return this.db.execute<Note>('SELECT * FROM notes ORDER BY date_key ASC').rows;
+  }
+
+  delete(id: number): void {
+    this.db.run('DELETE FROM restricted_reveals WHERE note_id = ?', [id]);
+    this.db.run('DELETE FROM notes WHERE id = ?', [id]);
+  }
+
   update(id: number, input: UpdateNoteInput): Note {
     const existing = this.getById(id);
     if (!existing) throw new Error(`Note ${id} not found`);

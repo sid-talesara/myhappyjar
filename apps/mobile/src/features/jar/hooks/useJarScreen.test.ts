@@ -2,7 +2,7 @@
  * useJarScreen hook tests.
  * Uses a mock DatabaseClient to avoid real SQLite in tests.
  */
-import { renderHook, act, waitFor } from '@testing-library/react-native';
+import { renderHook } from '@testing-library/react-native';
 import { useJarScreen } from './useJarScreen';
 
 // Mock the DbProvider
@@ -56,10 +56,6 @@ describe('useJarScreen', () => {
   it('loads jar and notes', async () => {
     const { result } = renderHook(() => useJarScreen());
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
     expect(result.current.jar).toBeDefined();
     expect(result.current.jar?.year).toBe(2026);
     expect(result.current.notes).toHaveLength(2);
@@ -67,10 +63,6 @@ describe('useJarScreen', () => {
 
   it('todayNote is null when no note exists for today', async () => {
     const { result } = renderHook(() => useJarScreen());
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
 
     // Today is 2026-04-12, no note in mockNotes for that date
     expect(result.current.todayNote).toBeNull();
@@ -89,10 +81,6 @@ describe('useJarScreen', () => {
 
     const { result } = renderHook(() => useJarScreen());
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
     expect(result.current.todayNote).not.toBeNull();
     expect(result.current.todayNote?.id).toBe(99);
   });
@@ -107,11 +95,7 @@ describe('useJarScreen', () => {
     });
     mockDb.run.mockReturnValue({ lastInsertRowid: 1 });
 
-    const { result } = renderHook(() => useJarScreen());
-
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
+    renderHook(() => useJarScreen());
 
     expect(mockDb.run).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO jars'),

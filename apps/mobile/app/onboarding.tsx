@@ -37,6 +37,7 @@ export default function OnboardingRoute() {
       onComplete: () => {
         track('first_note_started_from_onboarding');
         router.replace('/(tabs)/jar');
+        router.push('/add-note');
       },
       onSkip: () => {
         // Skip intentionally: send to jar, not add-note
