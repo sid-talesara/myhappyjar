@@ -1,6 +1,7 @@
 import { DatabaseClient } from '../types/DatabaseClient';
 import {
   CREATE_JARS_TABLE,
+  CREATE_KEEPSAKES_TABLE,
   CREATE_NOTES_TABLE,
   CREATE_PREFERENCES_TABLE,
   CREATE_PROMPTS_TABLE,
@@ -56,6 +57,13 @@ export const migrations: Migration[] = [
     up(db) {
       db.run('ALTER TABLE preferences ADD COLUMN owner_name TEXT');
       db.run('ALTER TABLE preferences ADD COLUMN handwriting TEXT');
+    },
+  },
+  {
+    version: 4,
+    description: 'Keepsakes on the jar’s string',
+    up(db) {
+      db.run(CREATE_KEEPSAKES_TABLE);
     },
   },
 ];

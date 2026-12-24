@@ -12,6 +12,7 @@ import { Button, IconButton, Sketch, Text, colors } from '@myhappyjar/ui';
 import {
   canEditNote,
   JarRepository,
+  KeepsakeRepository,
   NoteRepository,
   PreferencesRepository,
   promptById,
@@ -63,6 +64,13 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
       jar: new JarRepository(db).openYear(now.getFullYear()),
     };
   });
+  // As they hang on Home now. One earned by this note is presented there afterwards.
+  const [hung] = useState(() =>
+    new KeepsakeRepository(db)
+      .listByYear(jar.year)
+      .filter(({ is_hung }) => is_hung)
+      .map(({ kind }) => kind),
+  );
   const hapticsEnabled = Boolean(preferences?.haptics_enabled);
 
   const { control, handleSubmit, formState, charCount, counterColor, setValue, watch } = useAddNoteForm({
@@ -342,6 +350,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           notes={ritual.notes}
           year={jar.year}
           owner={preferences?.owner_name ?? null}
+          keepsakes={hung}
           caption={existing ? 'Back in the jar' : `Memory ${ritual.notes.length}`}
           onCrease={() => void hapticsImpact(ExpoHaptics.ImpactFeedbackStyle.Light, hapticsEnabled)}
           onLand={() => noteLanded(db, ritual.notes.length)}

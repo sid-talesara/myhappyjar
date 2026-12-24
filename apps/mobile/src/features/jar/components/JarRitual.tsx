@@ -3,6 +3,7 @@ import { AccessibilityInfo, Pressable, StyleSheet, View, useWindowDimensions } f
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import type { KeepsakeKind } from '@myhappyjar/core';
 import { Text } from '@myhappyjar/ui';
 import { playSound } from '../../../services/sound';
 import { homeJarLayout } from '../layout';
@@ -30,6 +31,8 @@ interface JarRitualProps {
   year: number;
   /** The name on the tag. */
   owner: string | null;
+  /** What hangs on the string, as Home shows it. */
+  keepsakes?: KeepsakeKind[];
   caption: string;
   onCrease: () => void;
   onLand: () => void;
@@ -94,6 +97,7 @@ export function JarRitual(props: JarRitualProps) {
     const looks = noteLooks(notes);
     const { x, y } = place.current;
     scene.setYear(year);
+    scene.setKeepsakes(callbacks.current.keepsakes ?? []);
     scene.setNotes(looks, [note.index]);
     if (note.writing) {
       try {

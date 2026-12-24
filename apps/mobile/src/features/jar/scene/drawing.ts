@@ -18,6 +18,12 @@ const SIDE: [radius: number, y: number][] = [
   [1, 1.6], [1, 1.2], [1, 0.8], [1, 0.4], [0.995, 0.16],
 ]; // prettier-ignore
 
+/** A keepsake ready for the pen, laid out in a square from 0 to 1 with its ring at the top. */
+export interface Charm {
+  colors: { area: Point[]; ink: Ink }[];
+  lines: Point[][];
+}
+
 export interface Drawing {
   pen: Pen;
   /** Where a place in the scene falls on screen, in points. */
@@ -114,6 +120,66 @@ export function drawFront(drawing: Drawing, gleam: number) {
     pen.stroke(line, { width: 1.1, ink: faint(ink, 0.42), seed: 30 + i, stray: 0.6 });
   }
   twine(drawing, true);
+  pen.flush();
+}
+
+/** The height of the string that keepsakes hang from, and how long they are. */
+const CHARM_TOP = 2.47;
+const CHARM_SIZE = 0.43;
+
+/** Where a keepsake hangs, turned with the jar: the top of its string, and the way it lies on the shoulder. */
+function hanging({ spin }: Drawing, angle: number, swing: number) {
+  const turned = angle + spin;
+  const [out, across]: [Vec3, Vec3] = [
+    [Math.sin(turned), 0, Math.cos(turned)],
+    [Math.cos(turned), 0, -Math.sin(turned)],
+  ];
+  const at = (x: number, y: number): Vec3 => {
+    // The point swings about the top of the string.
+    const sx = x * Math.cos(swing) - y * Math.sin(swing);
+    const sy = x * Math.sin(swing) + y * Math.cos(swing);
+    const reach = 0.74 + sy * 0.42;
+    return [out[0] * reach + across[0] * sx, CHARM_TOP - sy * 0.94, out[2] * reach + across[2] * sx];
+  };
+  return { at, front: out[2] };
+}
+
+/** Where the middle of a keepsake falls on screen, or null while it is behind the jar. */
+export function charmPlace(drawing: Drawing, angle: number): Point | null {
+  const { at, front } = hanging(drawing, angle, 0);
+  return front > 0.1 ? drawing.project(...at(0, CHARM_SIZE * 0.6)) : null;
+}
+
+/** One keepsake, tied to the string by a short thread. */
+export function drawCharm(drawing: Drawing, charm: Charm, angle: number, swing: number, near: boolean) {
+  const { pen, project } = drawing;
+  const { at, front } = hanging(drawing, angle, swing);
+  if (front >= 0 !== near) return;
+  const top = at(0, 0);
+  const ring = at(0, 0.16 * CHARM_SIZE);
+  pen.stroke([project(...top), project(...ring)], { width: 2, ink: [0.6, 0.43, 0.27, 1], seed: 71, stray: 0.4 });
+  colorIn(drawing, charm, ([x, y]) => project(...at((x - 0.5) * CHARM_SIZE, (y + 0.1) * CHARM_SIZE)));
+}
+
+/** The wax seal of a finished year, pressed onto the front of the closed lid. */
+export function drawSeal(drawing: Drawing, seal: Charm) {
+  const { project, spin } = drawing;
+  if (Math.cos(spin) < 0.1) return;
+  const size = 0.5;
+  colorIn(drawing, seal, ([x, y]) => {
+    const angle = spin + ((x - 0.5) * size) / 0.79;
+    return project(0.79 * Math.sin(angle), LID_Y + 0.17 - (y - 0.5) * size, 0.79 * Math.cos(angle));
+  });
+}
+
+function colorIn({ pen, dusk }: Drawing, charm: Charm, place: (point: Point) => Point) {
+  for (const { area, ink } of charm.colors) {
+    const [r, g, b] = ink;
+    pen.fill(area.map(place), [r * (1 - dusk * 0.06), g * (1 - dusk * 0.1), b * (1 - dusk * 0.16), 1]);
+  }
+  charm.lines.forEach((line, i) => {
+    pen.stroke(line.map(place), { width: i === 0 ? 1.9 : 1.4, ink: INK, seed: 72 + i, stray: 0.3, step: 3 });
+  });
   pen.flush();
 }
 

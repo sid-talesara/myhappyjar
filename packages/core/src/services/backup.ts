@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { DatabaseClient } from '../types/DatabaseClient';
+import { KEEPSAKE_KINDS } from '../types/Keepsake';
 import { JarRepository } from '../repositories/JarRepository';
+import { KeepsakeRepository } from '../repositories/KeepsakeRepository';
 import { NoteRepository } from '../repositories/NoteRepository';
 import { PreferencesRepository } from '../repositories/PreferencesRepository';
 import { RevealRepository } from '../repositories/RevealRepository';
@@ -37,6 +39,10 @@ const backupSchema = z.object({
     owner_name: z.string().nullable().default(null),
     handwriting: z.string().nullable().default(null),
   }),
+  /** Kept here because they stay even if notes behind them are later deleted. Older backups have none. */
+  keepsakes: z
+    .array(z.object({ year: z.number().int(), kind: z.enum(KEEPSAKE_KINDS), earned_on: dateKey }))
+    .default([]),
   jars: z.array(
     z.object({
       year: z.number().int(),
@@ -99,6 +105,7 @@ export function buildBackup(db: DatabaseClient, now: Date = new Date()): Backup 
       owner_name: preferences.owner_name ?? null,
       handwriting: preferences.handwriting ?? null,
     },
+    keepsakes: new KeepsakeRepository(db).listAll().map(({ year, kind, earned_on }) => ({ year, kind, earned_on })),
     jars: new JarRepository(db).list().map((jar) => {
       const jarNotes = notes.listByJar(jar.id);
       const dates = new Map(jarNotes.map((note) => [note.id, note.date_key]));
@@ -217,6 +224,9 @@ export function restoreBackup(db: DatabaseClient, backup: Backup, now: Date = ne
         );
       }
     }
+
+    const keepsakes = new KeepsakeRepository(db);
+    for (const keepsake of backup.keepsakes) keepsakes.add({ ...keepsake, is_hung: 1 });
 
     if (isFresh) new PreferencesRepository(db).update(backup.settings);
     jars.openYear(now.getFullYear());

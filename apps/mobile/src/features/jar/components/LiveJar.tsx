@@ -3,8 +3,10 @@ import { AppState, StyleSheet, View, type LayoutChangeEvent } from 'react-native
 import { useFocusEffect } from 'expo-router';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import type { KeepsakeKind } from '@myhappyjar/core';
 import { playSound } from '../../../services/sound';
 import { fitJar } from '../layout';
+import type { SceneView } from '../scene/JarScene';
 import { clamp01 } from '../scene/math';
 import { JarCanvas, noteLooks, type JarNote, type JarPainter } from './JarCanvas';
 import { NamePicture } from './NamePicture';
@@ -24,6 +26,7 @@ const ENOUGH = 0.3;
 const SWEEP_SECONDS = 1.8;
 
 const nothing = () => {};
+const NONE: KeepsakeKind[] = [];
 const nearestTurn = (angle: number) => Math.round(angle / (Math.PI * 2)) * Math.PI * 2;
 
 interface LiveJarProps {
@@ -31,6 +34,9 @@ interface LiveJarProps {
   year: number;
   /** The name on the tag. */
   owner?: string | null;
+  /** What hangs on the string. */
+  keepsakes?: KeepsakeKind[];
+  onKeepsake?: () => void;
   onPress?: () => void;
   /** The lid was pulled off. It goes back on when the screen is shown again. */
   onOpen?: () => void;
@@ -47,6 +53,7 @@ interface LiveJarProps {
  * on a still phone costs no battery.
  */
 export function LiveJar(props: LiveJarProps) {
+  const { keepsakes = NONE, onKeepsake } = props;
   const { notes, year, owner = null, onPress, onOpen, accessibilityHint, onPlaced, overhead = 0 } = props;
   const reducedMotion = useReducedMotion();
   const root = useRef<View>(null);
@@ -86,11 +93,11 @@ export function LiveJar(props: LiveJarProps) {
   });
 
   const jar = useMemo(() => size && fitJar(size.width, size.height), [size]);
-  const paint = useCallback(() => {
-    if (!painter || !size || !jar) return;
+  const view = useCallback((): SceneView | null => {
+    if (!size || !jar) return null;
     const { spin, tilt, lean, lid, sweep } = motion.current;
     const crossing = clamp01(sweep / SWEEP_SECONDS);
-    painter.paint({
+    return {
       width: size.width,
       height: size.height + overhead,
       layout: { ...jar, bottom: jar.bottom + overhead },
@@ -99,8 +106,12 @@ export function LiveJar(props: LiveJarProps) {
       lean,
       lid,
       gleam: lean - Math.sin(crossing * Math.PI) * 1.1,
-    });
-  }, [painter, size, jar, overhead]);
+    };
+  }, [size, jar, overhead]);
+  const paint = useCallback(() => {
+    const now = view();
+    if (painter && now) painter.paint(now);
+  }, [painter, view]);
 
   /** Moves everything on until it has come to rest. */
   const run = useCallback(() => {
@@ -145,9 +156,20 @@ export function LiveJar(props: LiveJarProps) {
     painter.scene.setYear(year);
     painter.scene.setName(name);
     painter.scene.setNotes(noteLooks(notes));
+    painter.scene.setKeepsakes(keepsakes);
     opacity.value = withTiming(1, { duration: 200 });
     paint();
-  }, [painter, notes, year, name, paint, opacity]);
+  }, [painter, notes, year, name, keepsakes, paint, opacity]);
+
+  // Something new on the string swings until it hangs still.
+  const hung = useRef(keepsakes.length);
+  useEffect(() => {
+    const isNew = keepsakes.length > hung.current;
+    hung.current = keepsakes.length;
+    if (!isNew || reducedMotion) return;
+    motion.current.lean = 1;
+    run();
+  }, [keepsakes, reducedMotion, run]);
 
   // A frame that is already on its way would draw with the old size or scene.
   useEffect(() => {
@@ -253,11 +275,17 @@ export function LiveJar(props: LiveJarProps) {
           run();
           return;
         }
+        const now = view();
+        if (now && onKeepsake && painter?.scene.keepsakeAt(now, event.x, event.y + overhead)) {
+          playSound('glass');
+          onKeepsake();
+          return;
+        }
         playSound('tap');
         onPress?.();
       });
     return Gesture.Exclusive(pan, tap);
-  }, [jar, paint, run, stop, onPress, canOpen, reducedMotion]);
+  }, [jar, view, painter, overhead, paint, run, stop, onPress, onKeepsake, canOpen, reducedMotion]);
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;

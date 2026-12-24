@@ -61,6 +61,10 @@ export default function RootLayout() {
                 <Stack.Screen name="peek" options={{ animation: 'fade', gestureEnabled: false }} />
                 <Stack.Screen name="set-pin" options={{ presentation: 'modal' }} />
                 <Stack.Screen name="year/[id]" />
+                <Stack.Screen name="keepsake" options={{ animation: 'fade' }} />
+                <Stack.Screen name="keepsakes" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="share/jar/[id]" options={{ presentation: 'modal' }} />
+                <Stack.Screen name="share/note/[id]" options={{ presentation: 'modal' }} />
               </Stack>
             </LockGate>
             <SlipTable />

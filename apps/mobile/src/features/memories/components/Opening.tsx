@@ -12,7 +12,16 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ExpoHaptics from 'expo-haptics';
 import { StatusBar } from 'expo-status-bar';
-import { describeAge, PreferencesRepository, promptById, toDateKey, type Jar, type Note } from '@myhappyjar/core';
+import { useRouter } from 'expo-router';
+import {
+  describeAge,
+  KeepsakeRepository,
+  PreferencesRepository,
+  promptById,
+  toDateKey,
+  type Jar,
+  type Note,
+} from '@myhappyjar/core';
 import { Button, IconButton, Sketch, SketchSheet, Text, colors, fontFamilies } from '@myhappyjar/ui';
 import { NotePage } from '../../../components/NotePage';
 import { PhotoPrint } from '../../../components/PhotoPrint';
@@ -66,6 +75,7 @@ interface OpeningProps {
 /** The jar tips, a few notes roll out, and the user pulls one open to read it. */
 export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAgain, onDone }: OpeningProps) {
   const db = useDb();
+  const router = useRouter();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reducedMotion = useReducedMotion();
@@ -147,6 +157,12 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
     if (!painter) return;
     const { scene } = painter;
     scene.setYear(jar.year);
+    scene.setKeepsakes(
+      new KeepsakeRepository(db)
+        .listByYear(jar.year)
+        .filter(({ is_hung }) => is_hung)
+        .map(({ kind }) => kind),
+    );
     let frame = 0;
     let last = performance.now();
     const tick = (now: number) => {
@@ -389,6 +405,13 @@ export function Opening({ jar, notes, offered, alone = false, onOpened, onTipAga
             accessibilityRole="button"
             accessibilityLabel="Take this note out of the jar"
           />
+          <IconButton
+            icon="share"
+            color={QUIET_CHALK}
+            onPress={() => router.push({ pathname: '/share/note/[id]', params: { id: String(picked.id) } })}
+            accessibilityRole="button"
+            accessibilityLabel="Share this note"
+          />
         </Animated.View>
       )}
       <Animated.View entering={FadeIn.delay(700)} style={[styles.close, { top: insets.top + 6 }]}>
@@ -456,7 +479,7 @@ const styles = StyleSheet.create({
   table: { backgroundColor: '#2C231A' },
   line: { position: 'absolute', left: 24, right: 24 },
   close: { position: 'absolute', right: 10 },
-  takeOut: { position: 'absolute', left: 10 },
+  takeOut: { position: 'absolute', left: 10, flexDirection: 'row' },
   when: { alignItems: 'center', gap: 2, paddingHorizontal: 28 },
   prompt: { fontFamily: fontFamilies.serifItalic, fontSize: 15, lineHeight: 21, textAlign: 'center', marginTop: 4 },
   sticker: { position: 'absolute', right: 10, bottom: 8 },
