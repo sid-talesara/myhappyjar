@@ -17,12 +17,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: out/MyHappyJar.app
-          key: app-${{ hashFiles('apps/mobile/**', 'packages/**', 'pnpm-lock.yaml') }}
+          key: app-${{ hashFiles('ios-check/trace.py', 'apps/mobile/**', 'packages/**', 'pnpm-lock.yaml') }}
       - name: Build for the simulator
         if: steps.app.outputs.cache-hit != 'true'
         run: |
           npm i -g pnpm@9.12.0
           pnpm install --frozen-lockfile
+          python3 ios-check/trace.py
           cd apps/mobile
           npx expo prebuild -p ios --no-install
           (cd ios && pod install)
@@ -33,7 +34,7 @@ jobs:
             CODE_SIGN_IDENTITY=- build 2>&1 | tee ../../build.log | grep -E "error:|BUILD|warning: .*(MyHappyJar|myhappyjar)" || { tail -60 ../../build.log; exit 1; }
           mkdir -p ../../out && cp -R dd/Build/Products/Release-iphonesimulator/*.app ../../out/MyHappyJar.app
       - name: Drive it
-        run: bash ios-check/drive.sh
+        run: bash ios-check/gl.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: shots, path: shots, if-no-files-found: ignore }
