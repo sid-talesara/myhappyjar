@@ -1,0 +1,21 @@
+/* The pages the App Store and Google Play link to, such as the privacy policy. */
+@font-face { font-family: Hand; src: url(/fonts/hand.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'DM Sans'; src: url(/fonts/dm-sans.woff2) format('woff2'); font-weight: 100 1000; font-display: swap; }
+
+:root { color-scheme: light; --linen: #f5f0e8; --ink: #2c231a; --soft-ink: #5d5147; --rust: #ae5229; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { max-width: 720px; margin: 0 auto; padding: 24px clamp(20px, 5vw, 40px) 72px; background: var(--linen); color: var(--ink); font: 400 17px/1.6 'DM Sans', system-ui, sans-serif; }
+a { color: var(--rust); text-underline-offset: 3px; }
+:focus-visible { outline: 2.5px dashed currentColor; outline-offset: 5px; border-radius: 6px; }
+h1, h2, .logo { font-family: Hand, cursive; font-weight: 400; text-wrap: balance; }
+h1 { margin-top: 56px; font-size: clamp(36px, 7vw, 52px); line-height: 1.2; }
+h2 { margin-top: 44px; font-size: 28px; line-height: 1.25; }
+p, ul { margin-top: 14px; }
+ul { padding-left: 1.2em; }
+li + li { margin-top: 8px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: inherit; font-size: 22px; text-decoration: none; }
+.logo img { display: block; border-radius: 9px; }
+.date, footer { color: var(--soft-ink); font-size: 15px; }
+footer { margin-top: 64px; }
+footer a { margin-right: 20px; }
