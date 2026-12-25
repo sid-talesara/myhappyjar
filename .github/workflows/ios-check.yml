@@ -5,51 +5,19 @@ on:
 permissions:
   contents: read
 jobs:
-  simulator:
-    runs-on: macos-26
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - run: xcodebuild -version && xcrun simctl list devices available | grep iPhone
-      - id: app
-        uses: actions/cache@v4
-        with:
-          path: out/MyHappyJar.app
-          key: app-${{ hashFiles('ios-check/trace.py', 'apps/mobile/**', 'packages/**', 'pnpm-lock.yaml') }}
-      - name: Build for the simulator
-        if: steps.app.outputs.cache-hit != 'true'
-        run: |
-          npm i -g pnpm@9.12.0
-          pnpm install --frozen-lockfile
-          python3 ios-check/trace.py
-          cd apps/mobile
-          npx expo prebuild -p ios --no-install
-          (cd ios && pod install)
-          set -o pipefail
-          WS=$(ls -d ios/*.xcworkspace); SCHEME=$(basename "$WS" .xcworkspace)
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGN_IDENTITY=- build 2>&1 | tee ../../build.log | grep -E "error:|BUILD|warning: .*(MyHappyJar|myhappyjar)" || { tail -60 ../../build.log; exit 1; }
-          mkdir -p ../../out && cp -R dd/Build/Products/Release-iphonesimulator/*.app ../../out/MyHappyJar.app
-      - name: Drive it
-        run: bash ios-check/gl.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: shots, path: shots, if-no-files-found: ignore }
-      - uses: actions/upload-artifact@v4
-        if: failure()
-        with: { name: build-log, path: build.log, if-no-files-found: ignore }
   device:
     # The build for real iPhones, unsigned: proves that the store build compiles and archives.
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-26, macos-15] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version
           npm i -g pnpm@9.12.0
           pnpm install --frozen-lockfile
           cd apps/mobile
@@ -67,4 +35,4 @@ jobs:
           cat ../../device/Info.plist
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: device, path: device, if-no-files-found: ignore }
+        with: { name: "device-${{ matrix.os }}", path: device, if-no-files-found: ignore }

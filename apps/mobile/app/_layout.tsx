@@ -7,7 +7,6 @@ import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { Diag } from '../src/Diag';
 import { Arrival } from '../src/components/Arrival';
 import { SlipTable } from '../src/components/Slip';
 import { DbProvider } from '../src/providers/DbProvider';
@@ -77,7 +76,6 @@ export default function RootLayout() {
           </HandwritingProvider>
         </DbProvider>
         <Arrival />
-        <Diag />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

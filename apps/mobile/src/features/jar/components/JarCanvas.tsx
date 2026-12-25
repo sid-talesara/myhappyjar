@@ -5,7 +5,6 @@ import { colors } from '@myhappyjar/ui';
 import type { Note } from '@myhappyjar/core';
 import { GLSurface } from '../../../components/GLSurface';
 import { JarScene, parseColor, type NoteLook, type SceneView } from '../scene/JarScene';
-import { say } from '../../../Diag';
 import { shapeIndex } from '../scene/shapes';
 
 export type JarNote = Pick<Note, 'id' | 'color'>;
@@ -53,20 +52,16 @@ export function JarCanvas({ onReady, onUnavailable }: JarCanvasProps) {
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   const start = useCallback((gl: ExpoWebGLRenderingContext) => {
-    say(`ctx ${gl.contextId} ${gl.drawingBufferWidth}x${gl.drawingBufferHeight}`);
-    let first = 0;
     try {
       const scene = new JarScene(gl);
       const paint = (view: SceneView) => {
         const size = pixels.current ?? { width: gl.drawingBufferWidth, height: gl.drawingBufferHeight };
         scene.render(view, size.width, size.height);
-        if (first++ < 2) say(`ctx ${gl.contextId} frame err ${gl.getError()} ${size.width}x${size.height}`);
         gl.endFrameEXP();
         again.current = () => paint(view);
       };
       callbacks.current.onReady({ scene, paint });
     } catch (error) {
-      say(`ctx ${gl.contextId} THREW ${String(error).slice(0, 300)} lost ${gl.isContextLost()}`);
       // The screen was left while the scene was being made. Coming back starts a new one.
       if (gl.isContextLost() !== false) return;
       console.warn('The 3D jar is unavailable', error);
