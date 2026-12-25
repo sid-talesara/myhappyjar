@@ -97,6 +97,18 @@ it('asks at once and opens when the phone knows the user', async () => {
   expect(mockHide).toHaveBeenLastCalledWith(true);
 });
 
+it('opens when the app is mounted again while the phone is still asking', async () => {
+  let answer = (_: object) => {};
+  mockAuthenticate.mockReturnValue(new Promise((done) => (answer = done)));
+  (await open()).unmount();
+  const screen = await open();
+  expect(screen.getByText(CLOSED)).toBeTruthy();
+  answer({ success: true });
+  await settle();
+  expect(mockAuthenticate).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText(CLOSED)).toBeNull();
+});
+
 it('stays closed after a refusal, and does not ask again until the user does', async () => {
   mockAuthenticate.mockResolvedValue({ success: false, error: 'user_cancel' });
   const screen = await open();

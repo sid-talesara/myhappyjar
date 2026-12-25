@@ -134,6 +134,7 @@ interface LockProps {
 /** Opens with the fingerprint or face the phone knows, or else the phone's own screen lock. */
 function PhoneLock({ inFront, onUnlock, onTurnOff }: LockProps & { inFront: boolean }) {
   const sensor = useSensor();
+  const mounted = useRef(true);
   const asking = useRef(false);
   /** Turned away by the user, who then has to be the one to ask again. */
   const refused = useRef(false);
@@ -143,6 +144,7 @@ function PhoneLock({ inFront, onUnlock, onTurnOff }: LockProps & { inFront: bool
     asking.current = true;
     const answer = await askPhone('Open your jar');
     asking.current = false;
+    if (!mounted.current) return;
     // Android also calls it a refusal when the app is left with the question still open.
     refused.current = answer === 'no' && AppState.currentState !== 'background';
     if (answer === 'yes') onUnlock();
@@ -157,10 +159,14 @@ function PhoneLock({ inFront, onUnlock, onTurnOff }: LockProps & { inFront: bool
   };
 
   useEffect(() => {
+    mounted.current = true;
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') refused.current = false;
     });
-    return () => subscription.remove();
+    return () => {
+      mounted.current = false;
+      subscription.remove();
+    };
   }, []);
 
   // Asks when the lock appears, and again each time the user comes back to it.

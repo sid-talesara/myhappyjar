@@ -32,8 +32,22 @@ export const canRecognize = () => LocalAuthentication.isEnrolledAsync().catch(()
  */
 export type Answer = 'yes' | 'no' | 'interrupted' | 'unprotected';
 
-/** Asks for a fingerprint or face. The phone offers its own screen lock when neither works. */
-export async function askPhone(promptMessage: string): Promise<Answer> {
+let asked: Promise<Answer> | null = null;
+
+/**
+ * Asks for a fingerprint or face. The phone offers its own screen lock when neither works.
+ *
+ * The phone asks one question at a time, and the router mounts everything twice as the app starts.
+ * So a question already on the screen is shared, or its answer would go to a lock that is gone.
+ */
+export function askPhone(promptMessage: string): Promise<Answer> {
+  asked ??= ask(promptMessage).finally(() => {
+    asked = null;
+  });
+  return asked;
+}
+
+async function ask(promptMessage: string): Promise<Answer> {
   const result = await LocalAuthentication.authenticateAsync({ promptMessage }).catch(() => null);
   if (result?.success) return 'yes';
   if (await isUnprotected()) return 'unprotected';
