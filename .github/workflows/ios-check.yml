@@ -40,3 +40,30 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with: { name: build-log, path: build.log, if-no-files-found: ignore }
+  device:
+    # The build for real iPhones, unsigned: proves that the store build compiles and archives.
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          npm i -g pnpm@9.12.0
+          pnpm install --frozen-lockfile
+          cd apps/mobile
+          npx expo prebuild --platform ios --clean --no-install
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 7" ios/*/Info.plist
+          (cd ios && pod install)
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace); SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild archive -workspace "$WS" -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath out/app.xcarchive CODE_SIGNING_ALLOWED=NO > ../../device.log 2>&1 || { grep -E "error:" ../../device.log; tail -40 ../../device.log; exit 1; }
+          APP=$(ls -d out/app.xcarchive/Products/Applications/*.app)
+          mkdir -p ../../device && cp "$APP/Info.plist" ../../device/ && plutil -convert xml1 ../../device/Info.plist
+          cp "$APP/PrivacyInfo.xcprivacy" ../../device/ || echo "NO PRIVACY MANIFEST"
+          ls -la "$APP" > ../../device/files.txt; du -sh "$APP"; lipo -info "$APP"/$(basename "$APP" .app)
+          cat ../../device/Info.plist
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: device, path: device, if-no-files-found: ignore }
