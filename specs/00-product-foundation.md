@@ -69,10 +69,9 @@ My Happy Jar is an offline-first Expo React Native app for preserving small happ
 ## Navigation Model
 - Primary navigation tabs:
   - Home/Jar
-  - Streaks
   - Memories
   - Shelf
-  - Profile
+- Settings opens from the tag on the jar, or from the Shelf.
 - Add Note is not a full tab screen.
 - Add Note opens as a partial-screen sheet layered over Home/Jar.
 - Onboarding appears only on first launch or after full data reset.
@@ -92,10 +91,10 @@ My Happy Jar is an offline-first Expo React Native app for preserving small happ
 
 ## Key Resolved Decisions
 - Notes may include both image and audio in the same entry.
-- Restricted-access reasons use predefined moods plus optional free text.
+- Early opening asks one question, inside the scene, and it can be skipped. A few notes roll out, and only those that are unfolded count toward the limit.
 - Prompt of the day starts as a global prompt for all users.
 - Export should use a structured backup format.
-- Sound design direction can include soft paper, subtle pencil texture, and restrained glass cues.
+- Sound design is three quiet, muffled sounds: a note folding, a note landing, and a year's seal giving way. The rest is felt, not heard.
 
 ## Unresolved Or Softly Defined Areas
 - Deleting a past note and its exact effect on streak history is still not finalized.

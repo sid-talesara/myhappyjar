@@ -17,7 +17,6 @@ The home screen is the emotional center of the app. It should make the yearly ja
 - Small status summary:
   - note count
   - day-of-year progress or subtle year progress
-  - streak teaser
 
 ### Main Area
 - Large jar visual centered on screen

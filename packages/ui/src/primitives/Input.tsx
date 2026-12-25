@@ -41,7 +41,6 @@ export function Input({
   const baseInputStyle: TextStyle = {
     fontFamily: typeScale.body.fontFamily,
     fontSize: typeScale.body.fontSize,
-    fontWeight: typeScale.body.fontWeight as TextStyle['fontWeight'],
     color: colors.ink,
     paddingVertical: spacing.sm,
     paddingHorizontal: variant === 'field' ? spacing.md : 0,

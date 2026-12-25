@@ -39,6 +39,16 @@ export const CREATE_RESTRICTED_REVEALS_TABLE = `
   )
 `;
 
+export const CREATE_KEEPSAKES_TABLE = `
+  CREATE TABLE IF NOT EXISTS keepsakes (
+    year INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    earned_on TEXT NOT NULL,
+    is_hung INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (year, kind)
+  )
+`;
+
 export const CREATE_STREAK_SUMMARY_TABLE = `
   CREATE TABLE IF NOT EXISTS streak_summary (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

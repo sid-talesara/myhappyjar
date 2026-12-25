@@ -1,105 +1,70 @@
-/**
- * NoteComposer — Lora-font textarea with 150-char counter inside the frame.
- * The counter color is passed from useAddNoteForm.
- */
-import React from 'react';
-import { View, TextInput, Text, StyleSheet } from 'react-native';
-import type { Control, FieldErrors } from 'react-hook-form';
-import { Controller } from 'react-hook-form';
+import React, { forwardRef } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Controller, type Control } from 'react-hook-form';
+import { SketchSheet, colors, fontFamilies } from '@myhappyjar/ui';
+import type { NoteColorEnum } from '@myhappyjar/core';
+import { RuledPaper, pageStyle, usePageLines } from '../../../components/NotePage';
 import type { AddNoteFormValues } from '../hooks/useAddNoteForm';
 
 const CHAR_LIMIT = 150;
-// Approx line-height × 5 lines = 28 × 5 = 140, plus padding
-const MIN_HEIGHT = 140;
 
 interface NoteComposerProps {
   control: Control<AddNoteFormValues>;
-  errors: FieldErrors<AddNoteFormValues>;
   charCount: number;
   counterColor: string;
-  placeholder?: string;
-  editable?: boolean;
+  color: NoteColorEnum;
 }
 
-export function NoteComposer({
-  control,
-  errors,
-  charCount,
-  counterColor,
-  placeholder = "What made you smile today?",
-  editable = true,
-}: NoteComposerProps) {
+/** The writing surface: a ruled sheet of paper in the note's own color. */
+export const NoteComposer = forwardRef<View, NoteComposerProps>(function NoteComposer(
+  { control, charCount, counterColor, color },
+  ref,
+) {
+  const { writing, height } = usePageLines();
   return (
-    <View style={styles.container}>
-      <View style={[styles.frame, !editable && styles.frameReadonly]}>
-        <Controller
-          control={control}
-          name="text"
-          render={({ field: { onChange, onBlur, value } }) => (
-            <TextInput
-              style={[styles.input, !editable && styles.inputReadonly]}
-              multiline
-              maxLength={CHAR_LIMIT}
-              value={value}
-              onChangeText={onChange}
-              onBlur={onBlur}
-              placeholder={placeholder}
-              placeholderTextColor="rgba(122,110,100,0.6)"
-              editable={editable}
-              textAlignVertical="top"
-              scrollEnabled={false}
-            />
-          )}
-        />
-        {/* Counter inside frame, bottom-right */}
-        <Text style={[styles.counter, { color: counterColor }]}>
-          {charCount}/{CHAR_LIMIT}
-        </Text>
+    <View>
+      <View>
+        <View ref={ref} collapsable={false} style={[pageStyle, { backgroundColor: colors.noteColors[color] }]}>
+          <RuledPaper color={color} />
+          <Controller
+            control={control}
+            name="text"
+            render={({ field: { onChange, onBlur, value } }) => (
+              <TextInput
+                style={[styles.input, writing, { minHeight: height }]}
+                allowFontScaling={false}
+                multiline
+                maxLength={CHAR_LIMIT}
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                placeholder="A small good thing from today"
+                placeholderTextColor={colors.inkMuted}
+                textAlignVertical="top"
+                scrollEnabled={false}
+                accessibilityLabel="Today’s note"
+              />
+            )}
+          />
+        </View>
+        {/* The outline is not part of the page that folds, so it sits over it, reaching past the edges. */}
+        <SketchSheet seed={3} style={styles.outline} pointerEvents="none" />
       </View>
-      {errors.text && (
-        <Text style={styles.errorText}>{errors.text.message}</Text>
-      )}
+      <Text
+        style={[styles.counter, { color: counterColor }]}
+        accessibilityLabel={`${charCount} of ${CHAR_LIMIT} characters`}
+      >
+        {charCount}/{CHAR_LIMIT}
+      </Text>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
-  container: {
-    gap: 4,
-  },
-  frame: {
-    backgroundColor: 'rgba(226,213,191,0.5)', // paperAlt @ 50% — inset writing surface
-    borderRadius: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(122,110,100,0.1)',
-    paddingHorizontal: 12,
-    paddingTop: 12,
-    paddingBottom: 8,
-    gap: 4,
-  },
-  frameReadonly: {
-    opacity: 0.7,
-  },
+  outline: { position: 'absolute', top: -5, bottom: -5, left: -5, right: -5 },
   input: {
-    fontFamily: 'Lora_400Regular',
-    fontStyle: 'italic',
-    fontSize: 17,
-    color: '#2C231A',
-    lineHeight: 28,
-    minHeight: MIN_HEIGHT,
+    color: colors.ink,
+    padding: 0,
   },
-  inputReadonly: {
-    fontStyle: 'italic',
-  },
-  counter: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
-    alignSelf: 'flex-end',
-  },
-  errorText: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 13,
-    color: '#C4673A',
-    paddingHorizontal: 2,
-  },
+  counter: { fontFamily: fontFamilies.sans, fontSize: 12, alignSelf: 'flex-end', marginTop: 6 },
 });

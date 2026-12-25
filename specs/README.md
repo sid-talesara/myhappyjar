@@ -9,7 +9,7 @@ This folder breaks the PRD into feature-level product specs for the Expo React N
 - `03-add-note-sheet.md` — partial-sheet note composer and fold-drop ritual
 - `04-memories-and-restricted-access.md` — resurfaced memories, archive view, and limited early access rules
 - `05-shelf-and-year-end.md` — yearly rollover, shelf/archive, and completed jar experience
-- `06-streaks.md` — streaks screen and streak calculation rules
+- `06-calendar.md` — the month view in Memories, and why there are no streaks
 - `07-profile-settings-and-privacy.md` — app lock, export/delete, settings, and sync preferences
 - `08-data-model-and-offline-sync.md` — entities, local-first storage, and future sync assumptions
 - `09-motion-haptics-and-sound.md` — cross-feature motion system and sensory feedback rules

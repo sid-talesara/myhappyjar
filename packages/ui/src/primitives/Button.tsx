@@ -1,18 +1,14 @@
 import React from 'react';
-import {
-  TouchableOpacity,
-  View,
-  ViewStyle,
-  TextStyle,
-  TouchableOpacityProps,
-} from 'react-native';
+import type { PressableProps, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '../theme';
+import { SketchBox, seedFrom } from '../sketch';
+import { Press } from './Press';
 import { Text } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
-export interface ButtonProps extends Omit<TouchableOpacityProps, 'style'> {
+export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   label: string;
@@ -33,21 +29,23 @@ const paddingHorizontalBySize: Record<ButtonSize, number> = {
 };
 
 const fontSizeBySize: Record<ButtonSize, number> = {
-  sm: 13,
-  md: 15,
-  lg: 16,
+  sm: 14,
+  md: 16,
+  lg: 17,
 };
 
+/** The primary outline is the same ink as its fill, only pressed harder. */
+const line = { primary: '#93451F', secondary: '#2C231AB0', ghost: undefined } as const;
+const fill = { primary: 'accentWarm', secondary: 'paper', ghost: undefined } as const;
+
 /**
- * Button primitive.
+ * A button drawn with a pen: a filled shape, and an outline that does not quite match it.
  *
- * Variants:
- * - primary    Terracotta fill (#C4673A), cream text. Solid, no gradient.
- * - secondary  Cream surface with thin ink border, ink text.
- * - ghost      Text only, no fill or border.
+ * - primary    Terracotta, cream label
+ * - secondary  Cream, ink label
+ * - ghost      Label only
  *
- * Sizes: sm / md / lg. All min tap target >= 44pt (md/lg guaranteed, sm uses hitSlop).
- * No gradients. No emoji in labels. No radius > 10px (per principles — buttons max 10px).
+ * At least 44pt tall at every size.
  */
 export function Button({
   variant = 'primary',
@@ -56,68 +54,50 @@ export function Button({
   style,
   textStyle,
   disabled,
+  onPress,
   ...props
 }: ButtonProps) {
-  const { colors, radii } = useTheme();
+  const { colors, fontFamilies } = useTheme();
 
   const containerStyle: ViewStyle = {
-    height: Math.max(heightBySize[size], 44),
+    minHeight: Math.max(heightBySize[size], 44),
     paddingHorizontal: paddingHorizontalBySize[size],
-    borderRadius: radii.md, // 8px — within button max of 10px
     alignItems: 'center',
     justifyContent: 'center',
     opacity: disabled ? 0.5 : 1,
-    ...getVariantContainerStyle(variant, colors),
   };
 
   const resolvedTextStyle: TextStyle = {
     fontSize: fontSizeBySize[size],
-    fontWeight: '500',
+    lineHeight: fontSizeBySize[size] * 1.35,
+    fontFamily: fontFamilies.sansMedium,
     ...getVariantTextStyle(variant, colors),
   };
 
   return (
-    <TouchableOpacity
+    <Press
       hitSlop={size === 'sm' ? { top: 8, bottom: 8, left: 8, right: 8 } : undefined}
       disabled={disabled}
-      activeOpacity={0.75}
+      accessibilityRole="button"
       {...props}
+      onPress={onPress}
     >
-      <View style={[containerStyle, style]}>
+      <SketchBox
+        fill={fill[variant] && colors[fill[variant]]}
+        line={line[variant]}
+        radius={12}
+        seed={seedFrom(label)}
+        style={[containerStyle, style]}
+      >
         <Text variant="body" style={textStyle ? [resolvedTextStyle, textStyle] : resolvedTextStyle}>
           {label}
         </Text>
-      </View>
-    </TouchableOpacity>
+      </SketchBox>
+    </Press>
   );
 }
 
-function getVariantContainerStyle(
-  variant: ButtonVariant,
-  colors: ReturnType<typeof useTheme>['colors'],
-): ViewStyle {
-  switch (variant) {
-    case 'primary':
-      return {
-        backgroundColor: colors.accentWarm,
-      };
-    case 'secondary':
-      return {
-        backgroundColor: colors.paper,
-        borderWidth: 1,
-        borderColor: colors.ink,
-      };
-    case 'ghost':
-      return {
-        backgroundColor: 'transparent',
-      };
-  }
-}
-
-function getVariantTextStyle(
-  variant: ButtonVariant,
-  colors: ReturnType<typeof useTheme>['colors'],
-): TextStyle {
+function getVariantTextStyle(variant: ButtonVariant, colors: ReturnType<typeof useTheme>['colors']): TextStyle {
   switch (variant) {
     case 'primary':
       return { color: colors.paper }; // cream text on terracotta

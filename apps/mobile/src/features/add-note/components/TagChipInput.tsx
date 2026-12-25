@@ -1,11 +1,7 @@
-/**
- * TagChipInput — chip input, comma or Return to add, max 5 tags, 16 chars each.
- * Label ("TAGS") is rendered by the parent (AddNoteModal).
- * Chips: paperAlt bg, ink text, radius 14, DM Sans 12pt. Each chip has X to remove.
- */
+/** Up to five tags of 16 characters. A comma or Return adds one. */
 import React, { useState } from 'react';
 import { View, TextInput, Text, Pressable, StyleSheet } from 'react-native';
-import { X } from 'phosphor-react-native';
+import { Sketch, SketchBox, seedFrom } from '@myhappyjar/ui';
 
 const MAX_TAGS = 5;
 const MAX_TAG_LENGTH = 16;
@@ -13,10 +9,10 @@ const MAX_TAG_LENGTH = 16;
 interface TagChipInputProps {
   value: string[];
   onChange: (tags: string[]) => void;
-  editable?: boolean;
+  autoFocus?: boolean;
 }
 
-export function TagChipInput({ value, onChange, editable = true }: TagChipInputProps) {
+export function TagChipInput({ value, onChange, autoFocus }: TagChipInputProps) {
   const [inputText, setInputText] = useState('');
 
   const addTag = (raw: string) => {
@@ -56,27 +52,28 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
     <View style={styles.container}>
       <View style={styles.chipsRow}>
         {value.map((tag) => (
-          <View key={tag} style={styles.chip}>
+          <SketchBox key={tag} fill="#E2D5BF" radius={5} seed={seedFrom(tag)} style={styles.chip}>
             <Text style={styles.chipText}>#{tag}</Text>
-            {editable && (
-              <Pressable
-                onPress={() => removeTag(tag)}
-                hitSlop={6}
-                accessibilityLabel={`Remove tag ${tag}`}
-                style={styles.chipRemoveButton}
-              >
-                <X size={14} weight="light" color="#7A6E64" />
-              </Pressable>
-            )}
-          </View>
+            <Pressable
+              onPress={() => removeTag(tag)}
+              hitSlop={14}
+              accessibilityLabel={`Remove tag ${tag}`}
+              style={styles.chipRemoveButton}
+            >
+              <Sketch name="close" size={14} color="#7A6E64" />
+            </Pressable>
+          </SketchBox>
         ))}
-        {editable && canAddMore && (
+        {canAddMore && (
           <TextInput
             style={styles.input}
+            autoFocus={autoFocus}
             value={inputText}
             onChangeText={handleChangeText}
             onSubmitEditing={handleSubmitEditing}
-            placeholder={value.length === 0 ? 'Add tags...' : '+tag'}
+            placeholder={value.length === 0 ? 'Add a tag' : 'Another tag'}
+            onBlur={() => addTag(inputText)}
+            accessibilityLabel="Add a tag"
             placeholderTextColor="rgba(122,110,100,0.7)"
             returnKeyType="done"
             blurOnSubmit={false}
@@ -86,9 +83,6 @@ export function TagChipInput({ value, onChange, editable = true }: TagChipInputP
           />
         )}
       </View>
-      <Text style={styles.hint}>
-        {value.length}/{MAX_TAGS} · comma or return to add
-      </Text>
     </View>
   );
 }
@@ -107,8 +101,6 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E2D5BF', // paperAlt
-    borderRadius: 14,
     paddingHorizontal: 10,
     paddingVertical: 6,
     gap: 4,
@@ -129,10 +121,5 @@ const styles = StyleSheet.create({
     minWidth: 80,
     height: 32,
     padding: 0,
-  },
-  hint: {
-    fontFamily: 'DMSans_400Regular',
-    fontSize: 11,
-    color: '#7A6E64',
   },
 });

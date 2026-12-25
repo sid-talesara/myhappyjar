@@ -1,0 +1,1 @@
+export { InstantCamera } from './InstantCamera';

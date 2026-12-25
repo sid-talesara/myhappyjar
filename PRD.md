@@ -175,14 +175,14 @@ Many people want to preserve small happy moments, but traditional journaling fee
 | Priority | Requirement                                                                                                                                   |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | P0       | The full jar must not be freely browsable at any time before year end.                                                                        |
-| P0       | Users may request early opening only by selecting or entering a reason tied to emotional intent.                                              |
-| P0       | Reasons must explicitly support use cases such as low mood, emotional heaviness, and celebrating progress.                                    |
+| P0       | Users may open a little of the jar early whenever they need to. The open jar asks once what they need, and the question can be skipped.       |
+| P0       | The answer decides which moods roll out first and how the jar greets the user. It stays on the phone with the opened note.                    |
+| P0       | Up to three folded notes roll out at a time. Only the ones the user unfolds count toward the limit.                                           |
 | P0       | When early opening is granted, the user may browse at most 20% of the notes in that jar.                                                      |
 | P0       | The 20% limit must apply to the total note count of the jar, not per session.                                                                 |
 | P0       | The app, not the user, should control which memories are surfaced during restricted access to preserve meaning and avoid gaming. [ASSUMPTION] |
 | P1       | The app should explain why access is limited, reinforcing the product philosophy.                                                             |
 | P1       | The app should keep track of how much of the 20% allowance has been used.                                                                     |
-| P2       | The app may vary surfaced memories based on selected reason or mood.                                                                          |
 
 
 ### 5. Year-End Completion and Shelf
@@ -358,7 +358,6 @@ Many people want to preserve small happy moments, but traditional journaling fee
 
 - Should audio and image both be allowed on the same note, or should the product enforce only one attachment type?
   - both 
-- Should restricted-access reasons be selected from predefined moods, free text, or both?
   - predeifined moods + any note
 - Should resurfaced memories during restricted access exclude notes already shown earlier?
   - like googe memories.

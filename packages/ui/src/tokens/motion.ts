@@ -3,7 +3,7 @@
  * Source: DESIGN_PRINCIPLES.md §5 Motion Principles
  *
  * Bezier tuples are [x1, y1, x2, y2] for cubic-bezier().
- * No spring overshoot. No sub-100ms transitions.
+ * No spring overshoot. Only a press is quicker than 100ms, because it follows the finger.
  * Reduced-motion fallback: simple opacity fade at 150ms.
  */
 
@@ -21,6 +21,15 @@ export const motionCurves = {
 export const motionDurations = {
   /** Reduced-motion fallback opacity fade */
   reducedMotion: 150,
+  /** Something gives under a finger, and comes back */
+  press: 80,
+  release: 180,
+  /** One thing takes the place of another: tabs, months, words */
+  swap: 180,
+  /** Paper settling where it belongs */
+  settle: 280,
+  /** From the splash into the jar */
+  arrive: 560,
   /** Sheet close */
   sheetClose: 220,
   /** Sheet open */

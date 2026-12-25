@@ -3,21 +3,21 @@
  * Source: DESIGN_PRINCIPLES.md §4 Typography
  *
  * Fonts are NOT bundled here — mobile app loads via expo-font.
- * These are family name strings only.
+ * These names must match the keys in apps/mobile/src/theme/fonts.ts. Each weight is
+ * its own family, so never set fontWeight or fontStyle alongside them: iOS and
+ * Android fall back to the system font when they cannot match the combination.
  *
- * Two typefaces max in product. Handwritten (Caveat) is sparingly permitted —
- * max one usage per screen, never in interactive elements.
+ * Two printed typefaces, and one handwriting. Handwriting is for what a person wrote and
+ * for the jar speaking to them. Labels, buttons and settings stay in print.
  */
 
 export const fontFamilies = {
-  serif: 'Lora',         // Display / emotional weight. Regular (400) and Medium (500) only.
-  sans: 'DM Sans',       // Body / UI. Regular (400) and Medium (500) only.
-  handwritten: 'Caveat', // Accent only. Regular (400) only. Never in nav/buttons/chrome.
-} as const;
-
-export const fontWeights = {
-  regular: '400' as const,
-  medium: '500' as const,
+  serif: 'Lora_400Regular',
+  serifItalic: 'Lora_400Regular_Italic',
+  serifMedium: 'Lora_500Medium',
+  sans: 'DMSans_400Regular',
+  sansMedium: 'DMSans_500Medium',
+  handwritten: 'NothingYouCouldDo_400Regular',
 } as const;
 
 /**
@@ -26,34 +26,41 @@ export const fontWeights = {
  */
 export const typeScale = {
   display: {
-    fontFamily: fontFamilies.serif,
-    fontSize: 30,    // 28–32pt range, midpoint 30
-    fontWeight: fontWeights.medium,
+    fontFamily: fontFamilies.serifMedium,
+    fontSize: 30, // 28–32pt range, midpoint 30
     lineHeight: 38,
   },
   title: {
-    fontFamily: fontFamilies.sans,
-    fontSize: 21,    // 20–22pt range, midpoint 21
-    fontWeight: fontWeights.medium,
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 21, // 20–22pt range, midpoint 21
     lineHeight: 28,
   },
   body: {
     fontFamily: fontFamilies.sans,
     fontSize: 16,
-    fontWeight: fontWeights.regular,
     lineHeight: 24,
   },
   caption: {
     fontFamily: fontFamilies.sans,
     fontSize: 13,
-    fontWeight: fontWeights.regular,
     lineHeight: 18,
   },
   handwritten: {
     fontFamily: fontFamilies.handwritten,
-    fontSize: 16,
-    fontWeight: fontWeights.regular,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 24,
+  },
+  // What the user wrote
+  note: {
+    fontFamily: fontFamilies.handwritten,
+    fontSize: 19,
+    lineHeight: 30,
+  },
+  // The jar's own questions and replies
+  voice: {
+    fontFamily: fontFamilies.handwritten,
+    fontSize: 28,
+    lineHeight: 42,
   },
 } as const;
 

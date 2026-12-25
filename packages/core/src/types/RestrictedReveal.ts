@@ -1,4 +1,6 @@
+/** What the user needed when they opened a note early. `unasked` when they just opened the jar. */
 export type RevealReasonKey =
+  | 'unasked'
   | 'need_comfort'
   | 'life_feels_heavy'
   | 'celebrate_progress'

@@ -4,6 +4,9 @@ export type { TextProps, TextVariant } from './Text';
 export { Button } from './Button';
 export type { ButtonProps, ButtonVariant, ButtonSize } from './Button';
 
+export { Press } from './Press';
+export type { PressProps } from './Press';
+
 export { Card } from './Card';
 export type { CardProps } from './Card';
 

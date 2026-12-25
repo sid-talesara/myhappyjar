@@ -1,47 +1,61 @@
-import { useState, useEffect, useCallback } from 'react';
-import { JarRepository, NoteRepository, toDateKey } from '@myhappyjar/core';
-import type { Jar, Note } from '@myhappyjar/core';
+import { useMemo } from 'react';
+import {
+  JarRepository,
+  memoryOfTheDay,
+  KeepsakeRepository,
+  NoteRepository,
+  PreferencesRepository,
+  toDateKey,
+} from '@myhappyjar/core';
+import type { Jar, KeepsakeKind, Note } from '@myhappyjar/core';
 import { useDb } from '../../../providers/DbProvider';
+import { useDataVersion } from '../../../db/changes';
 
 export interface JarScreenState {
-  jar: Jar | null;
+  jar: Jar;
   notes: Note[];
   todayNote: Note | null;
-  isLoading: boolean;
-  refresh: () => void;
+  /** The name on the tag. */
+  owner: string | null;
+  /** The old note that slipped out today, until it is unfolded. */
+  slipped: Note | null;
+  /** What hangs on this jar's string. */
+  keepsakes: KeepsakeKind[];
+  /** The latest one earned, until the user has hung it up. */
+  newKeepsake: KeepsakeKind | null;
+  /** Last year's jar, until its seal is broken. */
+  fullJar: Jar | null;
 }
 
 export function useJarScreen(): JarScreenState {
   const db = useDb();
-  const [jar, setJar] = useState<Jar | null>(null);
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [todayNote, setTodayNote] = useState<Note | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const version = useDataVersion();
+  const todayKey = toDateKey(new Date());
 
-  const load = useCallback(() => {
-    const jarRepo = new JarRepository(db);
+  return useMemo(() => {
+    const jars = new JarRepository(db);
     const noteRepo = new NoteRepository(db);
-    const year = new Date().getFullYear();
-    const todayKey = toDateKey(new Date());
+    const jar = jars.openYear(new Date().getFullYear());
 
-    // Get or create jar for current year
-    let currentJar = jarRepo.getCurrentYear(year);
-    if (!currentJar) {
-      currentJar = jarRepo.create({ year, name: null });
-    }
+    const keepsakeRepo = new KeepsakeRepository(db);
+    keepsakeRepo.sync();
+    const earned = keepsakeRepo.listByYear(jar.year);
 
-    const jarNotes = noteRepo.listByJar(currentJar.id);
-    const today = noteRepo.getByDateKey(todayKey);
+    const lastJar = jars.list().find((j) => j.is_completed && j.note_count > 0) ?? null;
+    const preferences = new PreferencesRepository(db).get();
 
-    setJar(currentJar);
-    setNotes(jarNotes);
-    setTodayNote(today);
-    setIsLoading(false);
-  }, [db]);
+    const memory = memoryOfTheDay(db, todayKey);
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  return { jar, notes, todayNote, isLoading, refresh: load };
+    return {
+      slipped: memory && !memory.opened ? memory.note : null,
+      jar,
+      notes: noteRepo.listByJar(jar.id),
+      todayNote: noteRepo.getByDateKey(todayKey),
+      owner: preferences?.owner_name ?? null,
+      keepsakes: earned.filter((keepsake) => keepsake.is_hung).map((keepsake) => keepsake.kind),
+      newKeepsake: earned.filter((keepsake) => !keepsake.is_hung).pop()?.kind ?? null,
+      fullJar: lastJar && !lastJar.opened_at ? lastJar : null,
+    };
+    // `version` changes after every write; `todayKey` changes at midnight.
+  }, [db, version, todayKey]);
 }
