@@ -17,8 +17,9 @@ import { HandwritingPicker } from './components/HandwritingPicker';
 import { JarName } from './components/JarName';
 import { PrivacyPromise } from './components/PrivacyPromise';
 
-/** Opens in the phone's browser. The app itself never goes online. */
+/** These open in the phone's browser. The app itself never goes online. */
 const MAKER = 'https://hustlemonkey.in';
+const PRIVACY_POLICY = 'https://myhappyjar.com/privacy';
 
 export function SettingsScreen() {
   const db = useDb();
@@ -91,6 +92,11 @@ export function SettingsScreen() {
               onChange={toggleBiometric}
             />
           )}
+          <Action
+            label="Privacy policy"
+            detail="Opens myhappyjar.com in your browser"
+            onPress={() => void Linking.openURL(PRIVACY_POLICY)}
+          />
         </Section>
 
         <Section title="Writing">
