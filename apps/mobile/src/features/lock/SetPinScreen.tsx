@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { PreferencesRepository } from '@myhappyjar/core';
 import { colors } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -11,7 +10,7 @@ import { useDb } from '../../providers/DbProvider';
 import { PIN_LENGTH, savePin } from './pin';
 import { PinPad } from './PinPad';
 
-/** Choose a PIN, then repeat it. App lock turns on only once both match. */
+/** Choose a PIN, then repeat it. The lock turns to it only once both match. */
 export function SetPinScreen() {
   const db = useDb();
   const router = useRouter();
@@ -37,14 +36,13 @@ export function SetPinScreen() {
     }
     try {
       await savePin(value);
-      const biometric = await LocalAuthentication.isEnrolledAsync().catch(() => false);
-      new PreferencesRepository(db).update({ app_lock_enabled: 1, biometric_enabled: biometric ? 1 : 0 });
+      new PreferencesRepository(db).update({ app_lock_enabled: 1, biometric_enabled: 0 });
       notifyDataChanged();
       router.back();
     } catch {
       setFirst(null);
       setPin('');
-      setProblem('Your PIN could not be saved, so app lock is still off. Try again.');
+      setProblem('Your PIN could not be saved, so nothing has changed. Try again.');
     }
   };
 

@@ -3,7 +3,6 @@ import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { PreferencesRepository, type UpdatePreferencesInput } from '@myhappyjar/core';
 import { Sketch, SketchLine, SketchSwitch, Text, colors, seedFrom, Press } from '@myhappyjar/ui';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -12,6 +11,8 @@ import { notifyDataChanged, useDataVersion } from '../../db/changes';
 import { useDb } from '../../providers/DbProvider';
 import { eraseEverything } from '../../services/erase';
 import { useBackup } from '../backup/useBackup';
+import { useSensor } from '../lock/useSensor';
+import { canRecognize, tryRecognizing } from '../lock/phoneLock';
 import { clearPin } from '../lock/pin';
 import { HandwritingPicker } from './components/HandwritingPicker';
 import { JarName } from './components/JarName';
@@ -29,27 +30,43 @@ export function SettingsScreen() {
   const repo = new PreferencesRepository(db);
   const preferences = repo.get();
   const locked = Boolean(preferences?.app_lock_enabled);
+  const recognized = Boolean(preferences?.biometric_enabled);
+  const sensor = useSensor()?.name ?? 'your fingerprint or face';
 
   const update = (input: UpdatePreferencesInput) => {
     repo.update(input);
     notifyDataChanged();
   };
 
-  const toggleLock = async (on: boolean) => {
-    if (on) {
-      router.push('/set-pin');
+  let lockDetail = `Open it with ${sensor}`;
+  if (locked) lockDetail = recognized ? `Opens with ${sensor}, or your phone’s screen lock` : 'Opens with your PIN';
+
+  const choosePin = () => router.push('/set-pin');
+
+  const lockWithPhone = async () => {
+    if (!(await canRecognize())) {
+      showSlip(
+        'Your phone doesn’t know you yet',
+        'Add a fingerprint or face in your phone’s settings and come back, or lock your jar with a PIN.',
+        [
+          { label: 'Not now', quiet: true },
+          { label: 'Use a PIN', onPress: choosePin },
+        ],
+      );
       return;
     }
+    if (!(await tryRecognizing('Lock your jar'))) return;
+    update({ app_lock_enabled: 1, biometric_enabled: 1 });
     await clearPin();
-    update({ app_lock_enabled: 0, biometric_enabled: 0 });
   };
 
-  const toggleBiometric = async (on: boolean) => {
-    if (on && !(await LocalAuthentication.isEnrolledAsync())) {
-      showSlip('Face or fingerprint isn’t set up', 'Add one in your phone’s settings, then turn this on.');
+  const toggleLock = async (on: boolean) => {
+    if (on) {
+      await lockWithPhone();
       return;
     }
-    update({ biometric_enabled: on ? 1 : 0 });
+    update({ app_lock_enabled: 0, biometric_enabled: 0 });
+    await clearPin();
   };
 
   const confirmErase = () =>
@@ -83,13 +100,17 @@ export function SettingsScreen() {
 
         <Section title="Privacy">
           <PrivacyPromise />
-          <Toggle label="App lock" detail="Ask for a PIN when the app opens" value={locked} onChange={toggleLock} />
+          <Toggle
+            label="Lock your jar"
+            detail={lockDetail}
+            value={locked}
+            onChange={toggleLock}
+          />
           {locked && (
-            <Toggle
-              label="Face or fingerprint"
-              detail="Unlock without typing the PIN"
-              value={Boolean(preferences?.biometric_enabled)}
-              onChange={toggleBiometric}
+            <Action
+              label={recognized ? 'Use a PIN instead' : 'Use a fingerprint or face instead'}
+              detail={recognized ? 'Four numbers, only for your jar' : 'No PIN to remember'}
+              onPress={recognized ? choosePin : lockWithPhone}
             />
           )}
           <Action
