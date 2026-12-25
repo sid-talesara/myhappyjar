@@ -31,8 +31,11 @@ export function useAttaching({ onAudio }: AttachingOptions) {
   const recorderState = useAudioRecorderState(recorder, 200);
   const [recording, setRecording] = useState(false);
   const stopping = useRef(false);
+  const starting = useRef(false);
 
   const startRecording = async (): Promise<boolean> => {
+    if (starting.current) return false;
+    starting.current = true;
     try {
       const permission = await requestRecordingPermissionsAsync();
       if (!permission.granted) return explainMicrophone();
@@ -46,6 +49,8 @@ export function useAttaching({ onAudio }: AttachingOptions) {
       void setAudioUse('sounds').catch(() => {});
       showSlip('Recording could not start', 'Another app may be using the microphone.');
       return false;
+    } finally {
+      starting.current = false;
     }
   };
 

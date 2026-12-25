@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Press, Sketch, SketchBox, SketchSheet, Text, colors, seedFrom, type DrawingName } from '@myhappyjar/ui';
 import { VoicePlayer, formatSeconds } from '../../../components/VoicePlayer';
+import { useKeyboardHeight } from '../../../hooks/useKeyboardHeight';
 import { MAX_SECONDS, type Attaching } from '../hooks/useAttaching';
 import { StickerPicker } from './StickerPicker';
 import { TagChipInput } from './TagChipInput';
@@ -22,7 +23,8 @@ interface AttachmentRowProps {
 export function AttachmentRow(props: AttachmentRowProps) {
   const { attaching, onCamera, hasPhoto, hasVoice, emoji, onEmoji, tags, onTags } = props;
   const [open, setOpen] = useState<'sticker' | 'tags' | null>(null);
-  const typing = useTyping();
+  // There is less room with the keyboard up.
+  const typing = useKeyboardHeight() > 0;
   const toggle = (what: 'sticker' | 'tags') => setOpen(open === what ? null : what);
 
   return (
@@ -77,20 +79,6 @@ export function AttachmentRow(props: AttachmentRowProps) {
       </View>
     </View>
   );
-}
-
-/** Whether the keyboard is up, and there is less room. */
-function useTyping(): boolean {
-  const [typing, setTyping] = useState(false);
-  useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
-    return () => {
-      shown.remove();
-      hidden.remove();
-    };
-  }, []);
-  return typing;
 }
 
 interface ThingProps {

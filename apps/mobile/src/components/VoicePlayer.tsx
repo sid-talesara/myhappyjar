@@ -63,7 +63,8 @@ export function VoicePlayer({ source }: { source: string }) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, flex: 1 },
+  // Not `flex: 1`, which leaves it without any height on a phone when it stands in a column.
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, flexGrow: 1, flexShrink: 1 },
   track: { flex: 1, height: 3, borderRadius: 2, backgroundColor: 'rgba(44,35,26,0.16)' },
   played: { height: 3, borderRadius: 2, backgroundColor: colors.ink },
   time: { fontVariant: ['tabular-nums'] },

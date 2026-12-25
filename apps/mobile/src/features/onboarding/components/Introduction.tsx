@@ -38,6 +38,7 @@ import {
   type NoteColorEnum,
 } from '@myhappyjar/core';
 import { Button, Press, Text, colors } from '@myhappyjar/ui';
+import { useKeyboardHeight } from '../../../hooks/useKeyboardHeight';
 import { useScreenSize } from '../../../hooks/useScreenSize';
 import { showSlip } from '../../../components/Slip';
 import { Written } from '../../../components/Written';
@@ -72,6 +73,9 @@ import { SEAL_ROOM, WaxSeal } from './WaxSeal';
 
 /** How long the promise stays up after the seal is pressed. A tap moves on sooner. */
 const PROMISE_MS = 6400;
+/** The height the first note needs above the keyboard with its question and the moods, and with only the moods. */
+const ROOM_FOR_ALL = 486;
+const ROOM_FOR_MOODS = 390;
 
 /** What the jar says at each step. */
 const LINES: Partial<Record<Step, string>> = {
@@ -240,10 +244,11 @@ export function Introduction({ onArrive, onRestore }: IntroductionProps) {
 
   const darkness = useSharedValue(0.93);
   const dark = useAnimatedStyle(() => ({ opacity: darkness.value }));
+  const drawn = Boolean(painter) || unavailable;
   useEffect(() => {
-    // The lamp was already lit the last time.
-    if (first !== 'light') darkness.value = withDelay(200, withTiming(0, { duration: 900 }));
-  }, [darkness, first]);
+    // The lamp was already lit the last time. The dark lifts once there is a jar to see.
+    if (first !== 'light' && drawn) darkness.value = withDelay(200, withTiming(0, { duration: 900 }));
+  }, [darkness, drawn, first]);
   const lightUp = useCallback(() => {
     feel(ExpoHaptics.ImpactFeedbackStyle.Light);
     // An old bulb: it catches, fails, and then comes on.
@@ -277,9 +282,13 @@ export function Introduction({ onArrive, onRestore }: IntroductionProps) {
     go('write');
   }, [feel, go, jar.year, painter]);
 
+  const keyboard = useKeyboardHeight();
+  const room = keyboard > 0 ? stage.height - insets.top - keyboard : Infinity;
+  const showMoods = room >= ROOM_FOR_MOODS;
   const gather = () => {
     Keyboard.dismiss();
-    go('gather');
+    // With the keyboard gone the moods are back in view, and can still be chosen.
+    if (showMoods) go('gather');
   };
   const backToWriting = useCallback(() => {
     if (!saving.current && !attaching.recording) go('write');
@@ -486,11 +495,16 @@ export function Introduction({ onArrive, onRestore }: IntroductionProps) {
         <KeyboardAvoidingView behavior="padding" style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Animated.View
             entering={reducedMotion ? FadeIn : SlideInDown.duration(620)}
-            style={[styles.writing, { paddingTop: insets.top + 60, paddingBottom: insets.bottom + 14 }]}
+            style={[
+              styles.writing,
+              { paddingTop: insets.top + (keyboard > 0 ? 20 : 60), paddingBottom: insets.bottom + 14 },
+            ]}
           >
-            <Written color={CHALK} delay={step === 'write' && swaps === 0 ? 500 : 150}>
-              {step === 'write' ? (prompt?.text ?? LINES.write!) : LINES.gather!}
-            </Written>
+            {room >= ROOM_FOR_ALL && (
+              <Written color={CHALK} delay={step === 'write' && swaps === 0 ? 500 : 150}>
+                {step === 'write' ? (prompt?.text ?? LINES.write!) : LINES.gather!}
+              </Written>
+            )}
             <View>
               <NoteComposer
                 ref={page}
@@ -510,7 +524,7 @@ export function Introduction({ onArrive, onRestore }: IntroductionProps) {
             </View>
             {step === 'write' ? (
               <>
-                <MoodPicker value={color} onChange={(mood) => setValue('color', mood)} onDark />
+                {showMoods && <MoodPicker value={color} onChange={(mood) => setValue('color', mood)} onDark />}
                 {hasWords ? (
                   <Animated.View key="done" entering={FadeIn.duration(250)} style={styles.done}>
                     <Button variant="secondary" label="That’s it" onPress={gather} />

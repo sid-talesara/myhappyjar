@@ -7,6 +7,9 @@ import { GLSurface } from '../../../components/GLSurface';
 import { JarScene, parseColor, type NoteLook, type SceneView } from '../scene/JarScene';
 import { shapeIndex } from '../scene/shapes';
 
+/** How long a lost surface may take to be reported. */
+const LOST_MS = 600;
+
 export type JarNote = Pick<Note, 'id' | 'color'>;
 
 export const noteLooks = (notes: JarNote[]): NoteLook[] =>
@@ -62,10 +65,13 @@ export function JarCanvas({ onReady, onUnavailable }: JarCanvasProps) {
       };
       callbacks.current.onReady({ scene, paint });
     } catch (error) {
-      // The screen was left while the scene was being made. Coming back starts a new one.
-      if (gl.isContextLost() !== false) return;
-      console.warn('The 3D jar is unavailable', error);
-      callbacks.current.onUnavailable();
+      // The screen may have been left while the scene was being made. Coming back starts a new one.
+      // The phone can take a moment to say so, and until then it looks as if the scene itself failed.
+      setTimeout(() => {
+        if (gl.isContextLost() !== false) return;
+        console.warn('The 3D jar is unavailable', error);
+        callbacks.current.onUnavailable();
+      }, LOST_MS);
     }
   }, []);
 
