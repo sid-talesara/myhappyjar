@@ -6,3 +6,4 @@ export * from './Preferences';
 export * from './Prompt';
 export * from './RestrictedReveal';
 export * from './StreakSummary';
+export * from './NoteVersion';

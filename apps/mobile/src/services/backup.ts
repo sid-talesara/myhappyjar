@@ -23,6 +23,8 @@ const NOTES_ENTRY = 'my-happy-jar.json';
 const MEDIA_FOLDER = 'media/';
 const FILE_PREFIX = 'my-happy-jar-';
 
+const mediaOf = (item: { photo_file: string | null; audio_file: string | null }) => [item.photo_file, item.audio_file];
+
 const wasCancelled = (error: unknown) =>
   isErrorWithCode(error) && error.code === errorCodes.OPERATION_CANCELED;
 
@@ -41,17 +43,18 @@ export async function writeBackup(db: DatabaseClient, file: File, now: Date): Pr
   try {
     const zip = new ZipWriter(out);
     zip.addBytes(NOTES_ENTRY, new TextEncoder().encode(JSON.stringify(backup, null, 2)));
-    for (const note of backup.jars.flatMap((jar) => jar.notes)) {
-      for (const name of [note.photo_file, note.audio_file]) {
-        if (!name) continue;
-        const media = storedMediaFile(name);
-        if (!media.exists) continue;
-        const source = media.open();
-        try {
-          await zip.addFile(MEDIA_FOLDER + name, source);
-        } finally {
-          source.close();
-        }
+    const notes = backup.jars.flatMap((jar) => jar.notes);
+    // A note and what it said before can share a photo.
+    const names = new Set(notes.flatMap((note) => [note, ...note.earlier]).flatMap(mediaOf));
+    for (const name of names) {
+      if (!name) continue;
+      const media = storedMediaFile(name);
+      if (!media.exists) continue;
+      const source = media.open();
+      try {
+        await zip.addFile(MEDIA_FOLDER + name, source);
+      } finally {
+        source.close();
       }
     }
     zip.finish();
@@ -105,9 +108,12 @@ export async function readBackup(db: DatabaseClient, file: File): Promise<Restor
     const backup = parseBackup(await zip.text(notesEntry));
 
     // Files get new names, so nothing already on this phone can be replaced.
+    const broughtIn = new Map<string, string>();
     const bringIn = async (name: string | null): Promise<string | null> => {
       const entry = name ? zip.entries.get(MEDIA_FOLDER + name) : undefined;
       if (!name || !entry) return null;
+      const already = broughtIn.get(name);
+      if (already) return already;
       const target = newMediaFile(name.slice(name.lastIndexOf('.')));
       copied.push(target.name);
       target.create();
@@ -117,11 +123,14 @@ export async function readBackup(db: DatabaseClient, file: File): Promise<Restor
       } finally {
         out.close();
       }
+      broughtIn.set(name, target.name);
       return target.name;
     };
     for (const note of notesToRestore(db, backup)) {
-      note.photo_file = await bringIn(note.photo_file);
-      note.audio_file = await bringIn(note.audio_file);
+      for (const item of [note, ...note.earlier]) {
+        item.photo_file = await bringIn(item.photo_file);
+        item.audio_file = await bringIn(item.audio_file);
+      }
     }
 
     const total = backup.jars.reduce((sum, jar) => sum + jar.notes.length, 0);

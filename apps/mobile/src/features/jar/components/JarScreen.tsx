@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router';
 import { IconButton, Press, SketchSheet, Text, useTheme } from '@myhappyjar/ui';
 import { useScreenSize } from '../../../hooks/useScreenSize';
+import { SettingsGear } from '../../../components/SettingsGear';
 import { Settle } from '../../../components/Settle';
 import { Written } from '../../../components/Written';
 import { arrived } from '../../../services/arrival';
@@ -22,8 +23,6 @@ function dayOfYear(date: Date): number {
 /** The first count at which the jar has something to share early. */
 const EARLY_OPENING_FROM = 5;
 const TIGHT_HEIGHT = 560;
-/** Below this, the title reaches the share button. */
-const NARROW_WIDTH = 350;
 
 export function JarScreen() {
   const router = useRouter();
@@ -36,7 +35,6 @@ export function JarScreen() {
   // Short screens and large text would otherwise leave the jar hardly any room.
   const { fontScale } = useWindowDimensions();
   const tight = (window.height - insets.top - insets.bottom) / Math.min(1.5, Math.max(1, fontScale)) < TIGHT_HEIGHT;
-  const narrow = window.width < NARROW_WIDTH;
 
   const canOpen = notes.length >= EARLY_OPENING_FROM;
   const openEarly = useCallback(() => router.push('/peek'), [router]);
@@ -82,9 +80,10 @@ export function JarScreen() {
             onPress={shareJar}
             accessibilityRole="button"
             accessibilityLabel="Share a picture of your jar"
-            style={narrow ? { ...styles.share, ...styles.shareAbove } : styles.share}
+            style={styles.share}
           />
         )}
+        <SettingsGear right={14} />
       </View>
 
       <View style={styles.jarArea}>
@@ -162,8 +161,8 @@ const styles = StyleSheet.create({
     zIndex: 1,
     pointerEvents: 'box-none',
   },
-  share: { position: 'absolute', right: 14, top: 42 },
-  shareAbove: { top: 2 },
+  // Beside the gear, on the date's line, clear of the title.
+  share: { position: 'absolute', right: 58, top: 2 },
   question: { fontSize: 32, lineHeight: 44 },
   headerRow: {
     flexDirection: 'row',

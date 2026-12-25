@@ -3,6 +3,7 @@ import { DatabaseClient } from '../types/DatabaseClient';
 /** Removes every jar, note and reveal, and returns preferences to first-launch defaults. */
 export function deleteAllData(db: DatabaseClient): void {
   db.run('DELETE FROM restricted_reveals');
+  db.run('DELETE FROM note_versions');
   db.run('DELETE FROM notes');
   db.run('DELETE FROM keepsakes');
   db.run('DELETE FROM jars');

@@ -33,6 +33,17 @@ export function persistMedia(value: string | null | undefined): string | null {
   return target.name;
 }
 
+/** Puts a note's photo and recording into permanent storage. If either fails, neither is left behind. */
+export function persistAttachments(image: string | null | undefined, audio: string | null | undefined) {
+  const photo = persistMedia(image);
+  try {
+    return { photo, voice: persistMedia(audio) };
+  } catch (error) {
+    if (photo !== image) deleteMedia(photo);
+    throw error;
+  }
+}
+
 /** Removes the working copy that the camera, recorder or page capture left in the cache. */
 export function deleteTemporary(uri: string | null | undefined): void {
   if (!uri || isStoredName(uri)) return;

@@ -30,6 +30,8 @@ function wellUsedPhone() {
     audio_uri: '1-b.m4a',
   });
   old.jars.list().forEach((jar) => old.jars.syncNoteCount(jar.id));
+  const edited = old.notes.getByDateKey('2026-04-01')!;
+  old.notes.update(edited.id, { text: 'With another photo', image_uri: '1-c.jpg' }, new Date(Date.now() + 3_600_000));
   const reveals = new RevealRepository(old.db);
   reveals.offer(old.jars.openYear(2026).id).forEach((note) => reveals.open(note));
   new PreferencesRepository(old.db).update({ sound_enabled: 0, app_lock_enabled: 1 });
@@ -45,6 +47,8 @@ it('moves everything to a new phone, except the app lock', () => {
   expect(restoreBackup(next.db, send(old.db), NOW)).toEqual({ added: 17 });
 
   expect(buildBackup(next.db, NOW)).toEqual(buildBackup(old.db, NOW));
+  const edited = next.notes.getByDateKey('2026-04-01')!;
+  expect(next.notes.versions(edited.id)).toMatchObject([{ text: 'With a photo', image_uri: '1-a.jpg' }]);
   expect(next.jars.list().map(({ year, is_completed, note_count }) => [year, is_completed, note_count])).toEqual([
     [2026, 0, 16],
     [2025, 1, 1],

@@ -7,7 +7,6 @@ import {
   useAudioRecorderState,
 } from 'expo-audio';
 import { showSlip } from '../../../components/Slip';
-import { pickPhoto } from '../../../services/pickPhoto';
 import { setAudioUse } from '../../../services/sound';
 
 export const MAX_SECONDS = 60;
@@ -21,30 +20,17 @@ function explainMicrophone() {
 }
 
 interface AttachingOptions {
-  onImage: (uri: string) => void;
   onAudio: (uri: string) => void;
 }
 
 export type Attaching = ReturnType<typeof useAttaching>;
 
-/** Choosing one photo, and one recording of up to a minute. Each answers whether it worked out. */
-export function useAttaching({ onImage, onAudio }: AttachingOptions) {
+/** One recording of up to a minute. Starting answers whether it worked out. */
+export function useAttaching({ onAudio }: AttachingOptions) {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder, 200);
   const [recording, setRecording] = useState(false);
   const stopping = useRef(false);
-
-  const pickImage = async (): Promise<boolean> => {
-    try {
-      const photo = await pickPhoto(0.7);
-      if (!photo) return false;
-      onImage(photo);
-      return true;
-    } catch {
-      showSlip('That photo could not be added', 'Try another one, or save your note without it.');
-      return false;
-    }
-  };
 
   const startRecording = async (): Promise<boolean> => {
     try {
@@ -91,5 +77,5 @@ export function useAttaching({ onImage, onAudio }: AttachingOptions) {
     return () => subscription.remove();
   }, [recording, stopRecording]);
 
-  return { recording, seconds, pickImage, startRecording, stopRecording };
+  return { recording, seconds, startRecording, stopRecording };
 }

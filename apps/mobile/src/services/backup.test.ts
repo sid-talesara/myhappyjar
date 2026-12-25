@@ -114,6 +114,31 @@ it('carries notes and photos to a new phone', async () => {
   expect(mediaIn(next.folder)).toHaveLength(1);
 });
 
+it('carries a photo once when an earlier version shares it', async () => {
+  const phone = newPhone();
+  const media = new (jest.requireMock('expo-file-system').Directory)({ path: join(phone.folder, 'media') });
+  media.create();
+  writeFileSync(join(phone.folder, 'media/1-photo.jpg'), 'a sunny day');
+  const note = phone.notes.create({
+    jar_id: phone.jarId,
+    date_key: '2026-06-01',
+    text: 'Beach',
+    color: 'dusk',
+    image_uri: '1-photo.jpg',
+  });
+  phone.notes.update(note.id, { text: 'Beach, and ice cream' }, new Date(Date.now() + 3_600_000));
+  const file = new File(join(phone.folder, 'backup.zip'));
+  await writeBackup(phone.db, file, new Date());
+
+  const next = newPhone();
+  await readBackup(next.db, file);
+  const restored = next.notes.getByDateKey('2026-06-01')!;
+  const [earlier] = next.notes.versions(restored.id);
+  expect(earlier.text).toBe('Beach');
+  expect(earlier.image_uri).toBe(restored.image_uri);
+  expect(mediaIn(next.folder)).toEqual([restored.image_uri]);
+});
+
 it('leaves nothing behind when the file is damaged', async () => {
   const { file, path } = await backupWithPhoto();
   const bytes = readFileSync(path);

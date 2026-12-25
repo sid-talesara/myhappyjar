@@ -1,5 +1,9 @@
 import { DatabaseClient } from '../types/DatabaseClient';
+import type { NoteVersion } from '../types/NoteVersion';
 import { Note, CreateNoteInput, UpdateNoteInput } from '../types/Note';
+
+/** Changes this soon after the words were written are the same thought, still being put down. */
+const SAME_THOUGHT_MS = 10 * 60_000;
 
 export class NoteRepository {
   constructor(private readonly db: DatabaseClient) {}
@@ -48,16 +52,62 @@ export class NoteRepository {
 
   delete(id: number): void {
     this.db.run('DELETE FROM restricted_reveals WHERE note_id = ?', [id]);
+    this.db.run('DELETE FROM note_versions WHERE note_id = ?', [id]);
     this.db.run('DELETE FROM notes WHERE id = ?', [id]);
   }
 
-  update(id: number, input: UpdateNoteInput): Note {
+  /** What a note said before, newest first. */
+  versions(noteId: number): NoteVersion[] {
+    return this.db.execute<NoteVersion>('SELECT * FROM note_versions WHERE note_id = ? ORDER BY id DESC', [noteId]).rows;
+  }
+
+  deleteVersion(id: number): void {
+    this.db.run('DELETE FROM note_versions WHERE id = ?', [id]);
+  }
+
+  /** Whether any note, or anything a note said before, still shows this photo or recording. */
+  usesMedia(name: string): boolean {
+    const { rows } = this.db.execute(
+      `SELECT 1 FROM notes WHERE image_uri = ? OR audio_uri = ?
+       UNION ALL SELECT 1 FROM note_versions WHERE image_uri = ? OR audio_uri = ? LIMIT 1`,
+      [name, name, name, name],
+    );
+    return rows.length > 0;
+  }
+
+  /** Keeps what the note said, if this change would lose any of it. */
+  private keepVersion(before: Note, after: UpdateNoteInput, now: Date): void {
+    const lost =
+      (after.text !== undefined && after.text !== before.text) ||
+      (after.image_uri !== undefined && before.image_uri !== null && after.image_uri !== before.image_uri) ||
+      (after.audio_uri !== undefined && before.audio_uri !== null && after.audio_uri !== before.audio_uri);
+    if (!lost) return;
+    const writtenAt = this.versions(before.id)[0]?.replaced_at ?? before.created_at;
+    if (now.getTime() - Date.parse(writtenAt) < SAME_THOUGHT_MS) return;
+    this.db.run(
+      `INSERT INTO note_versions (note_id, text, color, emoji, image_uri, audio_uri, written_at, replaced_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        before.id,
+        before.text,
+        before.color,
+        before.emoji,
+        before.image_uri,
+        before.audio_uri,
+        writtenAt,
+        now.toISOString(),
+      ],
+    );
+  }
+
+  update(id: number, input: UpdateNoteInput, at: Date = new Date()): Note {
     const existing = this.getById(id);
     if (!existing) throw new Error(`Note ${id} not found`);
 
     const tagsJson = input.tags !== undefined ? JSON.stringify(input.tags) : existing.tags_json;
-    const now = new Date().toISOString();
+    const now = at.toISOString();
 
+    this.keepVersion(existing, input, at);
     this.db.run(
       `UPDATE notes SET
         text = ?, color = ?, emoji = ?, tags_json = ?,

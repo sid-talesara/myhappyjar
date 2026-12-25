@@ -24,7 +24,8 @@ import {
 
 import { useDb } from '../../providers/DbProvider';
 import { notifyDataChanged } from '../../db/changes';
-import { deleteMedia, deleteTemporary, persistMedia } from '../../services/media';
+import { deleteMedia, deleteTemporary, persistAttachments } from '../../services/media';
+import { deleteUnusedMedia } from '../../services/notes';
 import { noteLanded } from '../../services/feedback';
 import { showSlip } from '../../components/Slip';
 import { stickerFor } from '../../components/stickers';
@@ -40,8 +41,9 @@ import { hapticsImpact, hapticsNotification } from '../../services/haptics';
 import { NoteComposer } from './components/NoteComposer';
 import { MoodPicker } from './components/MoodPicker';
 import { PrivacySheet } from './components/PrivacySheet';
+import { EarlierVersions } from '../../components/EarlierVersions';
 import { TodaysQuestion } from './components/TodaysQuestion';
-import { ClippedVoice, PaperclipTray, RecordingStrip, TagRow } from './components/Paperclip';
+import { AttachmentRow, ClippedVoice, RecordingStrip, TagRow } from './components/Attachments';
 import { useAttaching } from './hooks/useAttaching';
 
 const SNAP_POINTS = ['80%'];
@@ -92,11 +94,9 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
   const tags = watch('tags') ?? [];
 
   const attaching = useAttaching({
-    onImage: (uri) => setValue('image_uri', uri, { shouldDirty: true }),
     onAudio: (uri) => setValue('audio_uri', uri, { shouldDirty: true }),
   });
   const { recording } = attaching;
-  const [clipOpen, setClipOpen] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
 
   // A new note answers the question above it, unless the user would rather write about something else.
@@ -160,8 +160,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     let photo: string | null;
     let audio: string | null;
     try {
-      photo = persistMedia(values.image_uri);
-      audio = persistMedia(values.audio_uri);
+      ({ photo, voice: audio } = persistAttachments(values.image_uri, values.audio_uri));
     } catch {
       showSlip('Your photo or recording could not be saved', 'Your phone may be low on space.');
       return;
@@ -180,9 +179,7 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
     }
     deleteTemporary(values.image_uri);
     deleteTemporary(values.audio_uri);
-    // The database no longer refers to any file this edit replaced.
-    if (existing && existing.image_uri !== photo) deleteMedia(existing.image_uri);
-    if (existing && existing.audio_uri !== audio) deleteMedia(existing.audio_uri);
+    if (existing) deleteUnusedMedia(noteRepo, [existing.image_uri, existing.audio_uri]);
     new JarRepository(db).syncNoteCount(jar.id);
 
     if (reducedMotion) {
@@ -284,12 +281,13 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             {audio && (
               <ClippedVoice audio={audio} onRemove={() => setValue('audio_uri', null, { shouldDirty: true })} />
             )}
-            {tags.length > 0 && !clipOpen && (
+            {tags.length > 0 && (
               <TagRow tags={tags} onChange={(next) => setValue('tags', next, { shouldDirty: true })} />
             )}
 
             <MoodPicker value={color} onChange={(mood) => setValue('color', mood, { shouldDirty: true })} />
 
+            {existing && <EarlierVersions noteId={existing.id} />}
             {existing && (
               <Pressable
                 onPress={() => takeNoteOut(db, existing, onDismiss)}
@@ -308,40 +306,23 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
             {recording ? (
               <RecordingStrip attaching={attaching} />
             ) : (
-              clipOpen && (
-                <PaperclipTray
-                  attaching={attaching}
-                  hasPhoto={Boolean(image)}
-                  hasVoice={Boolean(audio)}
-                  emoji={emoji}
-                  onEmoji={(next) => setValue('emoji', next, { shouldDirty: true })}
-                  tags={tags}
-                  onTags={(next) => setValue('tags', next, { shouldDirty: true })}
-                  onCamera={() => setCameraOpen(true)}
-                  onDone={() => setClipOpen(false)}
-                />
-              )
-            )}
-            <View style={styles.bottomRow}>
-              <IconButton
-                icon="paperclip"
-                size={30}
-                onPress={() => setClipOpen(!clipOpen)}
-                disabled={recording}
-                accessibilityRole="button"
-                accessibilityLabel="Add something to this note"
-                accessibilityState={{ expanded: clipOpen }}
-                style={styles.clip}
+              <AttachmentRow
+                attaching={attaching}
+                hasPhoto={Boolean(image)}
+                hasVoice={Boolean(audio)}
+                emoji={emoji}
+                onEmoji={(next) => setValue('emoji', next, { shouldDirty: true })}
+                tags={tags}
+                onTags={(next) => setValue('tags', next, { shouldDirty: true })}
+                onCamera={() => setCameraOpen(true)}
               />
-              <View style={styles.fold}>
-                <Button
-                  size="lg"
-                  label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
-                  onPress={save}
-                  disabled={saving || recording || text.trim().length === 0}
-                />
-              </View>
-            </View>
+            )}
+            <Button
+              size="lg"
+              label={existing ? 'Fold it back into the jar' : 'Fold into my jar'}
+              onPress={save}
+              disabled={saving || recording || text.trim().length === 0}
+            />
           </View>
         </BottomSheet>
       )}
@@ -372,7 +353,6 @@ export function AddNoteModal({ onDismiss }: AddNoteModalProps) {
           onKeep={(uri) => {
             setValue('image_uri', uri, { shouldDirty: true });
             setCameraOpen(false);
-            setClipOpen(false);
           }}
           onClose={() => setCameraOpen(false)}
         />
@@ -402,8 +382,5 @@ const styles = StyleSheet.create({
   // Where it also sits once the note is opened again.
   sticker: { position: 'absolute', right: 10, bottom: 34 },
   emoji: { fontSize: 28, lineHeight: 36 },
-  footer: { paddingHorizontal: 20, paddingTop: 8, gap: 8 },
-  bottomRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  clip: { width: 52, height: 52, marginLeft: -8 },
-  fold: { flex: 1 },
+  footer: { paddingHorizontal: 20, paddingTop: 8, gap: 12 },
 });

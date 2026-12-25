@@ -74,6 +74,20 @@ const backupSchema = z.object({
           audio_file: mediaName,
           created_at: z.string(),
           updated_at: z.string(),
+          /** What the note said before it was changed, oldest first. Older backups have none. */
+          earlier: z
+            .array(
+              z.object({
+                text: z.string().min(1),
+                color: z.enum(NOTE_COLORS),
+                emoji: z.string().nullable(),
+                photo_file: mediaName,
+                audio_file: mediaName,
+                written_at: z.string(),
+                replaced_at: z.string(),
+              }),
+            )
+            .default([]),
         }),
       ),
     }),
@@ -137,6 +151,18 @@ export function buildBackup(db: DatabaseClient, now: Date = new Date()): Backup 
           audio_file: note.audio_uri,
           created_at: note.created_at,
           updated_at: note.updated_at,
+          earlier: notes
+            .versions(note.id)
+            .reverse()
+            .map(({ text, color, emoji, image_uri, audio_uri, written_at, replaced_at }) => ({
+              text,
+              color,
+              emoji,
+              photo_file: image_uri,
+              audio_file: audio_uri,
+              written_at,
+              replaced_at,
+            })),
         })),
       };
     }),
@@ -198,6 +224,22 @@ export function restoreBackup(db: DatabaseClient, backup: Backup, now: Date = ne
         ],
       );
       idByDate.set(note.date, Number(lastInsertRowid));
+      for (const version of note.earlier) {
+        db.run(
+          `INSERT INTO note_versions (note_id, text, color, emoji, image_uri, audio_uri, written_at, replaced_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            Number(lastInsertRowid),
+            version.text,
+            version.color,
+            version.emoji,
+            version.photo_file,
+            version.audio_file,
+            version.written_at,
+            version.replaced_at,
+          ],
+        );
+      }
     }
 
     for (const source of backup.jars) {

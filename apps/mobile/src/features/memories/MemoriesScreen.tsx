@@ -46,7 +46,7 @@ export function MemoriesScreen() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <>
-            <ScreenHeader title="Memories" />
+            <ScreenHeader title="Memories" settings />
             <View style={styles.tabs} accessibilityRole="tablist">
               <ModeTab label="For today" selected={mode === 'today'} onPress={() => setMode('today')} />
               <ModeTab label="Archive" selected={mode === 'archive'} onPress={() => setMode('archive')} />

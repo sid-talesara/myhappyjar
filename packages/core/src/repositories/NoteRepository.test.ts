@@ -101,4 +101,59 @@ describe('NoteRepository', () => {
     expect(note.emoji).toBe('🌟');
     expect(note.tags_json).toBe('["gratitude","morning"]');
   });
+
+  describe('what a note said before', () => {
+    const written = () => {
+      const { jarRepo, noteRepo } = setup();
+      const jar = jarRepo.create({ year: 2024 });
+      const note = noteRepo.create({
+        jar_id: jar.id,
+        date_key: '2024-06-15',
+        text: 'It went badly',
+        color: 'dusk',
+        image_uri: 'a.jpg',
+      });
+      const later = (minutes: number) => new Date(Date.parse(note.created_at) + minutes * 60_000);
+      const said = () => noteRepo.versions(note.id).map(({ text }) => text);
+      return { noteRepo, note, later, said };
+    };
+
+    it('is kept once the first words have stood for ten minutes, however often they were touched up', () => {
+      const { noteRepo, note, later, said } = written();
+      noteRepo.update(note.id, { text: 'It went badly.' }, later(6));
+      expect(said()).toEqual([]);
+      noteRepo.update(note.id, { text: 'It went badly, but we laughed.' }, later(12));
+      expect(said()).toEqual(['It went badly.']);
+      noteRepo.update(note.id, { text: 'We laughed.' }, later(15));
+      expect(said()).toEqual(['It went badly.']);
+      noteRepo.update(note.id, { text: 'We laughed a lot.' }, later(60));
+      expect(said()).toEqual(['We laughed.', 'It went badly.']);
+      const [second, first] = noteRepo.versions(note.id);
+      expect(first).toMatchObject({ written_at: note.created_at, replaced_at: later(12).toISOString() });
+      expect(second.written_at).toBe(first.replaced_at);
+    });
+
+    it('is not kept when nothing was lost', () => {
+      const { noteRepo, note, later, said } = written();
+      noteRepo.update(note.id, { text: note.text, color: 'rose', audio_uri: 'b.m4a' }, later(60));
+      expect(said()).toEqual([]);
+    });
+
+    it('holds on to a replaced photo until it is forgotten', () => {
+      const { noteRepo, note, later } = written();
+      noteRepo.update(note.id, { image_uri: 'c.jpg' }, later(60));
+      expect(noteRepo.usesMedia('a.jpg')).toBe(true);
+      noteRepo.deleteVersion(noteRepo.versions(note.id)[0].id);
+      expect(noteRepo.usesMedia('a.jpg')).toBe(false);
+      expect(noteRepo.usesMedia('c.jpg')).toBe(true);
+    });
+
+    it('goes when the note does', () => {
+      const { noteRepo, note, later } = written();
+      noteRepo.update(note.id, { text: 'Something else' }, later(60));
+      noteRepo.delete(note.id);
+      expect(noteRepo.versions(note.id)).toEqual([]);
+      expect(noteRepo.usesMedia('a.jpg')).toBe(false);
+    });
+  });
 });

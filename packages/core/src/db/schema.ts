@@ -49,6 +49,20 @@ export const CREATE_KEEPSAKES_TABLE = `
   )
 `;
 
+export const CREATE_NOTE_VERSIONS_TABLE = `
+  CREATE TABLE IF NOT EXISTS note_versions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    note_id INTEGER NOT NULL REFERENCES notes(id),
+    text TEXT NOT NULL,
+    color TEXT NOT NULL,
+    emoji TEXT,
+    image_uri TEXT,
+    audio_uri TEXT,
+    written_at TEXT NOT NULL,
+    replaced_at TEXT NOT NULL
+  )
+`;
+
 export const CREATE_STREAK_SUMMARY_TABLE = `
   CREATE TABLE IF NOT EXISTS streak_summary (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -10,7 +10,7 @@ import {
   type KeepsakeKind,
   type Note,
 } from '@myhappyjar/core';
-import { IconButton, Sketch, SketchBox, SketchSheet, Text, colors, Press } from '@myhappyjar/ui';
+import { Sketch, SketchBox, SketchSheet, Text, colors, Press } from '@myhappyjar/ui';
 import { useScreenSize } from '../../hooks/useScreenSize';
 import { Settle } from '../../components/Settle';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -65,14 +65,7 @@ export function ShelfScreen() {
         <ScreenHeader
           title="The shelf"
           subtitle="One jar for every year."
-          action={
-            <IconButton
-              icon="gear"
-              onPress={() => router.push('/settings')}
-              accessibilityRole="button"
-              accessibilityLabel="Settings"
-            />
-          }
+          settings
         />
         {rowsOf(jars).map((row, index) => (
           <Settle key={index} order={index} style={styles.row}>

@@ -3,6 +3,7 @@ import {
   CREATE_JARS_TABLE,
   CREATE_KEEPSAKES_TABLE,
   CREATE_NOTES_TABLE,
+  CREATE_NOTE_VERSIONS_TABLE,
   CREATE_PREFERENCES_TABLE,
   CREATE_PROMPTS_TABLE,
   CREATE_RESTRICTED_REVEALS_TABLE,
@@ -73,6 +74,14 @@ export const migrations: Migration[] = [
       db.run('ALTER TABLE jars ADD COLUMN opened_at TEXT');
       db.run('ALTER TABLE preferences ADD COLUMN last_memory_key TEXT');
       db.run('ALTER TABLE preferences ADD COLUMN last_memory_note_id INTEGER');
+    },
+  },
+  {
+    version: 6,
+    description: 'What a note said before it was changed',
+    up(db) {
+      db.run(CREATE_NOTE_VERSIONS_TABLE);
+      db.run('CREATE INDEX IF NOT EXISTS note_versions_by_note ON note_versions (note_id)');
     },
   },
 ];

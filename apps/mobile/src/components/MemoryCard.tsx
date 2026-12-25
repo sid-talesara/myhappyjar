@@ -5,6 +5,7 @@ import { IconButton, Press, Sketch, SketchSheet, Text, colors, fontFamilies } fr
 import { promptById, type Note } from '@myhappyjar/core';
 import { useDb } from '../providers/DbProvider';
 import { formatDate } from '../services/dates';
+import { EarlierVersions } from './EarlierVersions';
 import { PhotoPrint } from './PhotoPrint';
 import { Settle } from './Settle';
 import { stickerFor } from './stickers';
@@ -69,6 +70,7 @@ export function MemoryCard({ note, heading }: { note: Note; heading?: string }) 
             accessibilityLabel={`Share the note from ${date}`}
           />
         </View>
+        <EarlierVersions noteId={note.id} />
         {held && (
           <Settle>
             <Press onPress={() => takeNoteOut(db, note)} style={styles.takeOut} accessibilityRole="button">

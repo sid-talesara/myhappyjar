@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { IconButton, Text, colors } from '@myhappyjar/ui';
+import { SettingsGear } from './SettingsGear';
 
 interface ScreenHeaderProps {
   title: string;
@@ -10,11 +11,11 @@ interface ScreenHeaderProps {
   dismiss?: 'back' | 'close';
   /** The jar is speaking, so its words are handwritten. */
   spoken?: boolean;
-  /** A control at the end of the title's line. */
-  action?: React.ReactNode;
+  /** The screen belongs to a tab, and has the way to Settings in its corner. */
+  settings?: boolean;
 }
 
-export function ScreenHeader({ title, subtitle, dismiss, spoken, action }: ScreenHeaderProps) {
+export function ScreenHeader({ title, subtitle, dismiss, spoken, settings }: ScreenHeaderProps) {
   const router = useRouter();
   return (
     <View style={styles.header}>
@@ -27,17 +28,16 @@ export function ScreenHeader({ title, subtitle, dismiss, spoken, action }: Scree
           style={styles.dismiss}
         />
       )}
-      <View style={styles.titleRow}>
-        <Text variant={spoken ? 'voice' : 'display'} accessibilityRole="header" style={styles.title}>
-          {title}
-        </Text>
-        {action}
-      </View>
+      <Text variant={spoken ? 'voice' : 'display'} accessibilityRole="header">
+        {title}
+      </Text>
       {subtitle && (
         <Text variant="body" color={colors.inkMuted}>
           {subtitle}
         </Text>
       )}
+      {/* Last, so that the title's text never lies over it and takes its touches. */}
+      {settings && <SettingsGear right={-10} />}
     </View>
   );
 }
@@ -45,6 +45,4 @@ export function ScreenHeader({ title, subtitle, dismiss, spoken, action }: Scree
 const styles = StyleSheet.create({
   header: { paddingTop: 12, paddingBottom: 16, gap: 4 },
   dismiss: { marginLeft: -12 },
-  titleRow: { flexDirection: 'row', alignItems: 'center' },
-  title: { flex: 1 },
 });
