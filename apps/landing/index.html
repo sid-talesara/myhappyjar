@@ -33,11 +33,11 @@
 </head>
 <body>
   <main>
-    <!-- One note goes in, and the rest is left for the app. src/visit.ts runs it, and data-part says where it is. -->
-    <section class="visit" data-part="light" data-clarity-mask="true" aria-label="Try the jar">
+    <!-- A lamp, and a jar that won’t open. src/lamp.ts runs it. The page hints at the app; it doesn’t let visitors use it. -->
+    <section class="visit" data-part="light" aria-label="My Happy Jar">
       <canvas aria-hidden="true"></canvas>
       <div class="dark"></div>
-      <button class="hand" type="button"></button>
+      <button class="shut" type="button" aria-label="Try the lid"></button>
 
       <header>
         <a class="logo" href="./"><img src="./images/logo.webp" alt="" width="31" height="40" /><span>My Happy Jar</span></a>
@@ -52,83 +52,54 @@
 
       <div class="words" aria-live="polite">
         <p class="line"></p>
-        <p class="under"></p>
+        <p class="under">What happens then is yours to find out.</p>
       </div>
-
-      <form class="composer">
-        <div class="paper" data-sketch="sheet" data-seed="3" data-tidy>
-          <textarea id="moment" rows="3" maxlength="150" enterkeyhint="done" placeholder="The dog next door remembered me." aria-label="What made you smile today?"></textarea>
-        </div>
-        <fieldset class="moods">
-          <legend>How did it feel?</legend>
-            <label class="mood"><input type="radio" name="mood" value="cream" checked /><span>Joyful</span></label>
-            <label class="mood"><input type="radio" name="mood" value="ecru" /><span>Cozy</span></label>
-            <label class="mood"><input type="radio" name="mood" value="terracotta" /><span>Loved</span></label>
-            <label class="mood"><input type="radio" name="mood" value="honey" /><span>Calm</span></label>
-            <label class="mood"><input type="radio" name="mood" value="dusk" /><span>Hopeful</span></label>
-            <label class="mood"><input type="radio" name="mood" value="rose" /><span>Dreamy</span></label>
-        </fieldset>
-        <button class="button pale" type="submit" data-sketch="box" data-fill="#F5E8D1"><span>Fold it up</span></button>
-        <p class="aside">What you write here isn’t sent or saved.</p>
-      </form>
 
       <div class="ending">
         <a class="button" href="https://tally.so/r/ODJ8W8" data-tally-open="ODJ8W8" data-tally-layout="modal" data-tally-emoji-text="👋" data-tally-emoji-animation="wave" data-sketch="box" data-fill="#AE5229"><span>Join the waitlist</span></a>
         <p class="aside">Coming soon for iPhone and Android.<br />No account. Your notes stay on your phone.</p>
         <!-- When the app is in the stores, the App Store and Google Play buttons go here, in place of the waitlist. -->
       </div>
-      <button class="skip" type="button">Skip</button>
-      <a class="down" href="#highlights">Or see what’s inside</a>
+      <a class="down" href="#highlights">Or just look around</a>
     </section>
 
     <!-- Highlights. They hint at January 1 and don't show it. src/highlights.ts draws and runs them. -->
-    <section class="moods-shown" id="highlights">
-      <div class="edge" data-sketch="edge" data-fill="#F5F0E8" data-seed="4"></div>
-      <h2 data-arrives><span>How it felt decides how it folds.</span></h2>
-      <p>Six feelings, six shapes. Tap one to unfold it.</p>
-      <div class="feelings"></div>
-      <div class="slip" aria-live="polite"><div class="paper" data-sketch="sheet" data-seed="7" data-tidy><p>We got the last table.</p></div></div>
-    </section>
-
-    <section class="asks">
-      <div class="edge" data-sketch="edge" data-fill="#C4E8D0" data-seed="9"></div>
-      <div>
-        <h2 data-arrives><span>Nothing comes to mind? The jar asks.</span></h2>
-        <p>There’s a small question every day, for the days when nothing much seemed to happen.</p>
-        <button class="button pale" type="button" data-sketch="box" data-fill="#FFF8EC"><span>Ask me another</span></button>
-      </div>
-      <div class="slip" aria-live="polite">
-        <div class="paper under-slip" data-sketch="sheet" data-fill="#C4D9F2" data-scribbled="#9DBDE4" data-seed="12" data-tidy aria-hidden="true"></div>
-        <div class="paper" data-sketch="sheet" data-fill="#FFF8EC" data-scribbled="#F0DFC0" data-seed="5" data-tidy><p>What did you eat straight from the packet?</p></div>
-      </div>
-    </section>
-
-    <section class="panels" aria-label="More about the app">
+    <section class="panels" id="highlights" aria-label="About the app">
       <article class="pink">
         <div class="edge" data-sketch="edge" data-fill="#F2C4C4" data-seed="11"></div>
-        <h2>Tuck in a photo, or your voice.</h2>
-        <div class="kept">
-          <figure><img src="./images/chai.webp" width="720" height="540" loading="lazy" alt="Two clay cups of chai on a black tray" /></figure>
-          <p class="voice" data-sketch="box" data-fill="#FFF8EC"><svg data-drawing="microphone" data-tint="#E58F8F"></svg><svg class="wave" viewBox="0 0 120 34" aria-hidden="true"></svg><span>0:07</span></p>
-        </div>
+        <h2>One good thing goes in each day.</h2>
+        <div class="folded" data-fold="terracotta"></div>
+        <p>Some turn into hearts. Some don’t. You’ll see why.</p>
       </article>
       <article class="blue">
         <div class="edge" data-sketch="edge" data-fill="#C4D9F2" data-seed="12"></div>
         <h2>Little things turn up on the string.</h2>
         <div class="string">
           <svg class="twine" viewBox="0 0 330 40" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <button type="button" aria-label="The acorn. Push it."><svg data-drawing="acorn" data-tint="#DBA05F"></svg></button>
+          <span><i data-sketch="box" data-fill="#FFF8EC" data-seed="5"><b>?</b></i></span>
           <span><i data-sketch="box" data-fill="#FFF8EC" data-seed="3"><b>?</b></i></span>
           <span><i data-sketch="box" data-fill="#FFF8EC" data-seed="8"><b>?</b></i></span>
         </div>
-        <p>The acorn is for your first note. The others, you’ll find out.</p>
+        <p>We won’t say what, or when.</p>
       </article>
       <article class="yellow">
         <div class="edge" data-sketch="edge" data-fill="#F5E6A3" data-seed="13"></div>
         <h2>Sealed on the last night of the year.</h2>
-        <p>What happens when you break it is between you and the jar.</p>
+        <p>You’ll want to peek.</p>
         <img class="sealed" src="./images/jar-sealed.webp" width="800" height="800" loading="lazy" alt="A jar tagged 2027, its lid closed with a red wax seal" />
       </article>
+    </section>
+
+    <section class="asks">
+      <div class="edge" data-sketch="edge" data-fill="#C4E8D0" data-seed="9"></div>
+      <div>
+        <h2 data-arrives><span>Nothing comes to mind? The jar asks.</span></h2>
+        <p>A small question every day, for the days when nothing much seemed to happen. This is one of them.</p>
+      </div>
+      <div class="slip">
+        <div class="paper under-slip" data-sketch="sheet" data-fill="#C4D9F2" data-scribbled="#9DBDE4" data-seed="12" data-tidy aria-hidden="true"></div>
+        <div class="paper" data-sketch="sheet" data-fill="#FFF8EC" data-scribbled="#F0DFC0" data-seed="5" data-tidy><p>What did you walk into a room for, then forget?</p></div>
+      </div>
     </section>
 
     <!-- Privacy: about the app, not this website -->

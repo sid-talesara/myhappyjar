@@ -1,28 +1,7 @@
-/** What the app is like, below the jar. It hints at January 1 and never shows it. */
-import { NOTE_COLORS, type NoteColorEnum } from './core';
-import { drawDoodle, foldedShape } from './sketch';
-import { colors, penStroke, washShape, type DrawingName } from './ui';
-
-const FEELINGS: Record<NoteColorEnum, { name: string; notes: string[] }> = {
-  cream: { name: 'Joyful', notes: ['We got the last table.', 'Cut two kites in a row.', 'The bus driver waited for me.'] },
-  ecru: { name: 'Cozy', notes: ['Soup, socks, and rain outside.', 'Slept till ten.', 'The blanket was still warm from the dryer.'] },
-  terracotta: { name: 'Loved', notes: ['Ma saved me the crispy bit.', 'He remembered how I take my tea.', 'She called just to say goodnight.'] },
-  honey: { name: 'Calm', notes: ['An hour with no phone.', 'Watered the plants. Sat with them a while.', 'Nobody needed anything till noon.'] },
-  dusk: { name: 'Hopeful', notes: ['Sent the email I was scared of.', 'The seeds came up. All four.', 'She said to call her on Monday.'] },
-  rose: { name: 'Dreamy', notes: ['Rain on the tin roof.', 'Got the window seat.', 'The moon followed the train home.'] },
-};
-
-/** From the app's daily questions. */
-const QUESTIONS = [
-  'What did you eat straight from the packet?',
-  'What did you walk into a room for, then forget?',
-  'Who let you go first?',
-  'What plan were you glad got cancelled?',
-  'What was the softest thing you touched today?',
-  'What did an animal do that seemed almost human?',
-  'If today were a film, what would it be called?',
-  'What made a satisfying click, pop or crunch today?',
-];
+/** What the app is like, below the jar. Things to look at and wonder about, not to try out. */
+import type { NoteColorEnum } from './core';
+import { foldedShape } from './sketch';
+import { penStroke, washShape } from './ui';
 
 const CLOUD = [
   20, 47, 8, 45, 7, 32, 20, 25, 25, 11, 40, 8, 54, 19, 70, 16, 77, 28, 87, 34, 84, 46, 73, 47, 46, 49, 20, 47,
@@ -30,78 +9,21 @@ const CLOUD = [
 
 const find = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 
-/** Puts new words on a slip of paper and opens it again. */
-function unfold(slip: HTMLElement, words: string) {
-  slip.querySelector('p')!.textContent = words;
-  slip.classList.remove('unfolding');
-  void slip.offsetWidth;
-  slip.classList.add('unfolding');
-}
-
-export function highlights(still: boolean) {
-  feelings();
-  questions();
-  document.querySelectorAll<SVGElement>('svg[data-drawing]').forEach((svg) => {
-    drawDoodle(svg, svg.dataset.drawing as DrawingName, svg.dataset.tint!);
+export function highlights() {
+  document.querySelectorAll<HTMLElement>('[data-fold]').forEach((element) => {
+    element.innerHTML = foldedShape(element.dataset.fold as NoteColorEnum);
   });
-  voice();
-  keepsakes(still);
+  string();
   chalkCircle();
   arrivals();
 }
 
-function feelings() {
-  const row = find('.feelings');
-  const slip = find('.moods-shown .slip');
-  const opened = new Map<NoteColorEnum, number>();
-  row.innerHTML = NOTE_COLORS.map(
-    (mood) => `<button type="button" data-mood="${mood}" aria-pressed="false">${foldedShape(mood)}<span>${FEELINGS[mood].name}</span></button>`,
-  ).join('');
-  const open = (mood: NoteColorEnum) => {
-    const turn = opened.get(mood) ?? 0;
-    opened.set(mood, turn + 1);
-    slip.style.setProperty('--paper', colors.noteColors[mood]);
-    slip.style.setProperty('--pencil', colors.notePencils[mood]);
-    row.querySelectorAll('button').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mood === mood)));
-    const { notes } = FEELINGS[mood];
-    unfold(slip, notes[turn % notes.length]);
-  };
-  row.addEventListener('click', (event) => {
-    const button = (event.target as Element).closest('button');
-    if (button) open(button.dataset.mood as NoteColorEnum);
-  });
-  open('cream');
-}
-
-function questions() {
-  const slip = find('.asks .slip');
-  let asked = 0;
-  find('.asks button').addEventListener('click', () => {
-    asked += 1;
-    unfold(slip, QUESTIONS[asked % QUESTIONS.length]);
-  });
-}
-
-/** A few seconds of somebody talking, in pen. */
-function voice() {
-  const heights = [4, 9, 14, 7, 11, 15, 10, 5, 8, 13, 15, 9, 12, 6, 10, 4];
-  const strokes = heights.map((h, i) => penStroke([5 + i * 7.3, 17 - h, 5.6 + i * 7.3, 17 + h], { width: 2.6, seed: i + 2 }));
-  find('.wave').innerHTML = `<path d="${strokes.join('')}" fill="${colors.ink}"/>`;
-}
-
-function keepsakes(still: boolean) {
+/** The string on the jar, sagging a little. */
+function string() {
   const sag = Array.from({ length: 15 }, (_, i) => [(330 * i) / 14, 6 + 88 * (i / 14) * (1 - i / 14)]);
   find('.twine').innerHTML = ['#A87850', '#CC9E6B']
     .map((color, i) => `<path fill="${color}" d="${penStroke(sag.flatMap(([x, y]) => [x, y + i * 2.6]), { width: 2.8, seed: 4 + i * 3 })}"/>`)
     .join('');
-  const acorn = find('.string button');
-  acorn.addEventListener('click', () => {
-    if (still) return;
-    acorn.animate(
-      [0, 18, -13, 9, -5, 2, 0].map((angle) => ({ transform: `rotate(${angle}deg)`, easing: 'ease-in-out' })),
-      { duration: 1700 },
-    );
-  });
 }
 
 /** The chalk circle around the jar, and the cloud that can't get in. */
