@@ -1,0 +1,11 @@
+appId: com.myhappyjar.app
+---
+- launchApp
+- extendedWaitUntil: { visible: "Break the seal.*", timeout: 30000 }
+- tapOn: "Break the seal.*"
+- waitForAnimationToEnd: { timeout: 5000 }
+- takeScreenshot: sealed
+- tapOn: "Wax seal"
+- extendedWaitUntil: { visible: "Put it on the shelf", timeout: 40000 }
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: year

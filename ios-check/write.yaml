@@ -1,0 +1,17 @@
+appId: com.myhappyjar.app
+---
+- launchApp
+- extendedWaitUntil: { visible: "Add today’s note", timeout: 30000 }
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: home
+- tapOn: "Add today’s note"
+- waitForAnimationToEnd: { timeout: 4000 }
+- tapOn: { point: "50%,48%" }
+- inputText: "Didi and I danced in the kitchen while the dal burned."
+- takeScreenshot: write-keyboard
+- tapOn: { text: "How did it feel.*", optional: true }
+- tapOn: "Loved"
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: write
+- tapOn: "Fold into my jar"
+- waitForAnimationToEnd: { timeout: 12000 }

@@ -1,0 +1,23 @@
+appId: com.myhappyjar.app
+---
+- launchApp
+- extendedWaitUntil: { visible: "Add today’s note", timeout: 30000 }
+- tapOn: "Shelf.*"
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: shelf
+- tapOn: "Settings"
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: settings
+- swipe: { direction: LEFT, optional: true }
+- launchApp
+- extendedWaitUntil: { visible: "Add today’s note", timeout: 30000 }
+- tapOn: "Memories.*"
+- tapOn: "One slipped out today.*"
+- waitForAnimationToEnd: { timeout: 4000 }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: { text: "Unfold the note", optional: true }
+      - waitForAnimationToEnd: { timeout: 2500 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: memory

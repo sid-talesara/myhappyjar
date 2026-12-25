@@ -1,0 +1,29 @@
+appId: com.myhappyjar.app
+---
+- launchApp: { clearState: true }
+- extendedWaitUntil: { visible: "Lamp cord", timeout: 40000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: cord
+- tapOn: "Lamp cord"
+- extendedWaitUntil: { visible: "This is your jar.*", timeout: 10000, optional: true }
+- swipe: { start: "30%,60%", end: "75%,60%", duration: 500 }
+- extendedWaitUntil: { visible: "Leave it blank", timeout: 20000 }
+- tapOn: "Leave it blank"
+- waitForAnimationToEnd: { timeout: 5000 }
+- tapOn: { point: "50%,25%" }
+- inputText: "Chai on the balcony before anyone else woke up."
+- tapOn: "Cozy"
+- tapOn: "Fold it up"
+- waitForAnimationToEnd: { timeout: 4000 }
+- repeat:
+    times: 8
+    while: { notVisible: "Wax seal" }
+    commands:
+      - tapOn: { point: "50%,30%" }
+      - waitForAnimationToEnd: { timeout: 2500 }
+- extendedWaitUntil: { visible: "Wax seal", timeout: 20000 }
+- tapOn: "Wax seal"
+- extendedWaitUntil: { visible: "Draw a circle.*", timeout: 10000 }
+- tapOn: "Draw a circle.*"
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: circle
