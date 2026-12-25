@@ -43,6 +43,11 @@ Define the product-level data model and storage behavior required to support an 
 - audio attachment metadata
 - deleted state if soft delete exists
 
+### Earlier Version Of A Note
+- note reference
+- text, color, emoji, image and audio as they were
+- written at, replaced at
+
 ### Streak Summary
 - current streak
 - longest streak

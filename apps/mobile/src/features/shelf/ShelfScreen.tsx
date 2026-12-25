@@ -62,11 +62,7 @@ export function ShelfScreen() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <ScreenHeader
-          title="The shelf"
-          subtitle="One jar for every year."
-          settings
-        />
+        <ScreenHeader title="The shelf" subtitle="One jar for every year." settings />
         {rowsOf(jars).map((row, index) => (
           <Settle key={index} order={index} style={styles.row}>
             <View style={styles.jars}>

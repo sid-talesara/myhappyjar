@@ -8,11 +8,31 @@ import type { SceneView } from '../jar/scene/JarScene';
 import { clamp01, easeInOut, lerp } from '../jar/scene/math';
 
 /** What the user is doing now, in order. */
-export const STEPS = ['light', 'turn', 'name', 'write', 'fold', 'lid', 'drop', 'keep', 'seal', 'home'] as const;
+export const STEPS = [
+  'light',
+  'turn',
+  'name',
+  'write',
+  'gather',
+  'fold',
+  'lid',
+  'drop',
+  'keep',
+  'seal',
+  'home',
+] as const;
 export type Step = (typeof STEPS)[number];
 
 export type PerformanceEvent =
-  'tag-found' | 'fold-started' | 'crease-pressed' | 'folded' | 'lid-moved' | 'lid-off' | 'let-go' | 'landed' | 'closed';
+  | 'tag-found'
+  | 'fold-started'
+  | 'crease-pressed'
+  | 'folded'
+  | 'lid-moved'
+  | 'lid-off'
+  | 'let-go'
+  | 'landed'
+  | 'closed';
 
 export interface Stage {
   width: number;
@@ -28,6 +48,8 @@ const REACH = { fold: 170, lid: 150, drop: 150 };
 /** Past this much of the way, letting go finishes the movement. */
 const ENOUGH = 0.4;
 const FLICK = 500;
+/** Seconds without a touch before the jar offers its help. */
+const QUIET = 4;
 const TURN = Math.PI * 2;
 const RADIANS_PER_POINT = 0.012;
 
@@ -67,6 +89,8 @@ export class JarPerformance {
   private pageRise = 0;
   private held: { start: number } | null = null;
   private touched = false;
+  /** When the jar was last let go of. After a while it rocks, to show that it turns. */
+  private letGoAt = -QUIET;
   private found = false;
 
   constructor(
@@ -85,11 +109,16 @@ export class JarPerformance {
 
   private place(step: Step): JarLayout {
     const { width, height, home, folding } = this.stage;
-    const middle = { centerX: width / 2, bottom: height * 0.84, height: Math.min(height * 0.52, width * 0.98) };
+    const middle = {
+      centerX: width / 2,
+      bottom: height * 0.84,
+      height: Math.min(height * 0.52, width * 0.98),
+    };
     switch (step) {
       case 'name':
         return { ...middle, bottom: height * 1.08 };
       case 'write':
+      case 'gather':
         return { ...middle, bottom: height * 1.42 };
       case 'fold':
       case 'lid':
@@ -111,6 +140,7 @@ export class JarPerformance {
     this.from = this.layout;
     this.held = null;
     this.touched = false;
+    this.letGoAt = this.clock - QUIET;
     this.heading = 0;
     if (step !== 'light' && step !== 'turn')
       this.spinTarget = nearestTurn(step === 'name' ? TAG_FORWARD : 0, this.spin);
@@ -177,6 +207,7 @@ export class JarPerformance {
     if (!this.held) return;
     this.held = null;
     if (this.step === 'turn') {
+      this.letGoAt = this.clock;
       this.spinSpeed = this.reducedMotion ? 0 : vx * RADIANS_PER_POINT;
       return;
     }
@@ -297,19 +328,23 @@ export class JarPerformance {
 
   view(): SceneView {
     const { width, height } = this.stage;
-    const rocking = this.step === 'turn' && !this.touched && !this.reducedMotion;
-    const here = this.clock - this.stepStarted;
+    const quiet = this.clock - this.letGoAt - QUIET;
+    const rocking = this.step === 'turn' && !this.held && !this.found && !this.reducedMotion && quiet > 0;
     const waiting = this.step === 'fold' && this.ready ? 1 - this.folds[this.crease] * 1.4 : 0;
     return {
       width,
       height,
       layout: this.layout,
-      spin: this.spin + (rocking ? Math.sin(here * 1.7) * 0.22 * clamp01(here) : 0),
+      spin: this.spin + (rocking ? Math.sin(quiet * 1.7) * 0.22 * clamp01(quiet) : 0),
       tilt: 0,
       dusk: this.dusk,
       redraw: this.reducedMotion ? 0 : Math.floor(this.clock * 4.5) % 3,
       gleam: this.reducedMotion ? 0 : Math.sin(this.clock * 0.6) * 0.5,
-      guide: { crease: this.crease, strength: clamp01(waiting) * lerp(0.75, 1, this.invitation), time: this.clock },
+      guide: {
+        crease: this.crease,
+        strength: clamp01(waiting) * lerp(0.75, 1, this.invitation),
+        time: this.clock,
+      },
     };
   }
 }

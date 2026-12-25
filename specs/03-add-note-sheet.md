@@ -41,7 +41,7 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 - Text input area
 - Color picker
 - Emoji picker
-- One paperclip beside the button, holding photo, camera, voice, sticker and tags until they are wanted
+- Photo, Voice, Sticker and Tag side by side above the button, always in view. While the keyboard is up only their drawings show
 - Image attachment entry point
 - Audio record entry point
 
@@ -84,6 +84,9 @@ The Add Note sheet is the signature creation flow. It should feel like opening a
 - Same-day note can be edited until local midnight.
 - Editing should reopen the same partial sheet, not a different full-screen flow.
 - Editing should not feel like creating a second note.
+- What the note said before is kept when an edit changes the words, or replaces a photo or recording, ten minutes or more after they were written. Quicker changes are the same thought still being put down
+- Earlier versions lie under the note, on its card and in the sheet, closed until asked for. Each can be forgotten on its own, and all go with the note
+- They are in backups and never on shared pictures
 
 ## Validation Rules
 - One note per day max

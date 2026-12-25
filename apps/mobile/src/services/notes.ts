@@ -1,10 +1,4 @@
-import {
-  JarRepository,
-  NoteRepository,
-  type DatabaseClient,
-  type Note,
-  type NoteVersion,
-} from '@myhappyjar/core';
+import { JarRepository, NoteRepository, type DatabaseClient, type Note, type NoteVersion } from '@myhappyjar/core';
 import { notifyDataChanged } from '../db/changes';
 import { deleteMedia } from './media';
 

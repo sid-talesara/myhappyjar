@@ -1,12 +1,5 @@
 import { File, Paths } from 'expo-file-system';
-import {
-  errorCodes,
-  isErrorWithCode,
-  keepLocalCopy,
-  pick,
-  saveDocuments,
-  types,
-} from '@react-native-documents/picker';
+import { errorCodes, isErrorWithCode, keepLocalCopy, pick, saveDocuments, types } from '@react-native-documents/picker';
 import {
   BackupError,
   buildBackup,
@@ -25,8 +18,7 @@ const FILE_PREFIX = 'my-happy-jar-';
 
 const mediaOf = (item: { photo_file: string | null; audio_file: string | null }) => [item.photo_file, item.audio_file];
 
-const wasCancelled = (error: unknown) =>
-  isErrorWithCode(error) && error.code === errorCodes.OPERATION_CANCELED;
+const wasCancelled = (error: unknown) => isErrorWithCode(error) && error.code === errorCodes.OPERATION_CANCELED;
 
 /** Removes working copies of backups from the cache. */
 export function deleteWorkingCopies(): void {

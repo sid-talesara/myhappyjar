@@ -84,5 +84,11 @@ const styles = StyleSheet.create({
   paper: { paddingHorizontal: 18, paddingBottom: 18, marginLeft: 10 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   time: { color: 'rgba(44,35,26,0.74)' },
-  forget: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginRight: -12 },
+  forget: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: -12,
+  },
 });

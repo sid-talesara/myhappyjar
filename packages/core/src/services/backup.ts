@@ -246,14 +246,10 @@ export function restoreBackup(db: DatabaseClient, backup: Backup, now: Date = ne
       const jar = jars.getCurrentYear(source.year);
       if (!jar) continue;
       if (isFresh) {
-        db.run('UPDATE jars SET name = ?, created_at = ?, completed_at = ?, is_completed = ?, opened_at = ? WHERE id = ?', [
-          source.name,
-          source.created_at,
-          source.completed_at,
-          source.completed_at ? 1 : 0,
-          source.opened_at,
-          jar.id,
-        ]);
+        db.run(
+          'UPDATE jars SET name = ?, created_at = ?, completed_at = ?, is_completed = ?, opened_at = ? WHERE id = ?',
+          [source.name, source.created_at, source.completed_at, source.completed_at ? 1 : 0, source.opened_at, jar.id],
+        );
       }
       for (const date of source.opened_early) {
         const id = idByDate.get(date);

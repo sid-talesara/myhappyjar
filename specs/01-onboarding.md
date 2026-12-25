@@ -17,45 +17,27 @@ Teach the product through feeling, not explanation. Onboarding should make the a
 - Optional re-entry after full data deletion
 
 ### Exit
-- User completes onboarding and lands in first-note flow
-- User should not be dropped onto Home without a clear first action
+- User lands on Home with their first note in the jar
 
 ## Structure
-### Screen 1: Welcome To The Jar
-- Hero animation: empty glass jar appears on a warm background
-- Message focus: this is where your year’s small happy memories live
-- CTA: `Start my jar`
+The user takes part in every step. Nothing is explained on slides.
 
-### Screen 2: One Memory At A Time
-- Show a note being written, folded, and dropped into jar
-- Explain one note per day in a warm way
-- Reinforce that small moments matter
+1. **Lamp.** Pull the cord. "I have a backup" is offered here and nowhere else
+2. **Turn.** Turn the jar to find its tag. The jar rocks to show the way, and again after four quiet seconds
+3. **Name.** Write on the tag, or leave it blank
+4. **First note.** A real one. "Ask me something else" swaps the question
+5. **More than words.** A camera and a voice recorder lie next to the note. Both are optional, and permissions are asked only when one is tapped
+6. **Fold, lift the lid, drop**
+7. **Seal.** Press and hold a brass stamp until the ring is full. Letting go early springs it back. It leaves the mark of a lock
+8. **Circle.** Draw a chalk line around the jar, and read the promise
 
-### Screen 3: Private By Default
-- Show local-device iconography and soft lock/privacy cues
-- Explain offline-first and privacy-first
-- Explain no account is needed to start
-
-### Screen 4: A Jar For The Whole Year
-- Show jar gradually filling across months
-- Explain one jar per year
-- Reinforce anticipation and year-end payoff
-
-### Screen 5: Memories When You Need Them
-- Show resurfaced memories cards
-- Explain users can revisit some memories before year end when they need comfort, reflection, or encouragement
-- Make it clear access is thoughtful and limited
-
-### Screen 6: Start Your First Note
-- CTA should launch the Add Note sheet immediately
-- Optional microcopy: “Let’s save today’s small happy thing”
+## No Skip
+- The introduction can't be skipped. Home comes after it is finished, or after a backup is restored
+- Closed halfway, it goes on from what was kept: at the seal once the first note is saved, at the first note once the tag has a name, otherwise from the lamp
 
 ## UX Requirements
-- Onboarding must be animation-led, not paragraph-led.
-- Each screen should focus on a single idea.
-- Users should be able to tap forward without waiting for full animation completion.
-- Motion should remain smooth on mid-range devices.
-- The final onboarding step should transition naturally into the Add Note sheet.
+- Every movement can also be done with a tap by someone using a screen reader
+- Motion should remain smooth on mid-range devices, and stays still with reduced motion
 
 ## Copy Guidance
 - Avoid “productivity” language such as goals, logging, output, or journaling discipline.
@@ -75,7 +57,6 @@ Teach the product through feeling, not explanation. Onboarding should make the a
 - `onboarding_started`
 - `onboarding_step_viewed`
 - `onboarding_completed`
-- `onboarding_skipped` if skip exists
 - `first_note_started_from_onboarding`
 
 ## Future

@@ -58,7 +58,8 @@ export class NoteRepository {
 
   /** What a note said before, newest first. */
   versions(noteId: number): NoteVersion[] {
-    return this.db.execute<NoteVersion>('SELECT * FROM note_versions WHERE note_id = ? ORDER BY id DESC', [noteId]).rows;
+    return this.db.execute<NoteVersion>('SELECT * FROM note_versions WHERE note_id = ? ORDER BY id DESC', [noteId])
+      .rows;
   }
 
   deleteVersion(id: number): void {

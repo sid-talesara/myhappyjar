@@ -32,6 +32,21 @@ describe('the introduction', () => {
     expect(events).toEqual(['tag-found']);
   });
 
+  it('rocks again to show the way when the jar is left alone before the tag is found', () => {
+    const { show, events, wait } = begin();
+    show.go('turn');
+    show.grab();
+    show.drag(10, 0);
+    show.release(0, 0);
+    wait(3);
+    const still = show.view().spin;
+    wait(0.5);
+    expect(show.view().spin).toBe(still);
+    wait(1.5);
+    expect(show.view().spin).not.toBe(still);
+    expect(events).toEqual([]);
+  });
+
   it('springs back when a fold is let go too early, and finishes one that went far enough', () => {
     const { show, events, wait } = begin();
     show.go('fold');

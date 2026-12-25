@@ -82,7 +82,7 @@ describe('NoteRepository', () => {
     noteRepo.create({ jar_id: jar.id, date_key: '2024-06-15', text: 'First', color: 'cream' });
 
     expect(() =>
-      noteRepo.create({ jar_id: jar.id, date_key: '2024-06-15', text: 'Duplicate', color: 'cream' })
+      noteRepo.create({ jar_id: jar.id, date_key: '2024-06-15', text: 'Duplicate', color: 'cream' }),
     ).toThrow();
   });
 

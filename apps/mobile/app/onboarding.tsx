@@ -18,7 +18,6 @@ export default function OnboardingRoute() {
   return (
     <Introduction
       onArrive={goHome}
-      onSkip={goHome}
       onRestore={async () => {
         if (await restore()) goHome();
       }}
