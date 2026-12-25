@@ -17,7 +17,7 @@
       }
     },
     "android": {
-      "package": "com.myhappyjar.app",
+      "package": "com.hustlemonkey.myhappyjar",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#C4673A"
